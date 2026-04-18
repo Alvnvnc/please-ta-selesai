@@ -1,0 +1,93 @@
+% Placeholder untuk Polyglot Architecture Diagram
+% Buat diagram sebenarnya menggunakan draw.io atau tool diagram lainnya
+% Referensi: README_Polyglot_Architecture.md
+
+\begin{tikzpicture}[
+  node distance=2cm,
+  every node/.style={font=\small},
+  database/.style={cylinder, shape border rotate=90, draw, minimum height=1.5cm, minimum width=1.2cm},
+  server/.style={rectangle, draw, rounded corners, minimum width=3cm, minimum height=1.5cm},
+  sensor/.style={circle, draw, minimum size=0.8cm},
+  arrow/.style={->, >=stealth, thick}
+]
+
+% Title
+\node[font=\Large\bfseries] at (0,6) {Arsitektur Polyglot Persistence untuk Sistem Monitoring POME};
+
+% Sensors Layer (Left)
+\node[sensor, fill=orange!30] (sensor1) at (-6,3) {S1};
+\node[sensor, fill=orange!30] (sensor2) at (-6,2) {S2};
+\node[sensor, fill=orange!30] (sensor3) at (-6,1) {S3};
+\node[font=\footnotesize] at (-6,0) {IoT Sensors};
+\node[font=\footnotesize] at (-6,-0.5) {(50-100 units)};
+
+% Application Server (Center)
+\node[server, fill=green!20] (appserver) at (0,2) {
+  \begin{tabular}{c}
+    \textbf{Application Server} \\
+    Golang + Gin Framework \\
+    \hline
+    API Gateway \\
+    Business Logic \\
+    Data Router
+  \end{tabular}
+};
+
+% PostgreSQL (Top Right)
+\node[database, fill=blue!20] (postgresql) at (6,4) {};
+\node[font=\footnotesize] at (6,5.5) {\textbf{PostgreSQL (RDBMS)}};
+\node[font=\tiny, text width=2cm, align=center] at (6,2.5) {
+  Device Config\\
+  User Profiles\\
+  Alert Rules\\
+  Metadata
+};
+
+% InfluxDB (Bottom Right)
+\node[database, fill=purple!20] (influxdb) at (6,-1) {};
+\node[font=\footnotesize] at (6,0.5) {\textbf{InfluxDB (TSDB)}};
+\node[font=\tiny, text width=2cm, align=center] at (6,-2.5) {
+  Sensor Readings\\
+  Raw (7d)\\
+  Hourly (1y)\\
+  Daily (5y)
+};
+
+% Dashboard (Bottom)
+\node[server, fill=cyan!20] (dashboard) at (0,-3) {
+  \begin{tabular}{c}
+    \textbf{Dashboard \& Analytics} \\
+    Query + Join in App Layer
+  \end{tabular}
+};
+
+% Alert System (Far Right)
+\node[server, fill=red!20, minimum width=2cm, minimum height=1cm] (alert) at (9,1.5) {
+  \begin{tabular}{c}
+    \textbf{Alert Engine} \\
+    Rules + Eval
+  \end{tabular}
+};
+
+% Arrows - Data Flow
+\draw[arrow, orange, thick] (sensor1) -- node[above, font=\tiny] {MQTT/HTTP} (-3,3);
+\draw[arrow, orange, thick] (sensor2) -- (-3,2);
+\draw[arrow, orange, thick] (sensor3) -- (-3,2);
+
+\draw[arrow, blue, thick] (appserver) -- node[above, font=\tiny] {Sync/ACID} (postgresql);
+\draw[arrow, purple, thick] (appserver) -- node[below, font=\tiny] {Async/High TP} (influxdb);
+
+\draw[arrow, dashed] (influxdb) -- node[right, font=\tiny, text width=1.5cm] {Auto Downsample} (influxdb.south);
+
+\draw[arrow, cyan] (postgresql) -- (dashboard);
+\draw[arrow, cyan] (influxdb) -- (dashboard);
+
+\draw[arrow, red] (postgresql) -- (alert);
+\draw[arrow, red] (influxdb) -- (alert);
+
+% Legend
+\node[font=\footnotesize\bfseries] at (-6,-4) {Legend:};
+\draw[arrow] (-5,-4.3) -- (-4.5,-4.3) node[right, font=\tiny] {Synchronous};
+\draw[arrow, dashed] (-5,-4.7) -- (-4.5,-4.7) node[right, font=\tiny] {Asynchronous};
+
+\end{tikzpicture}

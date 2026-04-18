@@ -1,47 +1,804 @@
 \chapter{TINJAUAN PUSTAKA}
-\label{chap:tinjauanpustaka}
 
-% Ubah bagian-bagian berikut dengan isi dari tinjauan pustaka
+% ============================================================================
+% BAB 2: TINJAUAN PUSTAKA
+% Sistem Monitoring POME Berbasis IoT dengan Integrasi SSO dan RBAC
+% Versi: Teoritis/Konseptual
+% ============================================================================
 
-Demi mendukung penelitian ini, \lipsum[1][1-5]
+\section{Palm Oil Mill Effluent (POME)}
 
-\section{Roket Luar Angkasa}
-\label{sec:roketluarangkasa}
+Bagian ini membahas karakteristik limbah POME yang menjadi objek pemantauan dalam penelitian, meliputi komposisi kimiawi, dampak lingkungan, serta metode pengolahannya.
 
-% Contoh input gambar
-\begin{figure}[H]
-  \centering
+\subsection{Karakteristik dan Komposisi POME}
 
-  % Ubah dengan nama file gambar dan ukuran yang akan digunakan
-  \includegraphics[scale=0.35]{gambar/roketluarangkasa.jpg}
+\textit{Palm Oil Mill Effluent} (POME) merupakan limbah cair yang dihasilkan dari proses pengolahan buah kelapa sawit menjadi minyak sawit mentah (\textit{Crude Palm Oil}/CPO). POME berasal dari tiga sumber utama di pabrik kelapa sawit, yaitu kondensat dari proses sterilisasi buah, air pemisahan dari stasiun klarifikasi, dan air dari proses hidrosiklon \parencite{pome_characteristics}. Secara fisik, POME berbentuk cairan koloidal kental berwarna kecoklatan dengan suhu tinggi (80--90°C) saat dikeluarkan dari pabrik.
 
-  % Ubah dengan keterangan gambar yang diinginkan
-  \caption{Peluncuran roket luar angkasa \emph{Discovery} \parencite{roketluarangkasa}.}
-  \label{fig:roketluarangkasa}
+Literatur mengklasifikasikan POME sebagai limbah organik berkekuatan tinggi (\textit{high-strength organic waste}) yang memiliki potensi pencemaran signifikan terhadap lingkungan jika tidak dikelola dengan tepat \parencite{pome_environmental}. Parameter kualitas POME sangat bervariasi tergantung pada kondisi operasional pabrik, musim panen, dan kualitas buah yang diolah. Karakteristik utama POME ditandai dengan nilai \textit{Chemical Oxygen Demand} (COD) yang sangat tinggi yakni 40.000--70.000 mg/L, serta \textit{Biochemical Oxygen Demand} (BOD) mencapai 25.000--35.000 mg/L. Kandungan \textit{Total Suspended Solids} (TSS) berkisar antara 15.000--40.000 mg/L dengan tingkat keasaman (pH) antara 4,0--5,0 yang menunjukkan sifat asam, serta mengandung minyak dan lemak dalam konsentrasi tinggi.
+
+\subsection{Dampak Lingkungan dan Urgensi Pemantauan}
+
+Tingginya beban organik dalam POME memiliki implikasi ekologis yang serius. Ketika POME dilepaskan ke badan air tanpa pengolahan yang memadai, proses degradasi mikrobial akan mengonsumsi oksigen terlarut (\textit{Dissolved Oxygen}) secara cepat, menciptakan kondisi anaerobik yang mematikan bagi biota air \parencite{pome_environmental}. Selain itu, proses degradasi anaerobik yang tidak terkendali melepaskan gas metana (CH\textsubscript{4}), sebuah gas rumah kaca dengan potensi pemanasan global 25 kali lipat lebih tinggi dibandingkan karbon dioksida \parencite{biogas_energy}.
+
+Studi terbaru juga menyoroti keberadaan logam berat seperti Besi (Fe) dan Seng (Zn) dalam konsentrasi tertentu yang memerlukan pemantauan \parencite{pome_heavy_metals}. Variabilitas karakteristik POME yang dinamis mendasari urgensi penerapan sistem monitoring yang mampu melakukan deteksi parameter kualitas air secara kontinu dan \textit{real-time} \parencite{pome_iot_monitoring}.
+
+\textbf{Kerangka Regulasi Pengelolaan Limbah POME di Indonesia}
+
+Pemerintah Indonesia menetapkan standar baku mutu air limbah industri minyak kelapa sawit melalui Peraturan Menteri Lingkungan Hidup Nomor 5 Tahun 2014 tentang Baku Mutu Air Limbah \parencite{permenlh_5_2014}. Berdasarkan peraturan tersebut, batas maksimum parameter yang diizinkan untuk pembuangan air limbah POME adalah: BOD maksimal 100 mg/L, COD maksimal 350 mg/L, TSS maksimal 250 mg/L, pH antara 6--9, dan minyak/lemak maksimal 25 mg/L. Peraturan ini diperkuat oleh Peraturan Pemerintah Nomor 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup yang mewajibkan setiap usaha yang menghasilkan dampak lingkungan untuk memiliki Persetujuan Lingkungan, melakukan pemantauan berkala minimal satu kali per bulan, serta melaporkan hasil pemantauan setiap tiga bulan kepada otoritas terkait \parencite{pp_22_2021}.
+
+Pelanggaran terhadap baku mutu air limbah dapat dikenai sanksi administratif berupa teguran tertulis, paksaan pemerintah, pembekuan izin lingkungan, hingga pencabutan izin lingkungan sesuai Pasal 76 Undang-Undang Nomor 32 Tahun 2009 tentang Perlindungan dan Pengelolaan Lingkungan Hidup \parencite{uu_32_2009_sanksi}. Sanksi pidana juga dapat dijatuhkan dengan pidana penjara paling singkat 3 tahun dan paling lama 10 tahun serta denda paling sedikit Rp 3 miliar dan paling banyak Rp 10 miliar bagi pihak yang dengan sengaja melakukan pencemaran hingga melampaui baku mutu.
+
+\textbf{Kasus Pencemaran POME di Indonesia}
+
+Urgensi sistem pemantauan \textit{real-time} diperkuat oleh sejumlah kasus pencemaran lingkungan akibat pembuangan limbah POME yang tidak terkontrol. Pada Februari 2021, kolam Instalasi Pengolahan Air Limbah (IPAL) milik PT Surya Inti Perkasa Plantation di Kabupaten Bengkalis, Riau, jebol dan mencemari lahan warga serta anak sungai \parencite{kasus_bengkalis_2021}. Kasus serupa terjadi di Kabupaten Gunung Mas, Kalimantan Tengah, pada Mei 2023, di mana PT Berkala Maju Bersama membuang limbah janjang kosong dan air limbah ke Sungai Masien, menyebabkan kematian ikan massal \parencite{kasus_gumas_2023}. Hasil uji laboratorium oleh Dinas Lingkungan Hidup setempat menunjukkan bahwa parameter air limbah melampaui baku mutu yang ditetapkan, dan kasus ini dilimpahkan ke Kejaksaan Tinggi Kalimantan Tengah untuk proses hukum lebih lanjut. Di Kabupaten Kubu Raya, Kalimantan Barat, pada Juni 2025, PT Bumi Perkasa Gemilang diduga membuang limbah cair tanpa pengolahan IPAL yang memadai, mengakibatkan warga terpaksa menggunakan air tercemar serta mengalami keluhan gatal dan gangguan pernapasan \parencite{kasus_kuburaya_2025}.
+
+Kasus-kasus tersebut menunjukkan bahwa kegagalan sistem pengolahan dan pemantauan limbah POME secara konvensional tidak hanya berdampak pada degradasi ekosistem air, tetapi juga mengancam kesehatan masyarakat dan dapat menimbulkan kerugian ekonomi serta sanksi hukum bagi perusahaan pelaku. Oleh karena itu, penerapan sistem monitoring berbasis IoT dengan kemampuan deteksi \textit{real-time} dan notifikasi otomatis menjadi solusi strategis untuk memastikan kepatuhan terhadap regulasi, mencegah pencemaran, serta melindungi keberlanjutan lingkungan dan kesejahteraan masyarakat.
+
+\subsection{Metode Pengolahan POME}
+
+Pengolahan POME secara konvensional menggunakan sistem kolam terbuka (\textit{open ponding system}) yang terdiri dari kolam anaerobik, fakultatif, dan aerobik. Meskipun sistem ini memiliki biaya operasional rendah, kelemahannya meliputi kebutuhan lahan yang luas, waktu retensi yang panjang (60--90 hari), dan emisi gas metana yang tidak terkendali \parencite{pome_ponding}.
+
+Teknologi pengolahan modern seperti Bioreaktor Anaerobik-Aerobik Terintegrasi (\textit{Integrated Anaerobic-Aerobic Bioreactor}) menawarkan efisiensi yang lebih tinggi dengan kontrol proses yang lebih presisi \parencite{iaab_technology}. Sistem bioreaktor memungkinkan pemanenan biogas untuk menghasilkan energi listrik, menjadikan pengolahan limbah sebagai bagian dari konsep ekonomi sirkular \parencite{biogas_energy}. Bioreaktor anaerobik mampu mencapai tingkat penyisihan COD hingga 99\%, BOD 94--99\%, dan TSS 95--99\% melalui kombinasi sinergis antara proses anaerobik dan aerobik \parencite{pome_biofilm_reactor,pome_pilot_anaerobic}. Meskipun efisiensi tinggi, sistem bioreaktor memerlukan pemantauan parameter kualitas air yang lebih ketat untuk memastikan kondisi operasional tetap optimal dan mencegah kegagalan sistem akibat variabilitas karakteristik influen.
+
+\subsection{Kebutuhan Pemantauan dalam Sistem Pengolahan POME}
+
+Efektivitas pengolahan POME sangat bergantung pada pemantauan parameter kualitas air di berbagai titik strategis dalam alur pengolahan. Studi menunjukkan bahwa pemantauan harus dilakukan pada titik-titik kritis untuk mengevaluasi kinerja setiap tahap pengolahan dan memastikan kepatuhan terhadap baku mutu \textit{effluent} \parencite{pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\subsubsection{Titik-Titik Pemantauan Kritis}
+
+\textbf{Inlet IPAL} merupakan titik pengukuran karakteristik influen sebelum masuk ke sistem pengolahan, yang berfungsi sebagai \textit{baseline} untuk mengevaluasi efisiensi keseluruhan sistem. Parameter yang dipantau di titik ini meliputi COD (45.000--100.000 mg/L), BOD (25.000--65.000 mg/L), TSS (15.000--40.000 mg/L), pH (4,0--5,0), suhu (80--90°C), serta minyak dan lemak (5.000--10.000 mg/L) \parencite{pome_pilot_anaerobic,pome_pond_treatment}.
+
+\textbf{Antar Kolam/Reaktor} merupakan titik pemantauan pada \textit{outlet} setiap tahap pengolahan (kolam pendingin, anaerobik, fakultatif, aerobik) untuk mengevaluasi kinerja per-tahap dan mendeteksi kegagalan proses secara dini. Pada \textit{outlet} kolam anaerobik, parameter yang dipantau mencakup COD (10.000--15.000 mg/L), BOD (3.000--5.000 mg/L), pH (7,0--7,5), \textit{Dissolved Oxygen} (DO) rendah (<1 mg/L), dan \textit{Volatile Fatty Acids} (VFA) untuk memantau stabilitas proses anaerobik. Pada \textit{outlet} kolam fakultatif, parameter mencakup COD (1.500--3.000 mg/L), BOD (500--1.000 mg/L), pH (7,5--8,0), DO (1--3 mg/L), serta kekeruhan untuk mengevaluasi pengendapan partikel tersuspensi. Pada \textit{outlet} kolam aerobik, parameter meliputi COD (300--800 mg/L), BOD (50--150 mg/L), TSS (100--400 mg/L), DO (4--7 mg/L), serta pH (7,0--8,5) \parencite{pome_biofilm_reactor,pome_pond_treatment,pome_bio_processing,pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\textbf{Outlet IPAL (\textit{Final Effluent})} merupakan titik pengukuran kualitas air limbah sebelum dibuang ke badan air atau dialirkan ke lahan aplikasi. Parameter di titik ini harus memenuhi baku mutu PermenLH 5/2014: COD $\leq$350 mg/L, BOD $\leq$100 mg/L, TSS $\leq$250 mg/L, pH 6--9, minyak/lemak $\leq$25 mg/L \parencite{permenlh_5_2014}.
+
+Pemantauan pada \textit{multiple} titik ini memungkinkan identifikasi tahap pengolahan mana yang mengalami penurunan kinerja, sehingga operator dapat mengambil tindakan korektif secara tepat sasaran \parencite{pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\subsubsection{Frekuensi Pemantauan}
+
+Frekuensi pemantauan parameter kualitas air dalam sistem pengolahan limbah bervariasi tergantung pada tujuan pemantauan, kapasitas instalasi, dan persyaratan regulasi. Berdasarkan panduan internasional dan studi pada sistem pengolahan POME, frekuensi pemantauan dapat dikategorikan ke dalam dua pendekatan utama \parencite{uk_wastewater_monitoring,water_quality_sampling,icpdr_monitoring}.
+
+\textbf{Pemantauan Reguler (\textit{Manual Sampling})} mencakup pemantauan bulanan yang dilakukan minimal satu kali per bulan di \textit{inlet} dan \textit{outlet} IPAL untuk memenuhi persyaratan PP 22/2021, serta pemantauan dua mingguan (\textit{biweekly}) yang dilakukan untuk parameter COD, BOD, TSS, dan VSS pada setiap tahap pengolahan guna evaluasi kinerja sistem \parencite{pome_biofilm_reactor,pome_pilot_anaerobic,pp_22_2021}.
+
+\textbf{Pemantauan Kontinyu (\textit{Real-Time Monitoring})} mencakup pengukuran dengan frekuensi tinggi untuk parameter kritis seperti pH, suhu, DO, dan konduktivitas/TDS yang dilakukan setiap 1--15 menit guna mendeteksi fluktuasi mendadak yang dapat mengganggu proses biologis. Pemantauan harian untuk parameter organik (COD, BOD, TOC) dilakukan menggunakan sensor UV-spektrofotometri yang dapat mengukur secara kontinyu tanpa menggunakan reagen kimia \parencite{water_quality_sampling,iot_realtime_wq,online_cod_sensor,abb_uvitec}.
+
+Studi menunjukkan bahwa frekuensi \textit{sampling} yang lebih tinggi (misalnya setiap 4 menit dibandingkan 4 kali per tahun) secara signifikan meningkatkan kemampuan deteksi kejadian kritis seperti penyumbatan, \textit{overload} organik, atau fluktuasi pH yang dapat menyebabkan kegagalan sistem. Sistem pemantauan \textit{real-time} berbasis IoT memungkinkan pengambilan data dengan interval waktu pendek (detik hingga menit) dan transmisi data secara otomatis ke platform terpusat, sehingga operator dapat merespons kondisi abnormal dengan cepat \parencite{iot_realtime_wq,scada_wastewater,water_quality_sampling}.
+
+\subsubsection{Integrasi Monitoring dengan Kontrol Proses}
+
+Sistem pemantauan \textit{real-time} tidak hanya berfungsi sebagai alat monitoring pasif, tetapi juga terintegrasi dengan sistem kontrol otomatis melalui platform SCADA (\textit{Supervisory Control and Data Acquisition}) dan PLC (\textit{Programmable Logic Controller}). Integrasi ini memungkinkan beberapa fungsi otomatis yang meningkatkan efisiensi dan keamanan operasional \parencite{scada_wastewater,plc_scada_wastewater}.
+
+\textbf{Kontrol Otomatis} memungkinkan sistem untuk menyesuaikan laju alir limbah antar kolam berdasarkan data DO dan pH \textit{real-time}, mengatur dosis koagulan atau \textit{pH adjuster} berdasarkan karakteristik influen, serta mengaktifkan aerator atau pompa resirkulasi saat DO turun di bawah ambang batas \parencite{automation_pome,scada_wastewater}.
+
+\textbf{Deteksi Anomali dan Alarming} memungkinkan sistem untuk mengirimkan notifikasi otomatis (SMS, email, \textit{push notification}) kepada operator saat parameter melampaui batas aman, mengaktifkan alarm visual/audio di ruang kontrol, serta merekam log kejadian untuk analisis forensik dan audit kepatuhan \parencite{scada_integraxor,iot_realtime_wq,scada_wastewater}.
+
+\textbf{Optimasi Energi} memungkinkan sistem untuk mengatur operasi pompa dan aerator hanya saat diperlukan berdasarkan data \textit{real-time}, sehingga mengurangi konsumsi energi hingga 20--30\% dibandingkan operasi kontinu \parencite{scada_wastewater,automation_pome}.
+
+\textbf{Pelaporan Otomatis} memungkinkan sistem untuk menghasilkan laporan harian, bulanan, dan triwulanan secara otomatis sesuai persyaratan PP 22/2021, menyimpan data historis untuk analisis tren jangka panjang dan perencanaan pemeliharaan prediktif, serta memfasilitasi audit regulasi dengan menyediakan data terstruktur dan \textit{traceability} penuh \parencite{scada_integraxor,automation_pome,pp_22_2021}.
+
+Penerapan sistem monitoring berbasis IoT dengan integrasi SCADA/PLC telah terbukti meningkatkan efisiensi pengolahan, mengurangi \textit{downtime} akibat kegagalan proses, serta memastikan kepatuhan terhadap regulasi lingkungan secara konsisten \parencite{automation_palm_oil,automation_pome,scada_wastewater}. Dalam konteks penelitian ini, sistem monitoring POME yang dikembangkan tidak hanya mencatat data, tetapi juga menyediakan infrastruktur untuk kontrol proses lanjutan dan pengambilan keputusan berbasis data.
+
+% ============================================================================
+\section{Konsep Internet of Things (IoT)}
+
+Bagian ini menjelaskan konsep dasar teknologi IoT yang menjadi fondasi sistem monitoring, mencakup definisi, arsitektur referensi, dan paradigma edge computing.
+
+\subsection{Definisi dan Paradigma IoT}
+
+\textit{Internet of Things} (IoT) adalah paradigma teknologi yang memungkinkan objek fisik dilengkapi dengan sensor, aktuator, dan konektivitas jaringan untuk mengumpulkan dan bertukar data secara otomatis \parencite{edge_computing_iot}. Dalam konteks pemantauan lingkungan, IoT menjembatani dunia fisik (parameter kualitas air) dengan dunia digital (sistem informasi dan pengambilan keputusan).
+
+Konsep fundamental IoT dibangun atas prinsip \textit{ubiquitous computing}, di mana komputasi menyatu dengan lingkungan sehari-hari tanpa memerlukan interaksi eksplisit dari pengguna \parencite{ali_comprehensive_2022}. Evolusi teknologi sensor, mikroprosesor, dan jaringan nirkabel telah memungkinkan realisasi visi ini dalam berbagai domain aplikasi.
+
+\subsection{Arsitektur Referensi IoT}
+
+Arsitektur IoT secara konseptual terdiri dari beberapa lapisan fungsional yang saling terintegrasi \parencite{edge_computing_iot}. Lapisan terbawah adalah \textit{Perception Layer} (Lapisan Persepsi) yang bertanggung jawab atas interaksi langsung dengan lingkungan fisik melalui sensor dan aktuator, di mana sensor mengkonversi besaran fisik seperti suhu, pH, dan konduktivitas menjadi sinyal elektrik yang dapat diproses secara digital. Di atasnya terdapat \textit{Network Layer} (Lapisan Jaringan) yang menangani transmisi data dari perangkat sensor ke sistem pemrosesan dengan protokol komunikasi yang dapat bervariasi dari jaringan area lokal seperti WiFi dan Ethernet hingga jaringan area luas berdaya rendah seperti LoRaWAN dan NB-IoT. Selanjutnya, \textit{Processing Layer} (Lapisan Pemrosesan) melakukan agregasi, transformasi, dan analisis data yang dapat dilakukan di tepi jaringan (\textit{edge computing}) atau di pusat data (\textit{cloud computing}). Lapisan teratas adalah \textit{Application Layer} (Lapisan Aplikasi) yang menyediakan antarmuka bagi pengguna akhir untuk memvisualisasikan data, mengonfigurasi sistem, dan menerima notifikasi.
+
+\subsection{Paradigma Edge Computing}
+
+\textit{Edge Computing} merupakan paradigma pemrosesan data yang mendistribusikan komputasi dari pusat data terpusat ke tepi jaringan, lebih dekat dengan sumber data \parencite{edge_computing_iot}. Paradigma ini muncul sebagai respons terhadap keterbatasan arsitektur \textit{cloud-centric} dalam menangani aplikasi IoT yang sensitif terhadap latensi.
+
+Keuntungan teoretis dari \textit{edge computing} mencakup beberapa aspek penting. Pertama, terdapat pengurangan latensi karena pemrosesan lokal menghilangkan \textit{round-trip time} ke \textit{cloud}, memungkinkan respons dalam skala milidetik untuk aplikasi kritis. Kedua, efisiensi \textit{bandwidth} tercapai karena hanya data yang telah diagregasi atau anomali yang dikirim ke \textit{cloud}, sehingga mengurangi beban jaringan. Ketiga, operasi \textit{offline} memungkinkan sistem tetap berfungsi meskipun koneksi ke \textit{cloud} terputus sementara. Keempat, privasi data terjaga karena data sensitif dapat diproses secara lokal tanpa perlu ditransmisikan ke pihak ketiga \parencite{edge_computing_iot,iot_architecture}.
+
+Riset menunjukkan bahwa model \textit{Machine Learning} ringan kini dapat dijalankan langsung di perangkat \textit{edge} untuk mengklasifikasikan kualitas air secara \textit{real-time} \parencite{edge_ml}. Dalam konteks sistem monitoring lingkungan industri, perangkat \textit{edge} seperti Raspberry Pi dapat berperan sebagai \textit{node edge computing} yang menjalankan fungsi pemrosesan data dan pengendalian aktuator secara lokal. Pendekatan ini memindahkan sebagian beban komputasi dari server ke sisi tepi jaringan sehingga keputusan terkait monitoring dan kontrol proses dapat diambil secara cepat tanpa sepenuhnya bergantung pada koneksi jaringan \parencite{edge_preprocessing,flolive_iot_layers}.
+
+\textbf{Fungsi Pemrosesan Data di Sisi Edge}
+
+Perangkat \textit{edge} dalam sistem monitoring berperan mengelola arus data sensor yang dikirim oleh node-node sensor. Fungsi utama \textit{edge processing} meliputi beberapa aspek penting \parencite{edge_preprocessing,synchronized_sensor_data}. Aspek pertama adalah \textit{filtering} dan validasi data, di mana data yang diterima diparsing dan diperiksa untuk mendeteksi nilai tidak valid seperti \textit{NaN}, format yang tidak sesuai, atau nilai di luar rentang fisik sensor. Data yang tidak lolos validasi dapat dibuang atau ditandai sebagai error sehingga tidak mengganggu proses analisis di lapisan pemrosesan berikutnya. Aspek kedua adalah kalibrasi dan penyesuaian \textit{real-time}, di mana perangkat \textit{edge} menerapkan \textit{offset} dan faktor kalibrasi tertentu untuk mengoreksi pembacaan sensor sehingga nilai yang tersimpan sudah dalam bentuk yang terkompensasi dan lebih mendekati kondisi sebenarnya di lapangan \parencite{sensor_calibration,water_quality_sampling}. Aspek ketiga adalah agregasi multi-sumber, di mana data dari beberapa node sensor digabungkan menjadi satu \textit{frame} terstruktur berdasarkan \textit{timestamp} sehingga setiap rekaman berisi satu set lengkap parameter dari seluruh sensor yang aktif \parencite{wsn_iot_sensor}. Aspek keempat adalah pencatatan terstruktur di sisi \textit{edge} dengan mekanisme \textit{local buffering} sehingga sistem tetap memiliki jejak data lengkap meskipun koneksi ke server mengalami gangguan sementara \parencite{edge_device_wq}.
+
+Dengan demikian, perangkat \textit{edge} tidak hanya berfungsi sebagai jembatan komunikasi, tetapi juga sebagai \textit{preprocessing node} yang memastikan kualitas dan konsistensi data sebelum dikirim ke \textit{backend} \parencite{iot_architecture,edge_computing_iot}.
+
+\textbf{Fungsi Pengendalian Aktuator di Sisi Edge}
+
+Selain pemrosesan data, perangkat \textit{edge} juga dapat mengimplementasikan fungsi kontrol aktuator secara \textit{real-time}. Dalam sistem pengolahan limbah, fungsi ini mencakup pengoperasian pompa dan aerator pada beberapa kanal proses melalui \textit{local decision making} berdasarkan jadwal dan parameter proses \parencite{edge_computing_iot,plc_scada_wastewater}. Fungsi utama \textit{edge control} meliputi beberapa kapabilitas krusial. Kapabilitas pertama adalah pengambilan keputusan lokal berbasis jadwal, di mana perangkat \textit{edge} menyimpan jadwal distribusi dan skenario operasi kemudian mengeksekusinya secara mandiri berdasarkan waktu sistem, sehingga mengurangi latensi dan ketergantungan pada koneksi jaringan untuk operasi rutin. Kapabilitas kedua adalah \textit{control loop multi-channel} yang memungkinkan pengendalian beberapa kanal aktuator secara otomatis dengan logika kontrol yang telah ditentukan \parencite{scada_wastewater}. Kapabilitas ketiga adalah perhitungan distribusi yang optimal di sisi lokal sehingga penjadwalan dapat disesuaikan secara dinamis tanpa melibatkan server \parencite{rockwell_edge_preprocessing}. Kapabilitas keempat adalah kontrol \textit{real-time} dengan \textit{timing} presisi dalam skala detik untuk menjaga kondisi proses tetap stabil.
+
+\textbf{Posisi Edge Computing dalam Arsitektur Sistem IoT}
+
+Dalam arsitektur sistem IoT industri, perangkat \textit{edge} berperan sebagai \textit{node} yang menggabungkan fungsi \textit{data preprocessing} dan \textit{local control}, sementara server terpusat tetap menangani penyimpanan jangka panjang, analitik lanjut, dan \textit{training} model ML. Pendekatan ini sejalan dengan praktik \textit{edge computing} pada sistem IoT industri, di mana pemrosesan yang berkaitan dengan kualitas data dan kontrol \textit{real-time} dilakukan di tepi jaringan, sedangkan komputasi yang lebih berat dan analitik historis dijalankan di \textit{cloud} atau server terpusat \parencite{iot_architecture,flolive_iot_layers}. Dengan demikian, sebagian fungsi pemrosesan dan pengambilan keputusan dipindahkan ke sisi \textit{edge} sehingga sistem mampu merespons dinamika proses secara cepat dan tetap beroperasi meskipun koneksi ke server tidak selalu stabil.
+
+\subsection{Protokol Komunikasi IoT}
+
+Pemilihan protokol komunikasi sangat mempengaruhi efisiensi dan keandalan sistem IoT \parencite{iot_architecture}. Tabel \ref{tab:protokol_iot} merangkum karakteristik protokol yang umum digunakan pada sistem monitoring.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Protokol Komunikasi IoT}
+\label{tab:protokol_iot}
+\small
+\begin{tabular}{|l|c|c|c|p{4cm}|}
+\hline
+\textbf{Protokol} & \textbf{Transport} & \textbf{Overhead} & \textbf{QoS} & \textbf{Use Case} \\
+\hline
+HTTP/REST & TCP & Tinggi & -- & Request-response, API standar \\
+\hline
+MQTT & TCP & Rendah & 0,1,2 & Publish-subscribe, sensor telemetry \\
+\hline
+CoAP & UDP & Sangat Rendah & -- & Perangkat constraint, low-power \\
+\hline
+WebSocket & TCP & Rendah & -- & Real-time bidirectional, dashboard \\
+\hline
+\end{tabular}
+\end{table}
+
+Untuk sistem monitoring POME, HTTP/REST dipilih sebagai protokol utama antara perangkat \textit{edge} (Raspberry Pi) dan \textit{backend} server karena kesederhanaan implementasi, kompatibilitas dengan infrastruktur web standar, dan dukungan native dari bahasa Go melalui paket \texttt{net/http}. Protokol WebSocket digunakan untuk komunikasi \textit{real-time} antara \textit{backend} dan \textit{dashboard} pengguna.
+
+% ============================================================================
+\section{Sensor Kualitas Air}
+
+Bagian ini membahas teknologi sensor yang digunakan untuk mengukur parameter kualitas air limbah, meliputi prinsip pengukuran untuk setiap parameter dan karakteristik sensor yang sesuai untuk lingkungan industri pengolahan POME.
+
+\subsection{Prinsip Pengukuran Parameter Kualitas Air}
+
+Pemantauan kualitas air memerlukan pengukuran berbagai parameter fisikokimia yang masing-masing memiliki prinsip pengukuran berbeda \parencite{water_quality_sensors}. Tabel \ref{tab:spesifikasi_sensor} merangkum parameter kunci, rentang pengukuran, dan prinsip kerja sensor yang umum digunakan dalam sistem monitoring POME.
+
+\begin{table}[htbp]
+\centering
+\caption{Spesifikasi Sensor Parameter Kualitas Air untuk Monitoring POME}
+\label{tab:spesifikasi_sensor}
+\small
+\begin{tabular}{|l|c|c|l|}
+\hline
+\textbf{Parameter} & \textbf{Rentang Tipikal} & \textbf{Akurasi Tipikal} & \textbf{Prinsip Pengukuran} \\
+\hline
+Suhu & 0--100 °C & $\pm$0,5 °C & Termistor NTC \\
+\hline
+pH & 0--14 & $\pm$0,1 & Elektroda kaca \\
+\hline
+TDS & 0--50.000 mg/L & $\pm$2\% & Konduktivitas elektrik \\
+\hline
+TSS/Turbiditas & 0--4.000 NTU & $\pm$5\% & Nefelometri optik \\
+\hline
+DO & 0--20 mg/L & $\pm$0,2 mg/L & Luminescence quenching \\
+\hline
+COD & 0--15.000 mg/L & $\pm$5\% & Spektrofotometri UV \\
+\hline
+\end{tabular}
+\end{table}
+
+Berikut adalah penjelasan prinsip kerja sensor untuk setiap parameter yang relevan dengan sistem monitoring POME.
+
+\subsubsection{Sensor Suhu}
+
+Pengukuran suhu pada sistem monitoring kualitas air umumnya menggunakan termistor atau termokopel. Termistor memanfaatkan perubahan resistansi material semikonduktor terhadap suhu, sedangkan termokopel menghasilkan tegangan proporsional terhadap perbedaan suhu antara dua titik sambungan logam berbeda. Untuk aplikasi monitoring POME, termistor jenis NTC (\textit{Negative Temperature Coefficient}) lebih umum digunakan karena sensitivitasnya tinggi pada rentang suhu operasional kolam limbah (25--90°C) dan relatif tahan terhadap kondisi lingkungan yang korosif \parencite{water_quality_sensors,sensor_calibration}.
+
+\subsubsection{Sensor pH}
+
+Pengukuran pH menggunakan elektroda kaca yang menghasilkan tegangan proporsional terhadap konsentrasi ion hidrogen (H\textsuperscript{+}) dalam larutan. Elektroda pH terdiri dari elektroda pengukur (membran kaca sensitif H\textsuperscript{+}) dan elektroda referensi yang memberikan potensial stabil. Perbedaan potensial antara kedua elektroda mengikuti persamaan Nernst dan dikalibrasi untuk menghasilkan pembacaan pH. Dalam lingkungan POME yang bersifat asam (pH 4--5 pada influen), elektroda pH harus memiliki ketahanan terhadap kontaminasi protein dan minyak yang dapat melapisi permukaan membran kaca \parencite{sensor_calibration,water_quality_sensors}.
+
+\subsubsection{Sensor Konduktivitas dan TDS}
+
+\textit{Total Dissolved Solids} (TDS) adalah ukuran total padatan terlarut dalam air, termasuk garam, mineral, dan ion-ion lainnya. TDS diestimasi secara tidak langsung melalui pengukuran konduktivitas elektrik dengan asumsi hubungan linier antara konsentrasi ion terlarut dan kemampuan larutan menghantarkan listrik. Sensor konduktivitas menggunakan dua atau empat elektroda yang mengukur kemampuan larutan menghantarkan arus listrik, kemudian nilai konduktivitas dikonversi ke TDS menggunakan faktor konversi yang dikalibrasi untuk karakteristik limbah spesifik (umumnya 0,5--0,7 untuk air limbah industri) \parencite{water_quality_sensors}.
+
+Perlu dibedakan antara TDS dan TSS (\textit{Total Suspended Solids}). TDS mengukur padatan yang terlarut sempurna dalam air dan tidak dapat dipisahkan melalui filtrasi konvensional, sedangkan TSS mengukur padatan yang tersuspensi dan dapat dipisahkan melalui filtrasi. Kedua parameter ini memiliki metode pengukuran yang berbeda dan memberikan informasi yang berbeda tentang karakteristik limbah \parencite{tss_measurement}.
+
+\subsubsection{Sensor TSS dan Turbiditas}
+
+\textit{Total Suspended Solids} (TSS) adalah parameter penting dalam monitoring POME yang mengukur konsentrasi padatan tersuspensi dalam air limbah. Metode standar pengukuran TSS di laboratorium adalah metode gravimetri, yaitu filtrasi sampel melalui kertas saring kemudian penimbangan residu kering. Namun, metode ini tidak cocok untuk monitoring \textit{real-time}.
+
+Untuk pemantauan \textit{online}, TSS dapat diestimasi melalui pengukuran turbiditas (kekeruhan) menggunakan prinsip nefelometri atau absorpsiometri. Sensor nefelometri mengukur intensitas cahaya yang dihamburkan oleh partikel tersuspensi pada sudut 90° terhadap sumber cahaya, sedangkan absorpsiometri mengukur atenuasi cahaya yang melewati sampel. Nilai turbiditas (dalam NTU atau FNU) kemudian dikorelasikan dengan konsentrasi TSS melalui kurva kalibrasi yang spesifik untuk karakteristik limbah setempat \parencite{tss_measurement,water_quality_sensors}. Korelasi turbiditas-TSS harus dikalibrasi secara periodik karena hubungan keduanya bergantung pada ukuran, bentuk, dan komposisi partikel yang dapat bervariasi.
+
+\subsubsection{Sensor Dissolved Oxygen (DO)}
+
+Pengukuran \textit{Dissolved Oxygen} (DO) dapat dilakukan menggunakan dua metode utama: elektrokimia dan optik. Metode elektrokimia menggunakan elektroda Clark yang terdiri dari katoda emas dan anoda perak dalam larutan elektrolit, dipisahkan dari sampel oleh membran permeabel oksigen. Oksigen yang berdifusi melalui membran direduksi di katoda, menghasilkan arus yang proporsional terhadap konsentrasi oksigen terlarut.
+
+Metode optik menggunakan prinsip \textit{luminescence quenching}, di mana molekul oksigen memadamkan fluoresensi dari indikator luminesen yang dilapisi pada ujung sensor. Intensitas dan waktu peluruhan fluoresensi berbanding terbalik dengan konsentrasi oksigen. Sensor optik memiliki keunggulan tidak mengonsumsi oksigen selama pengukuran, tidak memerlukan penggantian membran, dan lebih stabil untuk penggunaan jangka panjang di lingkungan limbah industri \parencite{do_sensor,water_quality_sensors}.
+
+\subsubsection{Sensor COD Online}
+
+\textit{Chemical Oxygen Demand} (COD) adalah parameter penting yang mengukur jumlah oksigen yang diperlukan untuk mengoksidasi bahan organik dalam air limbah secara kimiawi. Metode standar laboratorium menggunakan oksidasi dikromat dalam kondisi asam dan suhu tinggi, namun memerlukan waktu 2--3 jam dan tidak cocok untuk monitoring \textit{real-time}.
+
+Untuk pemantauan \textit{online}, sensor COD menggunakan prinsip spektrofotometri UV-VIS. Bahan organik dalam air menyerap cahaya ultraviolet pada panjang gelombang tertentu (umumnya 254 nm untuk ikatan aromatik dan 546 nm untuk kompensasi turbiditas). Absorbansi yang terukur dikorelasikan dengan konsentrasi COD melalui model kalibrasi yang dikembangkan menggunakan sampel dengan nilai COD yang diketahui dari analisis laboratorium. Kelebihan metode UV-VIS adalah tidak memerlukan reagen kimia (\textit{reagent-free}), dapat memberikan pembacaan kontinyu, dan memiliki waktu respons dalam hitungan detik \parencite{online_cod_sensor,abb_uvitec}. Namun, akurasi sensor COD online sangat bergantung pada kualitas kalibrasi dan konsistensi karakteristik limbah, sehingga kalibrasi ulang secara periodik dengan metode dikromat standar sangat diperlukan.
+
+\subsubsection{Sensor Amonia}
+
+Amonia (NH\textsubscript{3}) dan amonium (NH\textsubscript{4}\textsuperscript{+}) merupakan parameter nitrogen yang penting dalam monitoring limbah karena dapat bersifat toksik terhadap biota akuatik dan mempengaruhi proses biologis dalam pengolahan limbah. Pengukuran amonia dapat dilakukan menggunakan dua pendekatan utama.
+
+Pendekatan pertama adalah \textit{Ion Selective Electrode} (ISE) yang menggunakan membran selektif amonium untuk menghasilkan potensial elektrokimia yang proporsional terhadap konsentrasi ion amonium dalam larutan. Elektroda ISE amonia umumnya memerlukan penyesuaian pH sampel dan penambahan larutan pengatur kekuatan ionik untuk hasil yang akurat.
+
+Pendekatan kedua adalah metode spektrofotometri yang memanfaatkan reaksi kimia amonia dengan reagen tertentu (misalnya reaksi Nessler atau indofenol biru) untuk menghasilkan perubahan warna yang absorbansinya sebanding dengan konsentrasi amonia. Sensor amonia \textit{online} modern menggunakan sistem mikrofluidik yang mengotomasi pencampuran reagen dan pengukuran absorbansi \parencite{ammonia_sensor,water_quality_sensors}.
+
+\subsubsection{Estimasi BOD Real-Time}
+
+\textit{Biochemical Oxygen Demand} (BOD) adalah parameter yang mengukur jumlah oksigen yang dikonsumsi oleh mikroorganisme untuk mendegradasi bahan organik dalam kondisi aerob. Metode standar BOD\textsubscript{5} memerlukan inkubasi sampel selama 5 hari pada suhu 20°C, sehingga tidak cocok untuk kontrol proses \textit{real-time}.
+
+Untuk keperluan monitoring \textit{online}, BOD diestimasi secara tidak langsung melalui beberapa pendekatan. Pendekatan pertama adalah korelasi BOD dengan COD, di mana rasio BOD/COD untuk jenis limbah tertentu relatif konstan sehingga pembacaan COD \textit{online} dapat dikonversi menjadi estimasi BOD. Untuk POME, rasio BOD/COD umumnya berkisar antara 0,5--0,6 \parencite{pome_characteristics}. Pendekatan kedua adalah sensor respirometri atau biosensor yang mengukur laju konsumsi oksigen oleh mikroorganisme terhadap sampel dalam waktu singkat (30 menit hingga beberapa jam), kemudian mengekstrapolasi nilainya untuk memperkirakan BOD\textsubscript{5} \parencite{bod_estimation}.
+
+Penting untuk dicatat bahwa nilai BOD yang diperoleh dari metode \textit{online} merupakan estimasi berdasarkan model atau kalibrasi dan bukan pengukuran BOD\textsubscript{5} konvensional. Oleh karena itu, hasil estimasi BOD \textit{online} harus divalidasi secara periodik dengan pengujian BOD\textsubscript{5} laboratorium untuk memastikan akurasi model kalibrasi \parencite{bod_estimation,online_cod_sensor}.
+
+\subsection{Karakteristik Sensor untuk Lingkungan Industri}
+
+Sensor yang digunakan dalam lingkungan pengolahan limbah industri harus memenuhi kriteria khusus yang berbeda dari sensor laboratorium \parencite{sensor_calibration}. Kriteria pertama adalah ketahanan lingkungan, di mana sensor harus mampu beroperasi dalam kondisi suhu ekstrem, kelembaban tinggi, dan paparan bahan kimia korosif. Kriteria kedua adalah stabilitas jangka panjang untuk meminimalkan \textit{drift} atau pergeseran nilai pengukuran seiring waktu sehingga mengurangi frekuensi kalibrasi. Kriteria ketiga adalah rentang pengukuran yang lebar untuk mengakomodasi variasi parameter yang fluktuatif sebagaimana karakteristik POME. Kriteria keempat adalah waktu respons yang cukup cepat untuk mendeteksi perubahan kondisi yang signifikan. Kriteria kelima adalah kemampuan \textit{self-cleaning} atau kemudahan pembersihan untuk mengatasi biofouling dan penumpukan material pada permukaan sensor yang umum terjadi di lingkungan limbah organik.
+
+\subsection{Kalibrasi, Perawatan, dan Keterbatasan Sensor}
+
+Pengoperasian sensor kualitas air dalam sistem monitoring \textit{real-time} memerlukan perhatian khusus terhadap aspek kalibrasi, perawatan, dan pemahaman akan keterbatasan masing-masing jenis sensor.
+
+\subsubsection{Kalibrasi Sensor}
+
+Sensor pH, konduktivitas/TDS, DO, dan turbiditas membutuhkan kalibrasi rutin karena mengalami \textit{drift} seiring waktu dan \textit{fouling} akibat paparan limbah. Frekuensi kalibrasi bervariasi tergantung kondisi operasional, umumnya berkisar antara mingguan hingga bulanan \parencite{sensor_calibration}.
+
+Sensor pH dikalibrasi menggunakan metode dua atau tiga titik dengan larutan buffer standar pada pH 4, 7, dan 10. Kalibrasi tiga titik lebih disarankan untuk aplikasi limbah yang memiliki variasi pH lebar. Sensor DO dikalibrasi menggunakan metode saturasi udara (\textit{air saturation}) untuk titik 100\% dan larutan \textit{zero-oxygen} (misalnya natrium sulfit) untuk titik 0\%, mengikuti rekomendasi pabrikan. Sensor turbiditas dikalibrasi menggunakan standar formazin atau polimer pengganti pada beberapa titik konsentrasi yang mencakup rentang pengukuran yang diharapkan. Sensor konduktivitas dikalibrasi menggunakan larutan standar KCl dengan konduktivitas yang diketahui \parencite{water_quality_sensors}.
+
+Untuk sensor COD \textit{online} berbasis UV-VIS, kalibrasi dilakukan dengan membandingkan pembacaan sensor terhadap hasil analisis COD laboratorium menggunakan metode dikromat standar. Kurva kalibrasi harus diperbarui secara periodik karena korelasi absorbansi-COD dapat berubah seiring perubahan karakteristik limbah.
+
+\subsubsection{Perawatan Sensor}
+
+Sensor yang dioperasikan dalam air limbah sangat rentan terhadap \textit{fouling} dan \textit{biofouling}, yaitu penumpukan material organik, minyak, atau biofilm pada permukaan sensor yang dapat mengganggu akurasi pengukuran. Pembersihan berkala sangat diperlukan, meliputi penyikatan mekanis atau \textit{flushing} dengan air bersih, serta perendaman dalam larutan pembersih khusus (misalnya asam encer atau deterjen non-ionik) untuk menghilangkan deposit yang membandel \parencite{sensor_calibration}.
+
+Elektroda pH memerlukan penyimpanan dalam larutan penyimpan khusus (\textit{storage solution}) berbasis KCl untuk menjaga kelembaban membran kaca dan referensi internal. Penyimpanan dalam kondisi kering dapat menyebabkan kerusakan permanen pada elektroda. Sensor DO dan turbiditas dilaporkan membutuhkan kalibrasi dan perawatan lebih sering dalam \textit{deployment} jangka panjang di instalasi pengolahan air limbah (\textit{Wastewater Treatment Plant}/WWTP) karena sensitivitasnya terhadap \textit{biofouling} dan perubahan optik akibat deposit pada permukaan sensor \parencite{do_sensor}.
+
+\subsubsection{Lifetime Sensor}
+
+\textit{Lifetime} praktis sensor bervariasi tergantung pada jenis sensor, kondisi operasional, suhu, karakteristik kimia limbah, dan pola perawatan. Sensor pH umumnya memiliki \textit{lifetime} 12--24 bulan dalam kondisi normal, namun dapat lebih pendek pada lingkungan yang sangat asam, bersuhu tinggi, atau mengandung kontaminan yang agresif seperti minyak dan protein. Sensor DO optik cenderung memiliki \textit{lifetime} lebih panjang dan \textit{low maintenance} dibandingkan DO elektrokimia karena tidak memerlukan penggantian membran dan elektrolit secara berkala \parencite{do_sensor,water_quality_sensors}.
+
+Dalam konteks sistem monitoring POME, \textit{lifetime} sensor yang panjang menjadi pertimbangan penting untuk mengurangi \textit{downtime} dan biaya penggantian, mengingat karakteristik POME yang agresif dengan suhu tinggi (80--90°C pada \textit{outlet} pabrik), pH rendah (4--5), dan kandungan organik serta minyak yang tinggi. Pemilihan sensor dengan material yang tahan korosi dan fitur \textit{self-cleaning} dapat memperpanjang \textit{lifetime} operasional.
+
+\subsubsection{Interferensi dan Keterbatasan Pengukuran}
+
+Setiap jenis sensor memiliki potensi interferensi yang dapat mempengaruhi akurasi pengukuran. Interferensi antar-parameter yang paling signifikan adalah pengaruh suhu terhadap pembacaan pH dan konduktivitas/TDS. Perubahan suhu mempengaruhi potensial elektroda pH (faktor Nernst) dan mobilitas ion dalam larutan yang mempengaruhi konduktivitas. Oleh karena itu, kompensasi suhu sangat diperlukan, baik melalui sensor suhu terintegrasi pada level sensor maupun melalui algoritma koreksi pada level pemrosesan di perangkat \textit{edge}. Sensor turbiditas juga dapat terganggu oleh warna sampel yang tinggi, terutama pada sensor yang menggunakan sumber cahaya putih, sehingga sensor dengan LED inframerah lebih direkomendasikan untuk limbah berwarna seperti POME \parencite{tss_measurement,water_quality_sensors}.
+
+Sensor pH dapat terganggu oleh ion natrium pada pH tinggi (\textit{alkaline error}) dan kontaminasi protein pada permukaan membran. Ion-ion tertentu seperti sulfida (S\textsuperscript{2-}) dapat meracuni elektroda referensi Ag/AgCl jika tidak menggunakan desain \textit{double junction} yang memberikan perlindungan tambahan. Sensor konduktivitas dapat memberikan pembacaan yang tidak representatif untuk TDS jika komposisi ion dalam sampel berbeda signifikan dari asumsi faktor konversi. Sensor turbiditas dapat terpengaruh oleh ukuran partikel yang tidak homogen, sehingga korelasi turbiditas-TSS harus dikalibrasi secara spesifik untuk karakteristik limbah setempat \parencite{tss_measurement}.
+
+Sensor COD \textit{online} berbasis UV-VIS memiliki keterbatasan pada limbah dengan matriks kompleks, di mana senyawa anorganik tertentu (misalnya nitrat) dapat menyerap pada panjang gelombang yang sama dengan bahan organik. Demikian pula, estimasi BOD dari korelasi COD hanya valid jika rasio BOD/COD konsisten, yang mungkin tidak berlaku pada kondisi proses yang berubah-ubah atau pada limbah dengan komposisi yang sangat bervariasi \parencite{bod_estimation,online_cod_sensor}.
+
+% ============================================================================
+\section{Prinsip Rekayasa Perangkat Lunak}
+
+Bagian ini menguraikan prinsip-prinsip rekayasa perangkat lunak yang mendasari perancangan arsitektur sistem, meliputi arsitektur berlapis, \textit{Clean Architecture}, arsitektur \textit{microservices}, \textit{Event-Driven Architecture}, \textit{message broker}, strategi \textit{caching}, serta teknologi implementasi berupa bahasa pemrograman Go dan \textit{framework} Gin.
+
+\subsection{Arsitektur Perangkat Lunak Berlapis}
+
+Pengembangan sistem perangkat lunak yang kompleks memerlukan pendekatan arsitektural yang terstruktur untuk mengelola kompleksitas dan memfasilitasi pemeliharaan jangka panjang. Pola arsitektur berlapis (\textit{layered architecture}) merupakan pendekatan fundamental yang memisahkan sistem ke dalam lapisan-lapisan dengan tanggung jawab yang terdefinisi jelas \parencite{clean_architecture}.
+
+Meskipun arsitektur berlapis telah lama menjadi praktik standar dalam industri perangkat lunak, penelitian ilmiah mengenai implementasi dan evaluasi empirisnya masih terbatas. Tinjauan sistematis terhadap literatur ilmiah periode 2012--2022 menemukan hanya 27 artikel akademik yang membahas \textit{Clean Architecture} dan prinsip SOLID, menunjukkan adanya kesenjangan signifikan (\textit{lack of scientific production}) antara adopsi praktis dan dokumentasi ilmiah \parencite{ferreira_2022}. Kesenjangan ini menggarisbawahi pentingnya penelitian akademik yang mendokumentasikan implementasi dan evaluasi arsitektur perangkat lunak secara sistematis.
+
+Prinsip utama dari arsitektur berlapis mencakup tiga aspek fundamental. Aspek pertama adalah \textit{Separation of Concerns} (pemisahan perhatian), di mana setiap lapisan menangani aspek spesifik dari sistem seperti antarmuka pengguna, logika bisnis, atau akses data. Aspek kedua adalah ketergantungan searah, yang berarti lapisan yang lebih tinggi bergantung pada lapisan yang lebih rendah tetapi tidak sebaliknya. Aspek ketiga adalah abstraksi, di mana setiap lapisan menyembunyikan detail implementasinya dari lapisan lain melalui antarmuka yang terdefinisi.
+
+\textit{Clean Architecture} yang diperkenalkan oleh Robert C. Martin merupakan evolusi dari pola arsitektur berlapis yang menekankan independensi logika bisnis dari detail infrastruktur \parencite{clean_architecture}. Arsitektur ini mengorganisasi kode ke dalam lingkaran konsentris dengan aturan ketergantungan yang ketat yang dikenal sebagai \textit{Dependency Rule}: ketergantungan kode hanya boleh mengarah ke dalam, dari lapisan luar ke lapisan dalam, tidak sebaliknya. Komponen utama \textit{Clean Architecture} terdiri dari empat lapisan. Lapisan pertama adalah \textit{Entities} yang berisi objek bisnis merepresentasikan aturan bisnis paling fundamental dan stabil. Lapisan kedua adalah \textit{Use Cases} yang mengorkestrasi aturan bisnis spesifik aplikasi dan aliran data antar entitas. Lapisan ketiga adalah \textit{Interface Adapters} yang berfungsi mengkonversi format data antara lapisan \textit{use case} dan komponen eksternal. Lapisan keempat adalah \textit{Frameworks \& Drivers} yang berisi detail teknis seperti \textit{framework} web, basis data, dan antarmuka pengguna.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Integrated Software Architecture Diagram.png}
+\caption{Diagram Arsitektur Perangkat Lunak Terintegrasi}
+\label{fig:integrated_architecture}
 \end{figure}
 
-Roket luar angkasa merupakan \lipsum[1]
+Keuntungan utama pendekatan ini adalah \textit{testability} yang tinggi, karena logika bisnis dapat diuji secara independen dari infrastruktur eksternal \parencite{mobile_app_clean_2025}. Studi empiris menunjukkan bahwa penerapan \textit{Clean Architecture} dapat meningkatkan \textit{maintainability} hingga 38\% melalui isolasi komponen yang memfasilitasi \textit{automated testing} \parencite{indrayadi_2025,mubarak_2023}. Penelitian menggunakan metrik kualitas perangkat lunak McCall dan analisis statis kode dengan SonarQube mengonfirmasi peningkatan pada dimensi \textit{flexibility}, \textit{testability}, dan \textit{maintainability} setelah refactoring dengan pendekatan \textit{Clean Architecture} \parencite{mubarak_2023}. Implementasi pada sistem \textit{medium-scale} menunjukkan bahwa \textit{Clean Architecture} terbukti menjadi alternatif yang efisien dibandingkan arsitektur \textit{microservices} untuk aplikasi dengan kompleksitas moderat \parencite{mobile_app_clean_2025}.
 
-\emph{Discovery}, Gambar \ref{fig:roketluarangkasa}, merupakan \lipsum[2]
+\subsubsection{Dependency Inversion Principle dan Hexagonal Architecture}
 
-\section{Gravitasi}
-\label{sec:gravitasi}
+Implementasi \textit{Dependency Rule} dalam \textit{Clean Architecture} bergantung pada penerapan \textit{Dependency Inversion Principle} (DIP), yang menyatakan bahwa modul tingkat tinggi dan rendah harus sama-sama bergantung pada abstraksi, bukan implementasi konkret \parencite{santilli_2022}. Prinsip ini direalisasikan melalui penggunaan \textit{interfaces} dan \textit{dependency injection}, di mana lapisan dalam mendefinisikan kontrak yang diimplementasikan oleh lapisan luar \parencite{aws_hexagonal}.
 
-Gravitasi merupakan \lipsum[1]
+Pendekatan ini memiliki kesamaan fundamental dengan \textit{Hexagonal Architecture} (\textit{Ports and Adapters}) yang menekankan isolasi logika bisnis dari mekanisme \textit{input/output} eksternal \parencite{inprotech_2025,devto_hexagonal_2022}. Dalam \textit{Hexagonal Architecture}, logika bisnis berada di pusat heksagonal dan berinteraksi dengan dunia luar melalui \textit{ports} (antarmuka) yang diimplementasikan oleh \textit{adapters} (implementasi konkret untuk teknologi spesifik). Pola ini memungkinkan penggantian teknologi eksternal (basis data, \textit{framework} web, antrian pesan) tanpa mengubah logika bisnis inti, sejalan dengan prinsip \textit{Open/Closed Principle} dan \textit{Dependency Inversion Principle} dari SOLID \parencite{santilli_2022,aws_hexagonal}.
 
-\subsection{Hukum Newton}
-\label{subsec:hukumnewton}
+\subsection{Arsitektur Microservices}
 
-Newton \parencite{newton1687} pernah merumuskan bahwa \lipsum[1]
-Kemudian menjadi persamaan seperti pada persamaan \ref{eq:hukumpertamanewton}.
+\textit{Microservices} merupakan pola arsitektur yang mendekomposisi aplikasi menjadi layanan-layanan kecil yang dapat dikembangkan, di-\textit{deploy}, dan diskalakan secara independen \parencite{microservice_patterns}. Setiap layanan memiliki basis kode tersendiri, berkomunikasi melalui protokol ringan (biasanya HTTP/REST atau \textit{message queue}), dan dapat menggunakan teknologi yang berbeda sesuai kebutuhan spesifiknya. Karakteristik kunci \textit{microservices} meliputi \textit{high cohesion} (kohesi tinggi) di mana setiap layanan bertanggung jawab atas satu kapabilitas bisnis yang koheren, \textit{loose coupling} (kopling longgar) yang memungkinkan layanan-layanan berinteraksi melalui kontrak yang terdefinisi untuk meminimalkan ketergantungan langsung, serta desentralisasi yang memberikan kebebasan bagi setiap tim untuk memilih teknologi dan proses pengembangan yang sesuai untuk layanannya.
 
-% Contoh pembuatan persamaan
+Meskipun menawarkan keunggulan dalam skalabilitas dan independensi \textit{deployment}, arsitektur \textit{microservices} menghadapi tantangan signifikan dalam hal \textit{expanded attack surface}, komunikasi antar-layanan yang aman, dan konsistensi data terdistribusi \parencite{kotenko_2024}. Studi komprehensif terhadap 1.345 diskusi \textit{issue} dari sistem \textit{microservices} \textit{open-source} mengidentifikasi pola masalah berulang dalam koordinasi layanan dan manajemen dependensi \parencite{waseem_2021}. Penelitian empiris melibatkan 24 praktisi dari 12 negara menghasilkan model keputusan untuk memilih pola dan strategi dalam dekomposisi layanan, keamanan, komunikasi, dan \textit{service discovery} \parencite{waseem_2022}. Studi sistematis terhadap 93 penelitian primer dari 19.595 publikasi menunjukkan bahwa tantangan utama dalam arsitektur \textit{microservices} mencakup kompleksitas pengujian dan kerentanan keamanan yang meningkat akibat permukaan serangan yang lebih luas \parencite{hui_2025}.
+
+\subsubsection{Domain-Driven Design dan Bounded Context}
+
+Dekomposisi aplikasi menjadi \textit{microservices} yang koheren memerlukan pendekatan sistematis yang melampaui pembagian teknis. \textit{Domain-Driven Design} (DDD) menawarkan konsep \textit{Bounded Context} sebagai mekanisme untuk mengidentifikasi batasan layanan yang natural \parencite{bool_dev_2025,sayonetech_2023}. Dalam fase strategis DDD, setiap \textit{bounded context} merepresentasikan area bisnis yang koheren di mana model domain dan \textit{ubiquitous language} tetap konsisten \parencite{semaphore_2022}.
+
+Pemetaan setiap \textit{microservice} ke satu atau lebih \textit{bounded context} memastikan bahwa batasan layanan mencerminkan struktur domain bisnis, bukan sekadar pemisahan teknis arbitrer. Pendekatan ini mendukung prinsip \textit{high cohesion} dan \textit{loose coupling} dengan menjamin bahwa setiap layanan memiliki tanggung jawab bisnis yang jelas dan terdefinisi dengan baik \parencite{bool_dev_2025}. Studi implementasi DDD menunjukkan bahwa organisasi yang menerapkan \textit{bounded context} sebagai dasar dekomposisi \textit{microservices} melaporkan tingkat keberhasilan implementasi hingga 44\% lebih tinggi dibandingkan pendekatan dekomposisi yang tidak berbasis domain \parencite{lunabase_2025}.
+
+\subsubsection{Praktisi vs. Literatur Akademik}
+
+Menariknya, analisis terhadap 5.677 presentasi dari 8 konferensi praktisi periode 2020--2024 menunjukkan bahwa teknologi seperti Kubernetes, \textit{Serverless}, dan \textit{Containers} mendominasi pembahasan, dengan \textit{Microservices} disebutkan 80 kali (masuk 10 besar teknologi yang paling dibahas) \parencite{su_2025}. Namun, \textit{Clean Architecture} tidak masuk dalam 450 teknologi yang paling banyak dibahas oleh praktisi, mengindikasikan adanya kesenjangan antara teori arsitektur perangkat lunak akademik dan fokus implementasi industri. Studi yang sama juga menemukan bahwa praktisi lebih banyak membahas fase operasional DevOps seperti \textit{Monitor} (99,11\%), \textit{Operate} (96\%), dan \textit{Deploy} (94,22\%), dibandingkan fase awal seperti \textit{Code} (3,11\%) dan \textit{Plan} (2,89\%) \parencite{su_2025}. Temuan ini memperkuat argumen bahwa keputusan arsitektural di fase \textit{design} dan perencanaan memiliki dampak jangka panjang terhadap keberhasilan operasional sistem, meskipun fase tersebut kurang mendapat perhatian dalam diskusi praktisi.
+
+\subsection{Event-Driven Architecture}
+
+\textit{Event-Driven Architecture} (EDA) adalah pendekatan desain perangkat lunak di mana komponen-komponen berkomunikasi dengan memproduksi dan mengonsumsi peristiwa (\textit{events}) daripada memanggil satu sama lain secara langsung \parencite{growin_2025}. Dalam pola ini, sebuah peristiwa merepresentasikan perubahan keadaan yang signifikan---seperti ``OrderPlaced'' atau ``PaymentProcessed''---yang dipublikasikan dan dapat ditindaklanjuti oleh konsumen yang tertarik \parencite{kumar_eda_2023,shadecoder_2025}.
+
+EDA umumnya menggunakan model \textit{publish/subscribe} dengan \textit{event broker}, memungkinkan layanan yang terpisah (\textit{decoupled}) untuk bereaksi secara asinkron \parencite{growin_2025}. Komponen utama dalam arsitektur ini meliputi \textit{Event Producer} yang menghasilkan peristiwa ketika perubahan keadaan terjadi tanpa perlu mengetahui siapa yang akan mengonsumsinya, \textit{Event Broker} sebagai hub pusat yang menangani distribusi \textit{events} dari \textit{producers} ke \textit{consumers} yang berlangganan, serta \textit{Event Consumer} yang berlangganan \textit{event types} tertentu dan bereaksi ketika \textit{events} tersebut terjadi \parencite{shadecoder_2025,solace_eda_2025}.
+
+\subsubsection{Keunggulan Event-Driven Architecture}
+
+\textit{Event-Driven Architecture} menawarkan beberapa keunggulan signifikan untuk sistem modern yang membutuhkan skalabilitas dan \textit{responsiveness} tinggi \parencite{growin_2025}. Keunggulan pertama adalah \textit{loose coupling}, di mana \textit{producers} dan \textit{consumers} berkembang secara independen sehingga perubahan dalam satu \textit{service} tidak memaksa perubahan pada \textit{services} lain. Keunggulan kedua adalah \textit{asynchronous messaging} yang memungkinkan sistem meningkatkan \textit{throughput} dan \textit{resilience} karena \textit{long-running} atau \textit{expensive jobs} tidak memblokir operasi lain. Keunggulan ketiga adalah skalabilitas, di mana \textit{topics/partitions} dan \textit{consumer groups} dapat \textit{scale} secara horizontal secara independen berdasarkan \textit{demand} spesifik. Keunggulan keempat adalah \textit{resilience} dan \textit{fault isolation}, di mana kegagalan dalam satu \textit{service} sering kali tidak \textit{cascade} ke \textit{services} lain, dan \textit{event logs/streams} menyediakan \textit{replayability} dan \textit{recovery capabilities}. Keunggulan kelima adalah \textit{real-time processing}, di mana EDA secara natural cocok untuk aplikasi yang memerlukan \textit{near real-time responsiveness} dan \textit{real-time analytics} \parencite{shadecoder_2025,solace_eda_2025}.
+
+\subsubsection{Pola-Pola Event-Driven Architecture}
+
+Beberapa pola umum yang digunakan dalam EDA meliputi \textit{Event Notification} di mana \textit{producers} memancarkan sinyal ringan bahwa sesuatu terjadi, \textit{Event-Carried State Transfer} di mana \textit{events} menyertakan \textit{relevant state} sehingga \textit{consumers} tidak perlu \textit{call back} untuk detail, \textit{CQRS} (\textit{Command Query Responsibility Segregation}) yang memisahkan \textit{write} dan \textit{read paths} untuk optimasi yang lebih baik, serta \textit{Event Sourcing} yang menyimpan perubahan \textit{state} sebagai \textit{immutable events} untuk memungkinkan \textit{audit trail} lengkap dan \textit{recovery} \parencite{solace_eda_2025,microservicesio_eda_2025}.
+
+EDA paling cocok untuk aplikasi di mana \textit{loose coupling} sangat diinginkan atau \textit{complex workflows} dan integrasi ada, termasuk \textit{real-time analytics} dan monitoring, sistem notifikasi yang \textit{responsive}, \textit{IoT data pipelines} dengan volume tinggi, serta \textit{microservices} yang berkomunikasi melalui \textit{events} \parencite{redpanda_2025}. Meskipun \textit{powerful}, EDA memiliki beberapa keterbatasan termasuk kompleksitas yang lebih tinggi dibandingkan arsitektur berlapis, model \textit{eventual consistency} yang dapat menyulitkan \textit{reasoning} tentang \textit{state}, serta kebutuhan penanganan \textit{message ordering} dan \textit{delivery semantics} yang cermat \parencite{growin_2025,shadecoder_2025}.
+
+\subsection{Message Broker dalam Event-Driven Architecture}
+
+\textit{Message Broker} adalah komponen perangkat lunak yang bertindak sebagai perantara untuk mengatur dan mendistribusikan \textit{messages}/\textit{events} antara sumber (\textit{producers}) dan tujuan (\textit{consumers}) dalam sistem terdistribusi \parencite{idwebhost_2024,quixio_2024}. Dalam konteks \textit{Event-Driven Architecture}, \textit{message broker} merupakan jantung yang memungkinkan \textit{decoupling} dan komunikasi asinkron antara berbagai komponen sistem.
+
+\subsubsection{Karakteristik Utama Message Broker}
+
+\textit{Message broker} modern menyediakan beberapa karakteristik penting yang membuat EDA dapat berfungsi optimal \parencite{idwebhost_2024,quixio_2024}. Karakteristik pertama adalah \textit{message routing}, yaitu kemampuan untuk mengarahkan \textit{messages} ke tujuan yang tepat berdasarkan kriteria tertentu seperti \textit{routing keys} atau \textit{content-based routing}. Karakteristik kedua adalah model \textit{pub/sub}, di mana \textit{publishers} mempublikasikan \textit{events} tanpa perlu mengetahui siapa yang mengonsumsinya, sementara \textit{subscribers} mendengarkan \textit{events} yang relevan. Karakteristik ketiga adalah \textit{message persistence}, di mana \textit{messages} disimpan secara persisten untuk memastikan tidak ada data yang hilang bahkan jika terjadi kegagalan sistem. Karakteristik keempat adalah \textit{message acknowledgment} untuk mengonfirmasi bahwa \textit{messages} telah diproses oleh \textit{consumers}. Karakteristik kelima adalah \textit{message ordering} untuk memastikan \textit{messages} diproses dalam urutan yang tepat \parencite{aws_kafka_rabbitmq_2025,emqx_2023}.
+
+\subsubsection{Perbandingan Message Broker}
+
+Dua \textit{message broker} paling populer untuk arsitektur \textit{event-driven} adalah RabbitMQ dan Apache Kafka, masing-masing dengan karakteristik dan \textit{use cases} yang berbeda \parencite{quixio_2024,emqx_2023}.
+
+\textbf{RabbitMQ} menggunakan \textit{queue-based message model} dengan protokol AMQP (\textit{Advanced Message Queuing Protocol}) dan menyediakan kemampuan \textit{routing} yang kompleks melalui \textit{exchanges}, \textit{queues}, dan \textit{bindings}. RabbitMQ menggunakan \textit{push model} untuk \textit{message delivery} di mana \textit{broker} secara aktif mengirim ke \textit{consumer}. RabbitMQ ideal untuk \textit{use cases} yang memerlukan jaminan pengiriman (\textit{delivery guarantees}) dan pengolahan terstruktur, seperti distribusi tugas yang andal, \textit{routing} pesan yang kompleks, transaksi keuangan, dan pemrosesan pembayaran. Keunggulan RabbitMQ meliputi \textit{flexible routing}, \textit{reliable delivery}, dukungan bahasa yang luas, dan \textit{clustering} untuk \textit{high availability} \parencite{idwebhost_2024,aws_kafka_rabbitmq_2025}.
+
+\textbf{Apache Kafka} adalah platform \textit{distributed message streaming} berbasis \textit{log} dengan arsitektur \textit{topic-based} dan \textit{partitioning} untuk \textit{parallelism}. Kafka menggunakan \textit{pull model} di mana \textit{consumers} secara proaktif mengambil \textit{messages}. Kafka dioptimalkan untuk \textit{high throughput} dan skenario \textit{big data}, dengan \textit{built-in replication} dan \textit{durability}. Kafka ideal untuk \textit{high-volume event streaming} seperti IoT dan \textit{clickstream}, \textit{data pipeline} dan \textit{event sourcing}, agregasi \textit{log} dan monitoring, serta \textit{real-time analytics}. Keunggulan Kafka meliputi \textit{throughput} yang sangat tinggi, \textit{fault tolerance}, \textit{built-in replication}, kemampuan \textit{message replay}, dan skalabilitas horizontal \parencite{quixio_2024,emqx_2023}.
+
+Pemilihan \textit{message broker} bergantung pada kebutuhan spesifik: RabbitMQ ideal ketika \textit{delivery guarantees} dan \textit{complex routing} sangat penting dengan volume \textit{message} moderat, sedangkan Kafka ideal ketika \textit{throughput} tinggi diperlukan, \textit{event replay} dan \textit{stream processing} penting, serta penanganan volume data masif \parencite{aws_kafka_rabbitmq_2025}.
+
+\subsection{Strategi Caching dalam Sistem Event-Driven}
+
+\textit{Caching} adalah teknik mengoptimalkan performa aplikasi dengan menyimpan data yang sering diakses di lokasi yang cepat dan mudah diakses \parencite{eyer_2024}. Dalam konteks \textit{Event-Driven Architecture}, \textit{caching} memainkan peran krusial dalam mengurangi latensi, meningkatkan \textit{throughput}, dan mengurangi beban pada basis data dan \textit{message broker} \parencite{sparkco_2026}. Kombinasi \textit{event-driven processing} dengan strategi \textit{caching} yang optimal dapat menghasilkan sistem yang \textit{highly responsive} dengan biaya infrastruktur minimal.
+
+\subsubsection{Tipe-Tipe Strategi Caching}
+
+Beberapa strategi \textit{caching} umum yang dapat diintegrasikan dengan arsitektur \textit{event-driven} meliputi \parencite{eyer_2024,bytebytego_2025}:
+
+\textbf{Read-Through Caching} adalah strategi di mana data di-\textit{cache} ketika pertama kali diakses dari basis data. Alurnya meliputi pengecekan \textit{cache} untuk data yang diminta, jika tidak ada (\textit{cache miss}) maka data diambil dari basis data, disimpan ke \textit{cache}, kemudian dikembalikan ke pengguna. Keunggulan strategi ini adalah mengurangi beban basis data dan meningkatkan waktu respons.
+
+\textbf{Write-Through Caching} adalah strategi di mana \textit{cache} dan basis data diperbarui secara simultan ketika data berubah. Strategi ini memastikan konsistensi data dan mengurangi risiko \textit{stale data}, sangat penting untuk data kritis yang konsistensinya vital.
+
+\textbf{Write-Behind (Write-Back) Caching} adalah strategi di mana \textit{cache} diperbarui terlebih dahulu, kemudian basis data diperbarui secara asinkron. Strategi ini meminimalkan latensi penulisan dan merupakan pilihan tepat untuk pembaruan frekuensi tinggi dalam sistem \textit{event-driven}.
+
+\subsubsection{Arsitektur Multi-Layer Caching}
+
+Untuk sistem yang sangat \textit{scalable}, implementasi \textit{multi-layer caching} yang optimal sangat penting \parencite{sparkco_2026}. Lapisan pertama (L1) adalah \textit{In-Memory Caching} menggunakan Redis, yang menyediakan akses ultra-cepat untuk \textit{hot data} dengan latensi sub-milidetik, ideal untuk \textit{events} yang sering diakses dan data turunan. Lapisan kedua (L2) adalah \textit{Distributed Caching} menggunakan Memcached, yang terdistribusi di beberapa \textit{node} untuk skalabilitas dan dapat bertahan terhadap kegagalan \textit{node} dengan replikasi. Lapisan ketiga (L3) adalah \textit{Persistent Caching} untuk penyimpanan jangka panjang \textit{dataset} besar dengan kemampuan retensi data bahkan setelah sistem di-\textit{restart}.
+
+\subsubsection{Strategi Invalidasi Cache}
+
+Invalidasi \textit{cache} adalah salah satu masalah paling menantang dalam sistem terdistribusi \parencite{eyer_2024,bytebytego_2025}. Beberapa strategi invalidasi meliputi \textit{Time-Based Invalidation} di mana entri \textit{cache} kedaluwarsa setelah TTL (\textit{Time To Live}) tertentu, \textit{Event-Based Invalidation} di mana \textit{cache} diinvalidasi ketika \textit{events} yang relevan terjadi (optimal untuk sistem \textit{event-driven} karena memastikan konsistensi data), \textit{Manual Invalidation} dengan pembersihan \textit{cache} eksplisit oleh logika aplikasi, serta \textit{Version-Based Invalidation} di mana \textit{cache} diinvalidasi ketika versi data berubah.
+
+\subsubsection{Dampak Performa Caching}
+
+Implementasi strategi \textit{caching} yang optimal dapat menghasilkan peningkatan dramatis \parencite{sidekick_2025}. \textit{Cache hit rate} dapat mencapai 90--95\% untuk sistem yang dioptimalkan dengan baik. Pengurangan kueri basis data dapat mengeliminasi jutaan kueri per jam. Waktu respons untuk operasi kritis dapat diproses dalam 180--200 milidetik. Pengurangan biaya infrastruktur dapat mencapai hingga 42\% dari total biaya. Kapasitas pemrosesan dapat meningkat hingga 800\% dibandingkan tanpa \textit{caching}.
+
+\subsection{Bahasa Pemrograman Go (Golang)}
+
+Go (Golang) adalah bahasa pemrograman modern yang dikembangkan oleh Google untuk mengatasi tantangan dalam membangun sistem perangkat lunak skala besar yang efisien dan mudah dipelihara \parencite{geeksforgeeks_golang_2024}. Sejak peluncurannya pada tahun 2009, Go telah mengalami pertumbuhan signifikan dalam adopsi industri, meningkat dari peringkat 10 pada tahun 2023 menjadi peringkat ke-7 pada tahun 2025 dalam daftar bahasa pemrograman paling populer \parencite{distantjob_golang_2025}.
+
+\subsubsection{Karakteristik Utama Golang}
+
+Go memiliki beberapa karakteristik yang membuatnya menjadi pilihan atraktif untuk pengembangan \textit{backend} sistem IoT dan monitoring \parencite{geeksforgeeks_golang_2024,distantjob_golang_2025}. Go menekankan kesederhanaan dan keterbacaan kode dengan sintaks ringkas serta jumlah kata kunci yang minimal, memungkinkan tim \textit{developer} untuk cepat memahami dan memelihara \textit{codebase} pada proyek besar.
+
+Go menyediakan dukungan \textit{concurrency} yang superior melalui mekanisme \textit{goroutines} dan \textit{channels}. \textit{Goroutines} adalah \textit{lightweight concurrency primitives} yang jauh lebih efisien dibandingkan \textit{threads} tradisional, memungkinkan pengembang menjalankan ribuan \textit{goroutines} secara bersamaan dengan minimal \textit{overhead memory}. Fitur ini membuat Go ideal untuk membangun aplikasi \textit{highly scalable} yang menangani banyak \textit{request} secara bersamaan, termasuk sistem monitoring IoT yang menerima data dari ratusan sensor secara simultan \parencite{geeksforgeeks_golang_2024}.
+
+Sebagai bahasa \textit{statically typed} dan \textit{compiled}, Go menggabungkan keselamatan tipe (\textit{type safety}) dengan performa tinggi yang dihasilkan dari proses kompilasi. Hasil kompilasi berupa \textit{single binary} yang dapat langsung dijalankan tanpa \textit{runtime dependencies} tambahan, menyederhanakan proses \textit{deployment} \parencite{distantjob_golang_2025}. Go juga menyediakan \textit{rich standard library} yang mencakup paket-paket esensial untuk aplikasi web dan \textit{network services}, termasuk \texttt{net/http}, \texttt{html/template}, \textit{JSON handling}, dan \textit{profiling tools}, sehingga mengurangi ketergantungan pada \textit{external dependencies}. Dukungan \textit{cross-compilation out-of-the-box} memungkinkan \textit{developer} mengkompilasi \textit{binary} untuk \textit{operating system} dan arsitektur yang berbeda, sangat berguna untuk \textit{deployment} ke berbagai platform termasuk Raspberry Pi \parencite{distantjob_golang_2025}.
+
+\subsection{Gin Web Framework}
+
+Gin adalah \textit{HTTP web framework} yang \textit{lightweight} namun \textit{powerful} yang ditulis dalam Go \parencite{empiree_gin_2024}. Framework ini dirancang dengan fokus pada \textit{high performance} dengan minimal \textit{overhead} dan menyediakan \textit{clean API} yang intuitif, menjadikannya pilihan utama untuk membangun \textit{web applications} dan \textit{RESTful APIs} \parencite{logrocket_gin_2025}. Gin telah mencapai lebih dari 87.500 \textit{stars} di GitHub dan digunakan oleh lebih dari 292.000 proyek di seluruh dunia \parencite{gin_github_2025}.
+
+\subsubsection{Fitur Utama Gin Framework}
+
+Gin menyediakan abstraksi yang elegan di atas \textit{standard library} \texttt{net/http} Go sambil mempertahankan kesederhanaan dan performa yang merupakan filosofi inti Go \parencite{gin_docs_2024}. Dari segi performa, Gin menggunakan \textit{radix tree-based routing} yang efisien, memiliki \textit{small memory footprint}, dan tidak menggunakan \textit{reflection}---semuanya berkontribusi pada \textit{predictable API performance} hingga 40 kali lebih cepat dibandingkan Martini \parencite{logrocket_gin_2025,empiree_gin_2024}.
+
+Gin mendukung pembangunan \textit{request-handling pipeline} melalui mekanisme \textit{middleware} yang memungkinkan pemasangan \textit{logging}, \textit{authentication}, CORS, \textit{rate limiting}, dan \textit{cross-cutting concerns} lainnya tanpa merusak \textit{core business logic} \parencite{gin_docs_2024}. Framework ini juga menyediakan \textit{routes grouping} untuk pengorganisasian \textit{routes} yang lebih baik---misalnya, memisahkan \textit{routes} yang memerlukan otorisasi dari yang tidak, atau versi API yang berbeda. \textit{Groups} dapat di-\textit{nest} secara tak terbatas tanpa degradasi performa.
+
+Fitur \textit{JSON validation} bawaan Gin dapat memeriksa keberadaan nilai yang diperlukan dan memvalidasi tipe data sebelum pemrosesan, mencegah data yang tidak akurat tersimpan dalam memori \parencite{logrocket_gin_2025}. Gin juga menyediakan \textit{error management} yang nyaman untuk mengumpulkan semua \textit{errors} selama \textit{HTTP request}, memungkinkan \textit{middleware} menuliskan \textit{errors} ke \textit{log file}, basis data, atau mengirimnya melalui jaringan untuk \textit{centralized error monitoring} \parencite{gin_docs_2024}.
+
+\subsubsection{Integrasi Golang dan Gin dengan Event-Driven Architecture}
+
+Gin dapat diintegrasikan secara \textit{seamless} dengan \textit{Event-Driven Architecture} untuk membangun sistem yang \textit{responsive}, \textit{scalable}, dan \textit{loosely coupled} \parencite{growin_2025,empiree_gin_2024}. Dalam konteks aplikasi \textit{event-driven}, Gin menempati posisi sebagai \textit{API Gateway} atau \textit{Event Producer} yang menangkap \textit{user actions} dan mengirimkan \textit{events} ke \textit{message broker}.
+
+Dalam pola ini, Gin bertanggung jawab untuk menerima \textit{requests} dari klien, memvalidasi \textit{input data} menggunakan validasi bawaan Gin, memicu generasi \textit{event} dalam \textit{service layer}, mempublikasikan \textit{events} ke \textit{event broker}, dan mengirim respons segera kepada klien tanpa menunggu \textit{event processing} selesai. Kombinasi Golang, Gin, dan \textit{Event-Driven Architecture} menghasilkan sistem yang \textit{highly scalable} dengan latensi minimal dan \textit{fault isolation} yang excellent \parencite{newman_microservices_2021,growin_2025}.
+
+Konkuren \textit{goroutines} Go menjadi \textit{enabler} kritis untuk sistem \textit{event-driven}: \textit{multiple goroutines} dapat \textit{listen} ke berbagai \textit{event streams} secara simultan tanpa \textit{blocking}, \textit{channels} memfasilitasi komunikasi yang aman antara \textit{event producers} dan \textit{consumers}, dan Gin dapat menerima ribuan \textit{concurrent requests} karena \textit{lightweight goroutines}---sempurna untuk sistem \textit{event} bervolume tinggi \parencite{geeksforgeeks_golang_2024}.
+
+\subsection{REST API}
+
+\textit{Representational State Transfer} (REST) adalah gaya arsitektur untuk merancang layanan web yang menggunakan protokol HTTP sebagai fondasi komunikasi. API yang mengikuti prinsip REST disebut RESTful API dan telah menjadi standar \textit{de facto} untuk komunikasi antara \textit{frontend} dan \textit{backend} dalam aplikasi web modern \parencite{gin_docs_2024}.
+
+Prinsip utama REST mencakup arsitektur \textit{client-server} yang memisahkan antarmuka pengguna dari penyimpanan data, komunikasi \textit{stateless} di mana setiap \textit{request} membawa semua informasi yang diperlukan, serta antarmuka seragam (\textit{uniform interface}) yang menggunakan metode HTTP standar. Tabel \ref{tab:http_methods} merangkum penggunaan metode HTTP dalam desain RESTful API.
+
+\begin{table}[htbp]
+\centering
+\caption{Metode HTTP dalam RESTful API}
+\label{tab:http_methods}
+\small
+\begin{tabular}{|l|l|l|c|}
+\hline
+\textbf{Method} & \textbf{Operasi CRUD} & \textbf{Contoh Endpoint} & \textbf{Idempotent} \\
+\hline
+GET & Read & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+POST & Create & \texttt{/api/sensors} & Tidak \\
+\hline
+PUT & Update (full) & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+PATCH & Update (partial) & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+DELETE & Delete & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+\end{tabular}
+\end{table}
+
+Dalam konteks sistem monitoring POME, REST API digunakan untuk menyediakan \textit{endpoint} bagi perangkat \textit{edge} untuk mengirim data sensor, \textit{dashboard} untuk mengambil data visualisasi, serta operasi manajemen perangkat dan konfigurasi.
+
+% ============================================================================
+\section{Sistem Manajemen Basis Data}
+
+Bagian ini membahas teknologi basis data yang digunakan dalam sistem, mencakup basis data relasional, basis data deret waktu, dan pendekatan \textit{polyglot persistence}.
+
+\subsection{Basis Data Relasional}
+
+Basis data relasional (\textit{Relational Database Management System}/RDBMS) didasarkan pada model relasional yang diperkenalkan oleh Edgar F. Codd pada tahun 1970. Model ini merepresentasikan data dalam bentuk tabel (relasi) yang terdiri dari baris (\textit{tuple}) dan kolom (atribut), dengan integritas dijamin melalui mekanisme \textit{constraint} dan \textit{foreign key} seperti \textit{primary key}, \textit{unique}, \textit{check}, dan \textit{referential integrity} \parencite{postgresql}. Dukungan terhadap \textit{constraint} yang kaya ini menjadikan RDBMS cocok untuk skenario transaksi yang menuntut konsistensi data yang tinggi.
+
+Properti ACID (\textit{Atomicity}, \textit{Consistency}, \textit{Isolation}, \textit{Durability}) merupakan jaminan fundamental yang disediakan oleh RDBMS untuk memastikan keandalan transaksi. Properti \textit{Atomicity} menjamin bahwa sebuah transaksi dieksekusi secara keseluruhan atau dibatalkan sepenuhnya. Properti \textit{Consistency} memastikan bahwa setiap transaksi membawa basis data dari satu keadaan valid ke keadaan valid lainnya sesuai aturan bisnis dan \textit{constraint}. Properti \textit{Isolation} menjamin bahwa transaksi yang berjalan secara konkuren tidak saling mengganggu sehingga hasil akhirnya ekuivalen dengan eksekusi seri. Properti \textit{Durability} memastikan bahwa hasil transaksi yang telah di-\textit{commit} tetap persisten meskipun terjadi kegagalan sistem.
+
+\subsubsection{PostgreSQL sebagai RDBMS yang Dipilih}
+
+PostgreSQL merupakan salah satu RDBMS \textit{open source} yang berkembang sangat aktif dan banyak digunakan dalam aplikasi modern karena kombinasi antara kepatuhan terhadap standar SQL, fitur lanjutan, dan kemampuan perluasan (\textit{extensibility}) \parencite{postgresql,pg_percona_2024,pg_tessell_2024}. Secara teknis, PostgreSQL sering diklasifikasikan sebagai \textit{Object-Relational DBMS} (ORDBMS) karena mendukung tipe data kompleks, \textit{inheritance} antar tabel, dan fungsi-fungsi kustom.
+
+Beberapa fitur PostgreSQL yang relevan dengan kebutuhan sistem pada penelitian ini meliputi dukungan JSONB untuk data semi-terstruktur yang memungkinkan penyimpanan \textit{payload} sensor dengan skema bervariasi, \textit{advanced indexing} (B-tree, GIN, GiST) untuk optimasi \textit{query} termasuk pencarian pada dokumen JSONB, serta \textit{table partitioning} secara deklaratif yang memungkinkan data historis dipecah berdasarkan rentang waktu untuk efisiensi I/O dan pemeliharaan \parencite{pg_tessell_2024,pg_quest_2024,pg_jsonb_crunchy,pg_partitioning}. PostgreSQL juga menerapkan \textit{full ACID compliance} dengan \textit{Multi-Version Concurrency Control} (MVCC) untuk menangani transaksi konkuren, serta menyediakan ekosistem luas dengan \textit{extension} seperti TimescaleDB untuk optimasi \textit{time-series} \parencite{postgresql,pg_percona_2024,timescaledb_iot}.
+
+Dibandingkan RDBMS populer lain seperti MySQL atau SQL Server, PostgreSQL memiliki keunggulan dalam dukungan JSON/JSONB yang lebih matang dengan indeks GIN dan operator \textit{query} yang kaya, kelengkapan fitur SQL lanjutan seperti \textit{window functions} dan CTE rekursif, kemampuan \textit{partitioning} dan skalabilitas yang lebih siap untuk data besar, serta status \textit{open source} dengan komunitas aktif dan dokumentasi komprehensif \parencite{pg_percona_2024,pg_tessell_2024,pg_ralantech_2024}.
+
+PostgreSQL dipilih untuk penelitian ini karena kombinasi jaminan transaksional ACID + MVCC yang memastikan keandalan operasi konfigurasi dan manajemen perangkat, dukungan data campuran relasional dan JSONB yang memungkinkan fleksibilitas penyimpanan \textit{payload} sensor, kesiapan untuk skala data \textit{time-series} melalui \textit{range partitioning} dan kemungkinan integrasi TimescaleDB, serta ekosistem luas yang mengurangi kompleksitas pengembangan dan operasi \parencite{pg_percona_2024,pg_quest_2024,pg_tiger_partition}. Dengan kombinasi fitur tersebut, PostgreSQL menawarkan keseimbangan antara integritas transaksi, fleksibilitas skema, dan kemampuan skala yang menjadi alasan kuat pemilihannya sebagai RDBMS utama.
+
+\subsection{Basis Data Deret Waktu}
+
+Basis data deret waktu (\textit{Time Series Database}/TSDB) dirancang khusus untuk menangani data yang diindeks berdasarkan waktu, seperti data telemetri sensor \parencite{influxdb}. Berbeda dengan RDBMS yang dioptimalkan untuk operasi \textit{random read/write}, TSDB mengoptimalkan skenario \textit{append-mostly} di mana data baru terus ditambahkan secara sekuensial.
+
+Karakteristik data deret waktu yang mempengaruhi desain TSDB meliputi beberapa aspek penting. Pertama, terdapat \textit{Write-Heavy Workload} di mana rasio penulisan jauh lebih tinggi dibanding pembacaan. Kedua, akses sekuensial menunjukkan bahwa data biasanya diakses dalam rentang waktu, bukan secara acak. Ketiga, karakteristik \textit{Append-Only} menandakan bahwa data historis jarang dimodifikasi atau dihapus. Keempat, agregasi temporal menggambarkan bahwa kueri umum melibatkan operasi agregasi seperti rata-rata dan maksimum dalam jendela waktu tertentu.
+
+\subsubsection{InfluxDB sebagai Basis Data Time-Series}
+
+InfluxDB merupakan basis data \textit{time-series} \textit{open source} yang dirancang khusus untuk menangani data berurutan berdasarkan waktu dengan volume tinggi dan frekuensi \textit{ingest} yang kontinu \parencite{influxdb_intro,influxdb_2024}. Dikembangkan oleh InfluxData dan dirilis pada tahun 2013, InfluxDB telah menjadi pilihan populer untuk \textit{use case} monitoring infrastruktur, IoT, dan \textit{real-time analytics}.
+
+Model data InfluxDB dirancang berbeda dengan model relasional tradisional, mengoptimalkan efisiensi penyimpanan dan \textit{query} data \textit{time-series} \parencite{influxdb_intro}. Komponen utama model data mencakup \textit{Measurement} sebagai kontainer logis yang menampung sekelompok \textit{data point} terkait, \textit{Tags} berupa pasangan \textit{key-value} yang menyimpan metadata dan diindeks secara otomatis untuk pencarian cepat, \textit{Fields} yang menyimpan data aktual terukur dengan tipe numerik atau string, serta \textit{Timestamp} yang bersama dengan \textit{measurement} dan \textit{tag set} membentuk \textit{primary key}. Kombinasi unik dari \textit{measurement} dan \textit{tag set} disebut \textit{Series}, dengan total jumlah \textit{series} dalam basis data disebut \textit{cardinality} yang dapat diestimasi menggunakan Persamaan \eqref{eq:cardinality}.
+
 \begin{equation}
-  \label{eq:hukumpertamanewton}
-  \sum \mathbf{F} = 0\; \Leftrightarrow\; \frac{\mathrm{d} \mathbf{v} }{\mathrm{d}t} = 0.
+\label{eq:cardinality}
+\mathrm{Cardinality} = N_{\mathrm{sensors}} \times N_{\mathrm{parameters}} \times N_{\mathrm{locations}}
 \end{equation}
 
-\subsection{Anti Gravitasi}
-\label{subsec:antigravitasi}
+Untuk sistem monitoring POME dengan 50 sensor, 6 parameter, dan 4 lokasi, \textit{cardinality} adalah $50 \times 6 \times 4 = 1200$ \textit{series} yang masih sangat dapat dikelola oleh InfluxDB 3.x yang mendukung \textit{unbounded cardinality} \parencite{influxdb_benchmark}.
 
-Anti gravitasi merupakan \lipsum[1]
+InfluxDB menyediakan \textit{retention policies} yang secara otomatis menghapus data yang melampaui durasi retensi tanpa memerlukan \textit{script cron} atau \textit{job} manual \parencite{influxdb_intro}. Tabel \ref{tab:influxdb_retention} mengilustrasikan konfigurasi \textit{retention policy} untuk sistem monitoring POME.
+
+\begin{table}[htbp]
+\centering
+\caption{Konfigurasi Retention Policy InfluxDB untuk POME}
+\label{tab:influxdb_retention}
+\small
+\begin{tabular}{|l|c|c|p{4cm}|c|}
+\hline
+\textbf{Policy} & \textbf{Durasi} & \textbf{Resolusi} & \textbf{Use Case} & \textbf{Storage/Sensor/Tahun} \\
+\hline
+\texttt{raw\_data} & 7 hari & Per-menit & \textit{Real-time monitoring}, \textit{troubleshooting} & $\sim$50 MB \\
+\hline
+\texttt{hourly\_avg} & 1 tahun & Per-jam (agregat) & Analisis tren, laporan bulanan & $\sim$5 MB \\
+\hline
+\texttt{daily\_summary} & 5 tahun & Per-hari (agregat) & Arsip, kepatuhan regulasi & $<$1 MB \\
+\hline
+\textbf{Total} & \textbf{5 tahun} & \textbf{Mixed} & \textbf{Semua kebutuhan} & $\sim$\textbf{56 MB} \\
+\hline
+\end{tabular}
+\end{table}
+
+Estimasi kebutuhan penyimpanan tanpa \textit{downsampling} menggunakan PostgreSQL dapat dilihat pada Persamaan \eqref{eq:storage}.
+
+\begin{equation}
+\label{eq:storage}
+\begin{split}
+\mathrm{Storage}_{\mathrm{PostgreSQL}} &= N_{\mathrm{sensors}} \times N_{\mathrm{params}} \times N_{\mathrm{readings/day}} \times \mathrm{Bytes} \times \mathrm{Days} \times \mathrm{Years} \\
+&= 50 \times 6 \times 1440 \times 8 \times 365 \times 5 = 1{,}26 \text{ TB per 5 tahun}
+\end{split}
+\end{equation}
+
+Dengan kompresi 4{,}5× dan \textit{downsampling} yang disediakan InfluxDB, kebutuhan penyimpanan berkurang menjadi sekitar 56 GB per 5 tahun---pengurangan mencapai 96\% dibanding penyimpanan \textit{raw} di PostgreSQL \parencite{influxdb_benchmark}.
+
+InfluxDB 3.x menggunakan \textit{Apache Parquet} untuk penyimpanan kolumnar dan \textit{Apache Arrow} untuk pemrosesan \textit{in-memory}, dengan arsitektur terpisah (\textit{decoupled}) antara komponen \textit{ingestion}, \textit{query}, dan \textit{compaction} yang memungkinkan penskalaan independen \parencite{influxdb_2024}. \textit{Benchmark} resmi menunjukkan InfluxDB 3.0 mencapai kompresi 4{,}5× lebih efisien, \textit{write throughput} 45× lebih cepat, dan kecepatan \textit{query} 2{,}5--45× lebih cepat dibandingkan versi sebelumnya \parencite{influxdb_benchmark}.
+
+\subsubsection{Perbandingan InfluxDB dengan Alternatif Lain}
+
+Tabel \ref{tab:influxdb_comparison} menyajikan perbandingan teknis antara InfluxDB, PostgreSQL, TimescaleDB, dan QuestDB untuk beban kerja \textit{time-series} \parencite{influxdb_vs_timescale,questdb_comparison}.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Basis Data Time-Series untuk Monitoring IoT}
+\label{tab:influxdb_comparison}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Aspek} & \textbf{PostgreSQL} & \textbf{TimescaleDB} & \textbf{InfluxDB} & \textbf{QuestDB} \\
+\hline
+\textit{Write Throughput} & 100K/sec & 500K/sec & 3.6M/sec & 11M/sec \\
+\hline
+Kompresi & 2× & 3× & 4.5× & 3× \\
+\hline
+\textit{Query Aggregation} & Baseline & 2× & 10--45× & 17--130× \\
+\hline
+Retensi Otomatis & Manual & Manual & Built-in & Manual \\
+\hline
+\textit{Downsampling} & Manual & Cont. Agg. & Tasks & Manual \\
+\hline
+ACID & Full & Full & Eventual & Eventual \\
+\hline
+Ekosistem & Sangat Luas & Luas (SQL) & Luas (IoT) & Sedang \\
+\hline
+\end{tabular}
+\end{table}
+
+Interpretasi tabel:
+\begin{itemize}
+    \item \textit{Write Throughput}: InfluxDB 7--10× lebih cepat dibanding PostgreSQL untuk beban \textit{time-series}, namun QuestDB menunjukkan kinerja tertinggi untuk \textit{workload} ekstrem.
+    \item Kompresi: InfluxDB memberikan efisiensi penyimpanan terbaik melalui \textit{columnar compression}.
+    \item \textit{Query Performance}: InfluxDB dan QuestDB unggul untuk agregasi temporal karena arsitektur kolumnar.
+    \item Operasional: InfluxDB menyediakan \textit{retention policies} dan \textit{downsampling} bawaan, mengurangi overhead operasional dibanding solusi yang memerlukan konfigurasi manual.
+    \item Konsistensi: PostgreSQL dan TimescaleDB menyediakan jaminan ACID penuh, sementara InfluxDB dan QuestDB menggunakan \textit{eventual consistency} yang dapat diterima untuk data metrik.
+\end{itemize}
+
+Untuk konteks POME dengan 50--100 sensor dan 6 parameter, \textit{write rate} berkisar 500K--2M \textit{points} per detik dan \textit{cardinality} sekitar 1200 \textit{series}. Dalam skenario ini, InfluxDB memberikan keseimbangan optimal antara kinerja, kesederhanaan operasional, dan kematangan ekosistem \parencite{influxdb_benchmark,questdb_comparison}.
+
+\subsection{Polyglot Persistence}
+
+\textit{Polyglot Persistence} adalah pendekatan arsitektur yang menggunakan \textit{multiple database technologies} dalam satu sistem, masing-masing dipilih berdasarkan kekuatannya dalam menangani tipe data spesifik dan pola akses tertentu \parencite{polyglot_2025,newSQL_2025}. Pendekatan ini mengakui bahwa tidak ada solusi basis data tunggal yang optimal untuk semua jenis data dan pola akses dalam sistem modern yang kompleks.
+
+Justifikasi \textit{polyglot persistence} didasarkan pada konsep \textit{Domain-Driven Design} (DDD) dan \textit{Aggregate-Oriented Databases} \parencite{polyglot_2025}. Dalam konteks DDD, sistem dibagi menjadi \textit{bounded contexts} yang masing-masing merepresentasikan domain bisnis koheren dengan bahasa ubikuitas (\textit{ubiquitous language}) yang konsisten. Setiap \textit{bounded context} dapat memilih teknologi basis data yang paling sesuai dengan karakteristik datanya.
+
+Untuk sistem monitoring POME, terdapat dua \textit{bounded context} utama dengan karakteristik data yang berbeda secara fundamental:
+
+\textbf{Context A: Device Management dan Konfigurasi.} Konteks ini mencakup manajemen perangkat, profil pengguna, konfigurasi \textit{alert}, dan data kepatuhan regulasi. Data bersifat relasional dengan integritas referensial yang ketat, volume relatif rendah (ribuan baris), namun memerlukan operasi \textit{join} kompleks dan jaminan konsistensi transaksional ACID. PostgreSQL dipilih untuk konteks ini karena kematangan RDBMS dalam menangani transaksi kompleks dan integritas data.
+
+\textbf{Context B: Sensor Telemetry.} Konteks ini mencakup data pembacaan sensor yang dikirim secara kontinu dengan frekuensi tinggi (setiap detik atau menit). Data bersifat \textit{append-only} dengan volume sangat tinggi (jutaan hingga miliaran baris), pola akses sekuensial berdasarkan rentang waktu, dan memerlukan agregasi temporal (rata-rata per jam, maksimum per hari). InfluxDB dipilih untuk konteks ini karena arsitektur TSDB yang dioptimalkan untuk \textit{write-heavy workload} dan agregasi temporal.
+
+Pemisahan ini memungkinkan sistem memanfaatkan keunggulan masing-masing teknologi: PostgreSQL menjamin integritas relasional dan konsistensi transaksional untuk data konfigurasi, sementara InfluxDB memberikan \textit{write throughput} tinggi dan kompresi data efisien untuk telemetri \parencite{timescaledb_iot,influxdb_benchmark}.
+
+Dalam arsitektur \textit{polyglot} untuk sistem monitoring, data konfigurasi dan metadata disimpan ke RDBMS dengan jaminan ACID, sementara data telemetri sensor ditulis ke TSDB secara asinkron untuk memaksimalkan \textit{throughput}. Lapisan aplikasi bertanggung jawab untuk menggabungkan data dari kedua sumber saat diperlukan, misalnya untuk \textit{dashboard} dan sistem \textit{alerting}.
+
+\subsubsection{Tantangan Polyglot Persistence}
+
+Meskipun menawarkan keunggulan signifikan, pendekatan \textit{polyglot persistence} menghadirkan tantangan teknis dan operasional yang harus dikelola dengan cermat \parencite{polyglot_2025,data_consistency_2024}.
+
+Tantangan utama adalah konsistensi data lintas basis data. Teorema CAP (\textit{Consistency, Availability, Partition Tolerance}) menyatakan bahwa sistem terdistribusi tidak dapat menjamin ketiga properti secara bersamaan \parencite{data_consistency_2024}. Untuk sistem monitoring POME, strategi konsistensi dibedakan berdasarkan kritikalitas data: data kritis (konfigurasi perangkat, aturan \textit{alert}) menggunakan model CP dengan validasi sinkron, sementara data sensor (metrik telemetri) menggunakan model AP dengan \textit{eventual consistency} yang dapat diterima.
+
+Penelitian empiris oleh Walia dan Shinde (2024) membandingkan berbagai model konsistensi pada sistem \textit{microservices} dengan \textit{polyglot databases} \parencite{data_consistency_2024}. Tabel \ref{tab:consistency_models} merangkum hasil penelitian tersebut.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Model Konsistensi untuk Polyglot Persistence}
+\label{tab:consistency_models}
+\small
+\begin{tabular}{|l|c|c|c|p{3.5cm}|}
+\hline
+\textbf{Model} & \textbf{Latensi} & \textbf{Throughput} & \textbf{Anomali} & \textbf{Cocok Untuk} \\
+\hline
+\textit{Eventual Consistency} & 150 ms & 10K TPS & 5\% & Skalabilitas tinggi, data non-kritis \\
+\hline
+\textit{Two-Phase Commit} & 300 ms & 6K TPS & 0\% & Konsistensi kritis, throughput sedang \\
+\hline
+\textit{Saga Pattern} & 200 ms & 8K TPS & 2\% & Seimbang, \textit{microservices} \\
+\hline
+\textit{Raft Consensus} & 250 ms & 7K TPS & $<$1\% & Konsensus terdistribusi \\
+\hline
+\end{tabular}
+\end{table}
+
+Hasil penelitian menunjukkan bahwa tidak ada model yang unggul di semua aspek. Protokol \textit{Two-Phase Commit} (2PC) menjamin atomisitas transaksi terdistribusi namun memiliki latensi tinggi (sekitar 300 ms) yang tidak cocok untuk \textit{ingest} data sensor berfrekuensi tinggi. \textit{Eventual Consistency} menjamin konvergensi data dalam waktu terbatas dengan latensi 100 milidetik hingga 5 detik, cocok untuk data sensor yang toleran terhadap inkonsistensi sementara. \textit{Saga Pattern} mendekomposisi transaksi jangka panjang menjadi urutan transaksi lokal dengan kompensasi, memberikan keseimbangan optimal untuk arsitektur \textit{microservices} \parencite{saga_temporal,saga_microsoft}.
+
+Tantangan kedua adalah kompleksitas operasional. \textit{Polyglot persistence} meningkatkan beban operasional dibanding sistem basis data tunggal karena memerlukan pemantauan dua set metrik, mekanisme \textit{backup} berbeda, serta koordinasi \textit{upgrade} dan \textit{patching} \parencite{polyglot_2025}. Strategi mitigasi mencakup penggunaan \textit{Database-as-a-Service} (DBaaS) untuk mengurangi beban operasional, penerapan \textit{Infrastructure-as-Code}, dan platform \textit{observability} terpadu \parencite{database_hybrid_2025}.
+
+\subsubsection{Justifikasi Pemilihan PostgreSQL + InfluxDB}
+
+Berdasarkan analisis terhadap arsitektur \textit{polyglot persistence}, pendekatan PostgreSQL + InfluxDB direkomendasikan untuk sistem monitoring POME. Dari segi kinerja, \textit{write throughput} InfluxDB mencapai 3.6 juta \textit{points} per detik dibandingkan 100--500 ribu PostgreSQL, dengan kecepatan \textit{query} agregasi 2.5--45× lebih cepat dan kompresi penyimpanan 4.5× lebih efisien \parencite{influxdb_benchmark}. Dari segi operasional, \textit{retention policies} dan \textit{downsampling} otomatis bawaan InfluxDB mengeliminasi kebutuhan \textit{script} manual. Penghematan penyimpanan mencapai 96\% dengan kombinasi kompresi dan \textit{downsampling} \parencite{influxdb_intro}.
+
+Penelitian sejenis oleh Zen Hafni dan Rahman (2025) pada sistem monitoring akuakultur berbasis IoT dengan 25 sensor menunjukkan bahwa arsitektur \textit{polyglot} PostgreSQL + InfluxDB mencapai latensi penulisan sekitar 50 ms, kebutuhan penyimpanan 56 GB untuk data 5 tahun, kecepatan \textit{query} agregat sekitar 200 ms, dan ketersediaan 99.95\% \parencite{aquaculture_iot_2025}. Hasil ini memvalidasi efektivitas pendekatan \textit{polyglot persistence} untuk sistem monitoring IoT dengan karakteristik serupa POME.
+
+Dengan implementasi yang cermat, arsitektur \textit{polyglot persistence} memberikan fondasi yang kuat untuk sistem monitoring POME yang skalabel, efisien, dan andal.
+
+% ============================================================================
+\section{Otentikasi dan Otorisasi}
+
+Keamanan akses sistem informasi dibangun atas dua pilar fundamental yang berbeda namun saling melengkapi \parencite{sso_overview}. Otentikasi (\textit{Authentication}) adalah proses verifikasi identitas pengguna untuk memastikan bahwa pengguna adalah siapa yang mereka klaim, sedangkan otorisasi (\textit{Authorization}) adalah proses penentuan hak akses pengguna yang telah terotentikasi untuk memastikan pengguna hanya dapat mengakses sumber daya yang diizinkan.
+
+\textit{Single Sign-On} (SSO) adalah mekanisme otentikasi yang memungkinkan pengguna mengakses \textit{multiple} aplikasi dengan satu kali proses \textit{login}, mengatasi masalah \textit{password fatigue} dan meningkatkan keamanan dengan memusatkan manajemen kredensial \parencite{sso_overview}. Arsitektur SSO terdiri dari \textit{Identity Provider} (IdP) yang mengelola identitas dan melakukan otentikasi, \textit{Service Provider} (SP) yang bergantung pada IdP, serta \textit{token} sebagai artefak kriptografis yang menyatakan identitas pengguna terotentikasi.
+
+\subsection{OAuth 2.0}
+
+OAuth 2.0 merupakan kerangka kerja otorisasi yang memungkinkan aplikasi pihak ketiga memperoleh akses terbatas ke sumber daya pengguna tanpa mengekspos kredensial langsung \parencite{oauth2}. Framework ini mendefinisikan empat peran utama: \textit{Resource Owner} sebagai pemilik sumber daya, \textit{Client} sebagai aplikasi yang meminta akses, \textit{Authorization Server} yang memverifikasi identitas dan mengeluarkan token, serta \textit{Resource Server} yang melindungi sumber daya. Authorization Code Grant menjadi standar untuk aplikasi web modern, dengan rekomendasi penggunaan PKCE (\textit{Proof Key for Code Exchange}) untuk mencegah \textit{authorization code injection attacks}. \textit{OpenID Connect} (OIDC) merupakan lapisan identitas yang dibangun di atas OAuth 2.0 untuk menambahkan kemampuan otentikasi standar \parencite{oidc}.
+
+\subsection{JSON Web Token (JWT)}
+
+JSON Web Token (JWT) merupakan standar terbuka (RFC 7519) untuk mentransmisikan informasi secara aman antar pihak sebagai objek JSON yang ditandatangani secara digital \parencite{jwt}. JWT terdiri dari tiga bagian yang dipisahkan oleh titik: \textit{Header} yang berisi algoritma penandatanganan, \textit{Payload} yang berisi klaim (\textit{claims}) tentang entitas dan data tambahan, serta \textit{Signature} yang memverifikasi integritas token. Karakteristik \textit{self-contained} dari JWT memungkinkan verifikasi tanpa berkomunikasi dengan server otentikasi untuk setiap permintaan, menjadikannya ideal untuk arsitektur \textit{stateless} dan sistem terdistribusi. Gambar \ref{fig:oauth_oidc_flow} mengilustrasikan alur otentikasi menggunakan OAuth 2.0 dan JWT.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Diagram_OAuth_OIDC_Flow.png}
+\caption{Alur Otentikasi OAuth 2.0 dan JWT}
+\label{fig:oauth_oidc_flow}
+\end{figure}
+
+\subsection{Ancaman Keamanan dan Mitigasi}
+
+Sistem otentikasi menghadapi beberapa ancaman keamanan umum yang perlu dimitigasi. \textit{Session hijacking} adalah serangan di mana penyerang mencuri \textit{session token} atau \textit{cookie} untuk menyamar sebagai pengguna sah, dapat dimitigasi dengan regenerasi token setelah login, \textit{Mutual TLS}, dan \textit{token binding} ke perangkat spesifik. \textit{Token theft} adalah pengambilan ilegal \textit{authentication token} melalui berbagai vektor seperti \textit{Man-in-the-Middle}, XSS, atau \textit{phishing}, dapat dimitigasi dengan \textit{device-bound tokens}, \textit{phishing-resistant MFA} seperti FIDO2/passkeys, dan rotasi token berkala. \textit{Cross-Site Request Forgery} (CSRF) adalah serangan yang memanfaatkan \textit{trust} browser terhadap \textit{session cookies} untuk melakukan aksi tidak sah, dapat dimitigasi dengan CSRF tokens, SameSite cookie attribute, dan validasi \textit{Referer header}.
+
+Untuk sistem IoT, \textit{best practices} keamanan mencakup penggunaan \textit{lightweight authentication protocols} yang sesuai dengan keterbatasan sumber daya perangkat, \textit{device identity management} dengan sertifikat digital unik, serta penerapan \textit{Zero Trust Architecture} dengan prinsip \textit{least privilege access} dan \textit{continuous verification}.
+
+% ============================================================================
+\section{Kontrol Akses Berbasis Peran}
+
+\textit{Role-Based Access Control} (RBAC) merupakan model kontrol akses yang memberikan izin kepada peran (\textit{role}), bukan langsung kepada pengguna \parencite{rbac}. Pengguna kemudian diasosiasikan dengan satu atau lebih peran untuk memperoleh izin yang sesuai. Komponen fundamental RBAC menurut model NIST terdiri dari empat elemen. Elemen pertama adalah \textit{Users} (Pengguna), yaitu entitas yang berinteraksi dengan sistem. Elemen kedua adalah \textit{Roles} (Peran), yaitu fungsi kerja dalam organisasi yang merepresentasikan sekumpulan tanggung jawab. Elemen ketiga adalah \textit{Permissions} (Izin), yaitu persetujuan untuk melakukan operasi tertentu pada objek tertentu. Elemen keempat adalah \textit{Sessions} (Sesi), yaitu pemetaan satu pengguna ke banyak peran dalam satu periode aktivasi.
+
+RBAC mendukung konsep hirarki peran di mana peran yang lebih tinggi mewarisi izin dari peran yang lebih rendah \parencite{rbac}. Hirarki ini merefleksikan struktur organisasi dan menyederhanakan administrasi izin. Dalam konteks sistem monitoring POME, hirarki peran terdiri dari tiga tingkatan sebagaimana diilustrasikan pada Gambar \ref{fig:rbac_hierarchy}: \textit{Super Admin} yang memiliki akses penuh ke seluruh sistem dan semua tenant termasuk konfigurasi global, \textit{Admin} yang memiliki akses penuh dalam lingkup satu tenant untuk mengelola pengguna dan perangkat, serta \textit{User} yang memiliki akses untuk melihat data monitoring dan laporan sesuai izin yang diberikan.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{gambar/Diagram_RBAC_Hierarchy.png}
+\caption{Hirarki Peran RBAC pada Sistem Monitoring POME}
+\label{fig:rbac_hierarchy}
+\end{figure}
+
+% ============================================================================
+\section{Arsitektur Multi-Tenant}
+
+\textit{Multi-tenancy} adalah arsitektur perangkat lunak di mana satu instans aplikasi melayani \textit{multiple} tenant (penyewa/organisasi) secara bersamaan dengan menjamin isolasi data dan konfigurasi antar tenant \parencite{multi_tenancy}. Model ini menjadi fondasi bagi penyediaan layanan \textit{Software as a Service} (SaaS) dengan keuntungan berupa efisiensi sumber daya karena biaya infrastruktur dibagi antar tenant, pemeliharaan terpusat yang memungkinkan pembaruan diterapkan sekali untuk semua tenant, serta elastisitas di mana sumber daya dapat dialokasikan secara dinamis sesuai kebutuhan.
+
+\subsection{Pendekatan Isolasi Data Multi-Tenant}
+
+Untuk mewujudkan isolasi data dalam sistem \textit{multi-tenant}, terdapat tiga pendekatan utama sebagaimana diilustrasikan pada Gambar \ref{fig:multi_tenant_isolation} \parencite{multi_tenancy}. Pendekatan \textit{separate database} memberikan isolasi tertinggi dengan setiap tenant memiliki instans basis data sendiri, namun menghadirkan \textit{overhead} operasional signifikan dalam penyediaan dan pemeliharaan. Pendekatan \textit{separate schema} menggunakan satu instans basis data dengan \textit{namespace} terpisah per tenant, memberikan keseimbangan antara isolasi dan efisiensi. Pendekatan \textit{shared table} menggunakan satu tabel dengan kolom diskriminator (\texttt{tenant\_id}) untuk membedakan data antar tenant, memberikan efisiensi tertinggi dalam penggunaan sumber daya.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Diagram_Multi_Tenant_Isolation.png}
+\caption{Perbandingan Pendekatan Isolasi Data Multi-Tenant}
+\label{fig:multi_tenant_isolation}
+\end{figure}
+
+Untuk sistem monitoring POME, pendekatan \textit{shared table with tenant discriminator} dipilih berdasarkan beberapa pertimbangan. Pertama, efisiensi operasional menjadi faktor utama mengingat sistem akan dikelola oleh tim kecil tanpa \textit{dedicated database administrator}, sehingga mengelola satu instans basis data lebih praktis dibanding puluhan instans terpisah. Kedua, pola akses data pada sistem monitoring cenderung homogen antar tenant dengan struktur tabel yang identik, sehingga pemisahan fisik tidak memberikan keuntungan signifikan. Ketiga, PostgreSQL menyediakan fitur \textit{Row-Level Security} (RLS) yang memungkinkan isolasi data di level basis data tanpa memerlukan pemisahan fisik, memberikan jaminan keamanan yang setara dengan pendekatan terpisah. Keempat, pendekatan ini memudahkan agregasi data lintas-tenant untuk kebutuhan analitik dan pelaporan regulatori tanpa memerlukan \textit{cross-database queries} yang kompleks.
+
+\subsection{Row-Level Security}
+
+\textit{Row-Level Security} (RLS) adalah mekanisme basis data yang memungkinkan pembatasan akses ke baris tabel berdasarkan konteks pengguna, seperti identitas tenant dalam lingkungan \textit{multi-tenant} \parencite{multi_tenancy}. RLS bekerja dengan menerapkan \textit{security policies} secara otomatis pada setiap akses ke tabel, menciptakan lapisan pertahanan di level basis data. Dalam implementasi praktis, RLS didefinisikan menggunakan perintah seperti \texttt{CREATE POLICY} dengan parameter konteks yang mengevaluasi akses berdasarkan \texttt{tenant\_id}, dan sistem menerapkan \textit{default-deny policy} ketika tidak ada policy yang cocok.
+
+Keunggulan utama RLS dalam sistem \textit{multi-tenant} adalah penyediaan isolasi data yang lebih kuat dibandingkan pendekatan tradisional menggunakan \texttt{WHERE} clause di tingkat aplikasi. Dengan memindahkan \textit{enforcement} ke \textit{database layer}, RLS mengurangi risiko kesalahan pemrograman yang dapat menyebabkan \textit{cross-tenant data leakage}. RLS didukung oleh berbagai platform basis data modern termasuk PostgreSQL (sejak versi 9.5), meskipun implementasi dapat memperkenalkan \textit{performance overhead} karena setiap \textit{query} harus dievaluasi terhadap \textit{policies} yang ditentukan.
+
+% ============================================================================
+\section{Kontainerisasi dan Teknologi Docker}
+
+Bagian ini membahas teknologi kontainerisasi sebagai solusi untuk mengatasi tantangan portabilitas dan konsistensi lingkungan eksekusi pada sistem monitoring POME yang tersebar di lokasi geografis berbeda.
+
+\subsection{Konsep Kontainerisasi}
+
+Kontainerisasi adalah teknologi virtualisasi tingkat sistem operasi yang memungkinkan aplikasi dikemas bersama seluruh dependensinya ke dalam unit terisolasi yang disebut \textit{container} \parencite{docker_iot_monitoring}. Berbeda dengan mesin virtual tradisional yang memerlukan sistem operasi lengkap untuk setiap instans, \textit{container} berbagi \textit{kernel} sistem operasi host sambil mempertahankan isolasi proses, sistem berkas, dan jaringan.
+
+Arsitektur \textit{container} dibangun atas tiga mekanisme fundamental \textit{kernel} Linux yang terintegrasi untuk memberikan isolasi dan kontrol sumber daya yang efektif. Mekanisme pertama adalah \textit{Namespaces}, yang menyediakan isolasi untuk sistem global seperti \textit{Process ID} (PID), jaringan (\textit{Network}), sistem berkas (\textit{Mount}), dan pengguna (\textit{User}). Dengan namespace, setiap \textit{container} memiliki pandangan terisolasi terhadap sistem, seolah-olah berjalan pada mesin terpisah meskipun berbagi \textit{kernel} yang sama. Mekanisme kedua adalah \textit{Control Groups} (cgroups), yang membatasi dan mengalokasikan sumber daya perangkat keras seperti CPU, memori, dan I/O disk untuk setiap \textit{container}, mencegah satu \textit{container} menghabiskan seluruh sumber daya sistem dan mempengaruhi \textit{container} lainnya. Mekanisme ketiga adalah \textit{Union File Systems}, yang mengimplementasikan \textit{layered file system} di mana perubahan pada sistem berkas disimpan sebagai lapisan (\textit{layer}) terpisah di atas \textit{image} dasar yang \textit{read-only}, memungkinkan berbagi \textit{layer} yang sama antar \textit{container} dan menghemat ruang penyimpanan secara signifikan.
+
+\subsection{Docker sebagai Platform Kontainerisasi}
+
+Docker merupakan platform kontainerisasi terkemuka yang menyediakan ekosistem lengkap untuk membangun, mendistribusikan, dan menjalankan aplikasi terkontainerisasi \parencite{docker_iot_monitoring}. Ekosistem Docker terdiri dari beberapa komponen utama yang bekerja secara terintegrasi. Komponen pertama adalah \textit{Docker Engine}, yaitu \textit{runtime} yang bertanggung jawab menjalankan dan mengelola \textit{container} pada sistem host. Komponen kedua adalah \textit{Docker Image}, yaitu templat \textit{read-only} yang berisi sistem operasi dasar, \textit{runtime} aplikasi, pustaka, dan kode aplikasi. Komponen ketiga adalah \textit{Dockerfile}, yaitu \textit{script} deklaratif yang mendefinisikan langkah-langkah untuk membangun \textit{image} secara otomatis dan dapat direproduksi. Komponen keempat adalah \textit{Docker Registry}, yaitu repositori terpusat untuk menyimpan dan mendistribusikan \textit{image}, dengan Docker Hub sebagai registry publik dan kemungkinan menggunakan \textit{private registry} untuk kebutuhan organisasi.
+
+Penelitian menunjukkan bahwa kontainerisasi memberikan keuntungan signifikan dalam konteks sistem monitoring IoT \parencite{docker_iot_monitoring}. Keuntungan pertama adalah portabilitas, di mana aplikasi yang dikemas dalam \textit{container} dapat dijalankan secara konsisten di berbagai lingkungan mulai dari laptop pengembang, server \textit{staging}, hingga server produksi di lokasi pabrik tanpa memerlukan modifikasi. Keuntungan kedua adalah konsistensi lingkungan, yang mengeliminasi masalah klasik \textit{``it works on my machine''} dengan menjamin bahwa aplikasi berjalan pada lingkungan yang identik di semua tahap siklus hidup pengembangan. Keuntungan ketiga adalah isolasi, di mana setiap \textit{service} berjalan dalam \textit{container} terpisah dengan dependensi sendiri tanpa konflik dengan \textit{service} lain. Keuntungan keempat adalah efisiensi sumber daya, karena \textit{container} memiliki \textit{overhead} yang jauh lebih rendah dibandingkan mesin virtual, memungkinkan densitas aplikasi yang lebih tinggi pada perangkat keras yang sama.
+
+\subsection{Orkestrasi Container dengan Kubernetes}
+
+Untuk sistem yang mencakup puluhan hingga ratusan \textit{container} yang terdistribusi di multiple node, diperlukan platform orkestrasi \textit{container} \parencite{container_orchestration}. Kubernetes telah menjadi standar \textit{de facto} untuk orkestrasi \textit{container} di lingkungan produksi skala besar.
+
+Kubernetes menyediakan beberapa kapabilitas krusial untuk sistem monitoring POME skala industri. Kapabilitas pertama adalah \textit{automated deployment} yang memungkinkan definisi deklaratif dari keadaan sistem yang diinginkan, di mana Kubernetes secara otomatis memastikan keadaan aktual sesuai dengan spesifikasi. Kapabilitas kedua adalah \textit{self-healing} yang secara otomatis merestart \textit{container} yang gagal, mengganti \textit{container} pada node yang mati, dan mematikan \textit{container} yang tidak merespons pemeriksaan kesehatan (\textit{health check}). Kapabilitas ketiga adalah \textit{horizontal scaling} yang memungkinkan penskalaan jumlah replika aplikasi secara otomatis berdasarkan penggunaan CPU atau metrik kustom seperti jumlah pesan dalam antrian. Kapabilitas keempat adalah \textit{load balancing} dan \textit{service discovery} yang secara otomatis mendistribusikan trafik jaringan ke \textit{container} yang sehat dan menyediakan mekanisme penemuan layanan internal. Kapabilitas kelima adalah \textit{rolling updates} dan \textit{rollbacks} yang memungkinkan pembaruan aplikasi tanpa \textit{downtime} dengan secara bertahap mengganti instans lama dengan yang baru, serta kemampuan untuk mengembalikan ke versi sebelumnya jika terjadi masalah.
+
+% ============================================================================
+\section{Praktik DevOps dan CI/CD}
+
+Bagian ini menjelaskan praktik DevOps dan implementasi \textit{Continuous Integration/Continuous Deployment} (CI/CD) yang menjadi fondasi untuk menjamin kecepatan dan keandalan rilis perangkat lunak sistem monitoring POME.
+
+\subsection{Paradigma DevOps}
+
+DevOps adalah pendekatan budaya dan praktik teknis yang mengintegrasikan tim pengembangan perangkat lunak (\textit{Development}) dan operasi IT (\textit{Operations}) untuk meningkatkan kolaborasi dan produktivitas melalui otomatisasi infrastruktur, otomatisasi \textit{workflow}, dan pengukuran kinerja aplikasi secara kontinu \parencite{devops_edge_cicd}. Paradigma DevOps muncul sebagai respons terhadap keterbatasan model pengembangan tradisional yang memisahkan tim pengembangan dan operasi, menyebabkan hambatan komunikasi, lambatnya proses \textit{deployment}, dan seringnya kegagalan rilis produksi.
+
+Prinsip fundamental DevOps mencakup lima aspek utama yang saling terkait. Aspek pertama adalah \textit{Culture of Collaboration}, yang menekankan penghapusan silo organisasi antara tim pengembangan, operasi, dan jaminan kualitas untuk mendorong tanggung jawab bersama terhadap keandalan dan performa sistem. Aspek kedua adalah \textit{Automation}, yang mengotomatisasi proses-proses manual yang repetitif seperti pengujian, \textit{build}, \textit{deployment}, dan konfigurasi infrastruktur untuk mengurangi kesalahan manusia dan mempercepat siklus rilis. Aspek ketiga adalah \textit{Continuous Integration and Deployment}, yang mengintegrasikan kode secara kontinu ke repositori bersama dengan pengujian otomatis untuk mendeteksi kesalahan lebih awal. Aspek keempat adalah \textit{Monitoring and Logging}, yang menyediakan visibilitas penuh terhadap performa aplikasi dan infrastruktur melalui pengumpulan metrik, log, dan \textit{trace} secara real-time. Aspek kelima adalah \textit{Infrastructure as Code} (IaC), yang mengelola konfigurasi infrastruktur melalui kode yang dapat di-\textit{version control}, direview, dan direproduksi \parencite{iac_terraform}.
+
+\subsection{Continuous Integration dan Continuous Deployment}
+
+\textit{Continuous Integration} (CI) adalah praktik pengembangan perangkat lunak di mana anggota tim sering mengintegrasikan pekerjaan mereka ke repositori bersama, dengan setiap integrasi diverifikasi oleh \textit{build} otomatis dan pengujian untuk mendeteksi kesalahan integrasi secepat mungkin \parencite{devops_edge_cicd}. \textit{Continuous Deployment} (CD) memperluas CI dengan secara otomatis men-\textit{deploy} setiap perubahan yang lulus tahapan pengujian ke lingkungan produksi tanpa intervensi manual.
+
+\textit{Pipeline} CI/CD terdiri dari serangkaian tahapan otomatis yang dieksekusi secara sekuensial ketika terjadi perubahan kode. Tahapan-tahapan ini dirancang untuk memberikan \textit{feedback} cepat kepada pengembang dan menjamin kualitas kode sebelum mencapai produksi. Tahapan pertama adalah \textit{Source}, yang dipicu ketika kode baru di-\textit{push} ke repositori Git, memicu eksekusi \textit{pipeline}. Tahapan kedua adalah \textit{Build}, di mana kode sumber dikompilasi dan dependensi diunduh untuk menghasilkan artefak yang dapat dieksekusi seperti \textit{binary executable} atau \textit{Docker image}. Tahapan ketiga adalah \textit{Test}, yang menjalankan berbagai tingkatan pengujian secara otomatis termasuk unit test untuk fungsi individual, integration test untuk interaksi antar komponen, dan end-to-end test untuk alur pengguna lengkap. Tahapan keempat adalah \textit{Security Scan}, yang melakukan pemindaian keamanan terhadap dependensi dan \textit{image} untuk mendeteksi kerentanan yang diketahui. Tahapan kelima adalah \textit{Deploy}, di mana artefak yang telah lulus semua pengujian secara otomatis di-\textit{deploy} ke lingkungan target, mulai dari \textit{staging} untuk validasi akhir hingga produksi untuk pengguna akhir.
+
+Penelitian menunjukkan bahwa penerapan CI/CD pada sistem IoT dan \textit{edge computing} memberikan manfaat signifikan \parencite{devops_edge_cicd}. Manfaat pertama adalah peningkatan frekuensi rilis, di mana organisasi dapat merilis fitur baru atau perbaikan bug multiple kali per hari dibandingkan bulanan pada model tradisional. Manfaat kedua adalah pengurangan risiko rilis, karena perubahan yang lebih kecil dan sering lebih mudah untuk di-\textit{debug} dan di-\textit{rollback} jika terjadi masalah. Manfaat ketiga adalah deteksi bug lebih awal, di mana pengujian otomatis pada setiap perubahan mendeteksi masalah sebelum mencapai produksi. Manfaat keempat adalah konsistensi \textit{deployment}, karena proses otomatis mengeliminasi perbedaan konfigurasi manual yang sering menjadi sumber masalah.
+
+\subsection{GitOps untuk IoT Edge Deployment}
+
+GitOps adalah paradigma operasional yang menggunakan repositori Git sebagai sumber kebenaran tunggal (\textit{single source of truth}) untuk infrastruktur dan aplikasi deklaratif \parencite{gitops_iot}. Dalam model GitOps, keadaan sistem yang diinginkan dideklarasikan dalam file konfigurasi yang disimpan dalam repositori Git, dan agen otomatis secara kontinu memastikan bahwa keadaan sistem aktual sesuai dengan deklarasi di repositori.
+
+GitOps sangat relevan untuk sistem monitoring POME yang terdistribusi di multiple lokasi pabrik karena beberapa alasan teknis dan operasional. Alasan pertama adalah \textit{declarative configuration}, di mana seluruh konfigurasi sistem didefinisikan secara deklaratif dalam format YAML atau JSON, memudahkan review dan audit. Alasan kedua adalah \textit{version control}, karena setiap perubahan konfigurasi tercatat dalam sejarah Git dengan informasi siapa, kapan, dan mengapa perubahan dilakukan. Alasan ketiga adalah \textit{automated reconciliation}, di mana agen GitOps secara kontinu membandingkan keadaan aktual dengan keadaan yang dideklarasikan dan secara otomatis memperbaiki penyimpangan (\textit{drift}). Alasan keempat adalah \textit{rollback capabilities}, yang memungkinkan pengembalian ke konfigurasi sebelumnya dengan sederhana melakukan \texttt{git revert} pada repositori.
+
+Penelitian implementasi GitOps untuk \textit{edge computing} menunjukkan keefektifannya dalam mengelola ratusan perangkat \textit{edge} yang tersebar secara geografis \parencite{gitops_iot}. Dalam konteks sistem monitoring POME, setiap pabrik dapat dianggap sebagai node \textit{edge} yang menjalankan stack aplikasi lokal, dan GitOps memungkinkan tim operasi pusat untuk mengelola konfigurasi semua pabrik dari satu repositori terpusat dengan konsistensi dan auditabilitas yang tinggi.
+
+\subsection{Metrik DORA untuk Pengukuran Performa DevOps}
+
+DevOps Research and Assessment (DORA) telah mengidentifikasi empat metrik kunci yang menjadi indikator kinerja organisasi dalam praktik DevOps \parencite{devops_edge_cicd}. Metrik-metrik ini memungkinkan organisasi untuk mengukur efektivitas implementasi DevOps secara kuantitatif dan membandingkan kinerja dengan standar industri.
+
+Metrik pertama adalah \textit{Deployment Frequency}, yang mengukur seberapa sering organisasi berhasil merilis ke produksi. Organisasi berkinerja elit men-\textit{deploy} multiple kali per hari, sementara organisasi berkinerja rendah men-\textit{deploy} antara sekali sebulan hingga sekali per enam bulan. Metrik kedua adalah \textit{Lead Time for Changes}, yang mengukur waktu dari \textit{commit} kode hingga kode berhasil berjalan di produksi. Organisasi elit mencapai waktu kurang dari satu jam, sementara organisasi berkinerja rendah membutuhkan antara satu bulan hingga enam bulan. Metrik ketiga adalah \textit{Time to Restore Service}, yang mengukur berapa lama waktu yang dibutuhkan untuk memulihkan layanan ketika insiden yang mempengaruhi pengguna terjadi di produksi. Organisasi elit dapat memulihkan layanan dalam waktu kurang dari satu jam. Metrik keempat adalah \textit{Change Failure Rate}, yang mengukur persentase perubahan yang menyebabkan kegagalan di produksi dan memerlukan \textit{hotfix}, \textit{rollback}, atau perbaikan. Organisasi elit memiliki tingkat kegagalan 0-15\%.
+
+Dalam konteks sistem monitoring POME, penerapan metrik DORA memungkinkan evaluasi objektif terhadap efektivitas implementasi praktik DevOps, khususnya dalam mengukur kemampuan organisasi untuk merespons kebutuhan perubahan sistem monitoring secara cepat dan andal.
+
+% ============================================================================
+\section{Penelitian Terkait}
+
+Bagian ini mengulas penelitian-penelitian sebelumnya yang relevan dengan rancang bangun sistem monitoring POME berbasis kontainerisasi dan DevOps, mengidentifikasi kesenjangan penelitian yang menjadi motivasi penelitian ini.
+
+\subsection{Sistem Monitoring Kualitas Air Berbasis IoT}
+
+Penelitian mengenai pemantauan kualitas air menggunakan teknologi IoT telah berkembang pesat dalam dekade terakhir. Studi oleh Qadri dan Bhat mengintegrasikan sensor kualitas air dengan platform IoT untuk pemantauan lingkungan secara \textit{real-time}, menunjukkan kemampuan sistem untuk mendeteksi anomali parameter air dan memberikan peringatan dini \parencite{ref3}. Penelitian oleh Damayanti dkk. mengembangkan sistem monitoring kualitas air multi-sensor dengan fokus pada akurasi pengukuran dan kalibrasi sensor di lingkungan industri \parencite{water_quality_sensors}.
+
+Dalam konteks industri kelapa sawit, penelitian oleh Deng dkk. menerapkan sistem monitoring berbasis IoT untuk aplikasi pertanian cerdas dengan analitik data \textit{real-time}, mendemonstrasikan kemampuan sistem untuk mengoptimalkan proses berdasarkan data telemetri sensor \parencite{pome_iot_monitoring}. Namun, penelitian-penelitian ini umumnya berfokus pada aspek akuisisi data dan visualisasi, dengan perhatian terbatas pada arsitektur \textit{backend}, strategi \textit{deployment}, dan praktik DevOps.
+
+\subsection{Kontainerisasi untuk Sistem IoT}
+
+Penerapan teknologi kontainerisasi pada sistem IoT telah dieksplorasi dalam berbagai konteks. Penelitian oleh Okafor dkk. mengimplementasikan Docker untuk sistem monitoring kebakaran berbasis IoT, menunjukkan peningkatan produktivitas pengembang dan kemudahan \textit{deployment} dibandingkan pendekatan tradisional \parencite{docker_iot_monitoring}. Studi ini mengidentifikasi bahwa kontainerisasi memungkinkan konsistensi lingkungan eksekusi dan mempercepat iterasi pengembangan.
+
+Rodriguez dan Buyya mengkaji orkestrasi \textit{container} dengan mekanisme \textit{auto-scaling} yang efisien dari segi biaya untuk lingkungan \textit{cloud computing}, mengidentifikasi strategi alokasi sumber daya optimal untuk beban kerja yang bervariasi \parencite{container_orchestration}. Yousefpour dkk. melakukan survei komprehensif mengenai paradigma \textit{fog} dan \textit{edge computing}, termasuk peran Kubernetes dalam mengelola \textit{container} di lingkungan terdistribusi dengan latensi rendah \parencite{kubernetes_iot}.
+
+Namun, penelitian-penelitian ini umumnya bersifat umum dan tidak secara spesifik membahas tantangan unik sistem monitoring lingkungan industri sawit, seperti lokasi pabrik yang terpencil, keterbatasan infrastruktur, dan kebutuhan kepatuhan regulasi SPARING yang ketat.
+
+\subsection{Praktik DevOps dan CI/CD pada Sistem IoT}
+
+Implementasi praktik DevOps untuk aplikasi IoT dan \textit{edge computing} telah menjadi area penelitian yang berkembang. Casale dkk. mengusulkan framework COGNIFOG yang mengintegrasikan prinsip DevOps dengan arsitektur IoT-edge-cloud, menunjukkan bahwa otomatisasi \textit{pipeline} CI/CD mengurangi waktu \textit{deployment} dan meningkatkan keandalan sistem \parencite{devops_edge_cicd}.
+
+Moreno-Vozmediano dkk. menerapkan paradigma GitOps untuk \textit{continuous deployment} pada perangkat \textit{edge} IoT, mendemonstrasikan bahwa pendekatan deklaratif berbasis Git memungkinkan pengelolaan konfigurasi ratusan perangkat secara konsisten dengan overhead operasional yang minimal \parencite{gitops_iot}. Bijwe dan Shankar melakukan tinjauan literatur sistematis mengenai tantangan adopsi DevOps dalam aplikasi IoT, mengidentifikasi hambatan utama seperti heterogenitas perangkat, keterbatasan sumber daya komputasi di \textit{edge}, dan kompleksitas integrasi dengan sistem \textit{legacy} \parencite{devops_iot_challenges}.
+
+Rahman dkk. melakukan pemetaan sistematis terhadap praktik Infrastructure as Code (IaC) untuk \textit{cloud}, mengkaji alat seperti Terraform dan Ansible serta implikasinya terhadap keandalan dan reproduktibilitas infrastruktur \parencite{iac_terraform}. Meskipun demikian, penerapan praktik IaC dan CI/CD secara komprehensif pada konteks sistem monitoring POME di Indonesia belum dieksplorasi secara mendalam dalam literatur yang ada.
+
+\subsection{Arsitektur Microservices dan Hybrid Database}
+
+Zhou dkk. melakukan pemetaan sistematis terhadap arsitektur \textit{microservices}, mengidentifikasi pola desain, tantangan implementasi, dan strategi komunikasi antar-\textit{service} \parencite{microservices_monitoring}. Penelitian ini menyoroti bahwa dekomposisi sistem menjadi \textit{microservices} independen meningkatkan skalabilitas dan ketahanan terhadap kegagalan.
+
+Dalam konteks manajemen data untuk IoT, Shah dkk. melakukan studi performa basis data deret waktu, membandingkan InfluxDB, TimescaleDB, dan PostgreSQL untuk beban kerja telemetri sensor \parencite{tsdb_benchmark}. Hasil penelitian menunjukkan bahwa basis data deret waktu khusus (TSDB) memberikan throughput penulisan hingga 10 kali lebih tinggi dan efisiensi penyimpanan hingga 90\% lebih baik dibandingkan RDBMS tradisional untuk data \textit{time-series}.
+
+Kulkarni dkk. menjelaskan arsitektur TimescaleDB yang menggabungkan kemampuan SQL dengan optimasi deret waktu, menawarkan kompresi otomatis dan \textit{continuous aggregates} untuk aplikasi IoT \parencite{timescaledb_iot}. Namun, penerapan arsitektur \textit{hybrid database} yang mengalokasikan PostgreSQL untuk data struktural dan InfluxDB untuk telemetri \textit{time-series} dalam konteks sistem monitoring POME belum dibahas secara komprehensif dalam literatur.
+
+\subsection{Analisis Komparatif}
+
+Tabel \ref{tab:perbandingan_penelitian} menyajikan perbandingan fitur dan teknologi antara penelitian-penelitian sebelumnya dengan penelitian yang diusulkan.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Fitur Penelitian Terkait}
+\label{tab:perbandingan_penelitian}
+\begin{tabular}{|p{3cm}|c|c|c|c|c|}
+\hline
+\textbf{Fitur} & \textbf{\parbox{1.8cm}{\centering Qadri \& Bhat}} & \textbf{\parbox{1.8cm}{\centering Okafor dkk.}} & \textbf{\parbox{1.8cm}{\centering Casale dkk.}} & \textbf{\parbox{1.8cm}{\centering Zhou dkk.}} & \textbf{\parbox{1.8cm}{\centering Penelitian Ini}} \\
+\hline
+Monitoring IoT & $\surd$ & $\surd$ & $\surd$ & -- & $\surd$ \\
+\hline
+Kontainerisasi Docker & -- & $\surd$ & $\surd$ & -- & $\surd$ \\
+\hline
+Pipeline CI/CD & -- & -- & $\surd$ & -- & $\surd$ \\
+\hline
+Clean Architecture & -- & -- & -- & $\surd$ & $\surd$ \\
+\hline
+Hybrid Database & -- & -- & -- & -- & $\surd$ \\
+\hline
+Metrik DORA & -- & -- & -- & -- & $\surd$ \\
+\hline
+Konteks POME & -- & -- & -- & -- & $\surd$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Berdasarkan Tabel \ref{tab:perbandingan_penelitian}, terlihat bahwa penelitian-penelitian sebelumnya umumnya hanya membahas satu atau dua aspek dari sistem monitoring modern. Penelitian Qadri dan Bhat berfokus pada monitoring IoT tanpa membahas praktik \textit{deployment}. Penelitian Okafor dkk. mendemonstrasikan kontainerisasi untuk IoT, namun tidak mengintegrasikan \textit{pipeline} CI/CD. Penelitian Casale dkk. mengusulkan framework DevOps untuk IoT, namun tidak secara spesifik membahas arsitektur perangkat lunak dan strategi basis data. Penelitian Zhou dkk. mengkaji arsitektur \textit{microservices}, namun tidak dalam konteks IoT atau monitoring lingkungan.
+
+Penelitian yang diusulkan mengintegrasikan seluruh aspek tersebut dalam satu implementasi komprehensif, dengan tambahan evaluasi kuantitatif menggunakan metrik DORA dan konteks spesifik industri kelapa sawit Indonesia yang belum dieksplorasi pada penelitian sebelumnya.
+
+\subsection{Kesenjangan Penelitian}
+
+Berdasarkan tinjauan terhadap penelitian-penelitian sebelumnya, dapat diidentifikasi beberapa kesenjangan yang menjadi motivasi penelitian ini. Kesenjangan pertama adalah kurangnya penelitian yang secara komprehensif mengintegrasikan teknologi kontainerisasi Docker, orkestrasi Kubernetes, dan praktik CI/CD dalam konteks sistem monitoring lingkungan industri sawit Indonesia. Penelitian-penelitian sebelumnya umumnya membahas aspek-aspek tersebut secara terpisah atau dalam konteks aplikasi yang berbeda.
+
+Kesenjangan kedua adalah minimnya dokumentasi implementasi arsitektur \textit{backend} yang menggabungkan pola \textit{Clean Architecture}, arsitektur \textit{microservices}, dan strategi \textit{hybrid database} (PostgreSQL-InfluxDB) secara terintegrasi untuk data telemetri POME dengan volume tinggi dan kebutuhan kepatuhan regulasi yang ketat.
+
+Kesenjangan ketiga adalah terbatasnya evaluasi kuantitatif efektivitas praktik DevOps menggunakan metrik DORA dalam konteks sistem monitoring POME. Penelitian-penelitian sebelumnya umumnya bersifat deskriptif atau studi kasus tanpa pengukuran sistematis terhadap metrik kinerja seperti \textit{deployment frequency} dan \textit{lead time for changes}.
+
+Penelitian ini bertujuan untuk mengisi kesenjangan tersebut dengan merancang dan mengimplementasikan sistem monitoring baku mutu POME yang mengintegrasikan teknologi kontainerisasi, praktik DevOps, dan arsitektur perangkat lunak modern, serta mengevaluasi efektivitasnya secara kuantitatif menggunakan metrik DORA.

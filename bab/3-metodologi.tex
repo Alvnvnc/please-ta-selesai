@@ -1,41 +1,1325 @@
 \chapter{METODOLOGI}
 
-% Ubah konten-konten berikut sesuai dengan isi dari metodologi
+% ============================================================================
+% BAB 3: METODOLOGI
+% Sistem Monitoring POME Berbasis IoT dengan Integrasi SSO dan RBAC
+% Format: PROPOSAL SKRIPSI
+% ============================================================================
 
-\section{Metode yang Digunakan}
+Bab ini menjelaskan metodologi yang digunakan dalam penelitian, mencakup metode dan pendekatan penelitian, tahapan pengumpulan data, kerangka konseptual sistem, rancangan arsitektur beserta komponen-komponennya, serta perangkat dan lingkungan penelitian yang akan digunakan.
 
-\lipsum[11]
+\section{Metode Penelitian}
 
-% Contoh penggunaan referensi dari gambar yang diinputkan
-Pada \emph{blueprint} yang tertera di Gambar \ref{fig:Blueprint}. \lipsum[12]
+\subsection{Jenis dan Pendekatan Penelitian}
 
-\section{Bahan dan Alat yang Digunakan}
+Penelitian ini menggunakan metode \textit{Research and Development} (R\&D) dengan pendekatan pengembangan sistem berbasis \textit{iterative and incremental development}. Metode R\&D merupakan proses sistematis yang digunakan untuk mengembangkan dan memvalidasi produk teknologi melalui siklus perencanaan, pengembangan, pengujian, dan evaluasi yang berulang \parencite{rnd_methodology}. Pemilihan metode ini didasarkan pada beberapa pertimbangan utama yang relevan dengan konteks pengembangan sistem monitoring POME berbasis IoT.
 
-Beberapa bahan dan peralatan yang digunakan untuk mendukung penelitian ini antara lain:
+Pertama, metode R\&D memungkinkan iterasi dan penyempurnaan sistem secara bertahap berdasarkan evaluasi pada setiap tahapan pengembangan. Dalam konteks pengembangan sistem IoT yang kompleks dengan integrasi multiple komponen teknologi (sensor, \textit{edge device}, \textit{backend}, dan basis data), kemampuan untuk melakukan perbaikan berdasarkan temuan evaluasi sangat penting untuk menghasilkan produk yang berkualitas dan handal. Kedua, metode ini memfasilitasi integrasi \textit{feedback} dari pengujian untuk meningkatkan kualitas produk secara berkelanjutan, memungkinkan identifikasi dan perbaikan masalah sejak tahap awal pengembangan. Ketiga, pendekatan R\&D menghasilkan produk yang telah diuji secara empiris dan didokumentasikan dengan baik, sehingga memenuhi standar akademis dan profesional untuk penelitian di bidang rekayasa perangkat lunak.
 
-\subsection{Perangkat Keras}
-\lipsum[13]
+\subsection{Metodologi Pengembangan Perangkat Lunak}
 
-\subsection{Perangkat Lunak}
-\lipsum[14]
+Untuk pengembangan sistem perangkat lunak secara spesifik, penelitian ini mengadopsi \textbf{metodologi Iterative and Incremental Development (IID)} yang merupakan siklus pengembangan perangkat lunak dengan prinsip pengulangan (\textit{iterative}) dan peningkatan bertahap (\textit{incremental}) \parencite{Sankhe2025}. Metodologi ini dipilih karena sesuai dengan karakteristik pengembangan sistem monitoring IoT yang kompleks dan memerlukan adaptasi berkelanjutan terhadap temuan teknis selama proses pengembangan. Analisis komprehensif terhadap praktik industri periode 2023-2025 menunjukkan bahwa pendekatan iteratif-incremental tetap menjadi fondasi utama dalam pengembangan perangkat lunak modern, terutama untuk sistem yang mengintegrasikan teknologi kompleks seperti IoT, \textit{cloud computing}, dan DevOps \parencite{Sankhe2025}.
 
-\section{Urutan Pelaksanaan Penelitian}
+\subsubsection{Justifikasi Pemilihan Metodologi IID}
 
-\lipsum[17]
+Pemilihan metodologi IID didasarkan pada beberapa pertimbangan teknis dan praktis. Pertama, sistem monitoring POME yang dikembangkan memiliki kompleksitas tinggi dengan integrasi berbagai komponen teknologi (sensor \textit{hardware}, \textit{edge computing}, \textit{backend} dengan arsitektur \textit{hybrid database}, SSO, dan RBAC) yang memerlukan pengembangan bertahap dengan validasi berkelanjutan di setiap tahap. Kedua, IID memungkinkan identifikasi dan mitigasi risiko teknis secara dini melalui pengembangan prototipe yang berfungsi pada setiap iterasi. Ketiga, metodologi ini memberikan fleksibilitas untuk melakukan penyesuaian desain atau implementasi berdasarkan hasil pengujian di setiap iterasi tanpa harus mengulang keseluruhan proses pengembangan dari awal, sehingga meminimalkan risiko kegagalan proyek secara keseluruhan.
 
-% Contoh pembuatan potongan kode
-\begin{lstlisting}[language={C++}, caption={Program halo dunia.}, label={lst:halodunia}]
-#include <iostream>
+Pendekatan iteratif sangat sesuai dengan karakteristik pengembangan sistem monitoring IoT yang menangani volume data sensor yang besar dan aliran data \textit{real-time}. Secara global, ekosistem IoT menghasilkan sekitar 79{,}4 zettabytes data per tahun (2025), dengan deployment tipikal sistem monitoring berkisar antara 200 hingga 20.000 sensor dan kapasitas pemrosesan hingga 1 juta \textit{updates} per detik \parencite{iterative_development,iot_development_methodology}. Dalam konteks penelitian ini dengan target 50-100 sensor dan 6 parameter kualitas air, sistem diharapkan menangani \textit{data ingestion rate} minimal 100 \textit{readings} per detik dengan \textit{query latency} di bawah 500ms. Kompleksitas ini memerlukan optimasi berkelanjutan pada setiap iterasi untuk mencapai performa optimal.
 
-int main() {
-    std::cout << "Halo Dunia!";
-    return 0;
+Dibandingkan dengan metodologi \textit{Waterfall} yang bersifat sekuensial dan kaku, IID lebih cocok karena memberikan kesempatan untuk evaluasi dan perbaikan di setiap iterasi. Sementara metodologi \textit{Agile} seperti \textit{Scrum} menekankan pada kolaborasi tim dan adaptasi cepat terhadap perubahan kebutuhan dari \textit{stakeholder}, IID lebih fokus pada pengembangan teknis secara sistematis dengan dokumentasi yang lebih terstruktur, yang sesuai dengan konteks penelitian akademis yang memerlukan dokumentasi komprehensif.
+
+\subsubsection{Prinsip Iterative and Incremental Development}
+
+Metodologi IID dalam penelitian ini mengikuti dua prinsip utama. Prinsip \textbf{iterative} berarti setiap komponen sistem dikembangkan melalui siklus berulang yang terdiri dari tahapan perancangan, implementasi, pengujian, dan evaluasi. Hasil evaluasi dari satu iterasi menjadi masukan untuk perbaikan di iterasi berikutnya. Prinsip \textbf{incremental} berarti sistem dibangun secara bertahap dengan menambahkan fungsionalitas baru pada setiap iterasi, dimulai dari fitur inti (\textit{core features}) hingga fitur tambahan yang lebih kompleks.
+
+\subsubsection{Rancangan Iterasi Pengembangan}
+
+Pengembangan sistem monitoring POME direncanakan melalui \textbf{empat iterasi utama} dengan fokus pengembangan dan \textit{deliverables} yang spesifik di setiap iterasi. Tabel \ref{tab:iterasi-pengembangan} merangkum rencana iterasi pengembangan secara keseluruhan.
+
+\begin{table}[H]
+\centering
+\caption{Rencana Iterasi Pengembangan Sistem}
+\label{tab:iterasi-pengembangan}
+\begin{tabular}{|c|p{5cm}|p{6.5cm}|}
+\hline
+\textbf{Iterasi} & \textbf{Fokus Pengembangan} & \textbf{Deliverables Utama} \\
+\hline
+1 & Infrastruktur dasar dan basis data & \textit{Backend skeleton}, skema database, REST API dasar \\
+\hline
+2 & Akuisisi dan penyimpanan data sensor & Integrasi \textit{edge device}, \textit{data ingestion pipeline}, penyimpanan \textit{time-series} \\
+\hline
+3 & Autentikasi dan otorisasi & Implementasi SSO dengan OIDC, RBAC, isolasi \textit{multi-tenant} \\
+\hline
+4 & Optimasi dan pengujian komprehensif & Optimasi performa, \textit{load testing}, dokumentasi lengkap \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Iterasi 1: Infrastruktur Dasar dan Basis Data}
+
+Iterasi pertama berfokus pada pembangunan fondasi sistem dengan durasi estimasi 3--4 minggu. Kegiatan utama pada iterasi ini meliputi inisialisasi proyek \textit{backend} dengan struktur \textit{Clean Architecture}, implementasi koneksi ke PostgreSQL dan InfluxDB dengan \textit{connection pooling}, perancangan dan implementasi skema basis data untuk kedua database, implementasi \textit{data migration} untuk PostgreSQL, serta pengembangan REST API dasar untuk operasi CRUD metadata perangkat.
+
+\textit{Deliverables} yang dihasilkan dari iterasi ini mencakup struktur kode \textit{backend} dengan pemisahan jelas antara \textit{Data Layer}, \textit{Domain Layer}, dan \textit{Presentation Layer}; skema basis data relasional PostgreSQL yang ternormalisasi; skema basis data \textit{time-series} InfluxDB dengan \textit{measurement} dan \textit{tag} yang terdefinisi; REST API untuk manajemen perangkat dengan dokumentasi menggunakan Swagger/OpenAPI; serta \textit{unit tests} untuk \textit{repository layer}.
+
+Kriteria keberhasilan iterasi ini meliputi: (1) Koneksi database berfungsi dengan stabil, (2) Semua operasi CRUD metadata perangkat berfungsi dengan benar, (3) \textit{Unit tests} untuk \textit{repository} memiliki \textit{code coverage} minimal 80\%, dan (4) Dokumentasi API dapat diakses melalui Swagger UI.
+
+\textbf{Iterasi 2: Akuisisi dan Penyimpanan Data Sensor}
+
+Iterasi kedua berfokus pada implementasi \textit{pipeline} akuisisi data dari sensor dengan durasi estimasi 3-4 minggu. Kegiatan utama meliputi:
+\begin{itemize}
+    \item Pengembangan \textit{edge server} di Raspberry Pi untuk agregasi data dari sensor
+    \item Implementasi REST API untuk \textit{data ingestion} dari \textit{edge device}
+    \item Pengembangan logika penyimpanan data sensor ke InfluxDB dengan batching
+    \item Implementasi mekanisme validasi dan normalisasi data sensor
+    \item Pengembangan API untuk \textit{query} data historis dengan berbagai filter waktu
+\end{itemize}
+
+\textit{Deliverables} yang dihasilkan meliputi:
+\begin{itemize}
+    \item \textit{Edge server} yang berjalan di Raspberry Pi dengan REST API untuk akses data sensor
+    \item REST API \textit{endpoint} untuk \textit{ingestion} data dari \textit{edge device}
+    \item Implementasi \textit{batch writing} ke InfluxDB untuk optimasi \textit{throughput}
+    \item REST API untuk \textit{query} data sensor (terbaru, rentang waktu, agregasi)
+    \item \textit{Integration tests} untuk alur \textit{end-to-end} dari sensor hingga database
+\end{itemize}
+
+Kriteria keberhasilan iterasi meliputi: (1) Data sensor dapat diterima dan disimpan ke InfluxDB secara \textit{real-time}, (2) \textit{Data ingestion rate} mencapai minimal 100 \textit{readings} per detik, (3) \textit{Query latency} untuk data historis di bawah 500ms untuk rentang waktu 24 jam, dan (4) Validasi data sensor mendeteksi dan menolak data yang tidak valid atau \textit{out-of-range}.
+
+\textbf{Iterasi 3: Autentikasi dan Otorisasi}
+
+Iterasi ketiga berfokus pada implementasi mekanisme keamanan sistem dengan durasi estimasi 3-4 minggu. Kegiatan utama meliputi:
+\begin{itemize}
+    \item Integrasi dengan IoT Portal sebagai \textit{Identity Provider} untuk SSO
+    \item Implementasi \textit{Authorization Code Flow} dengan PKCE
+    \item Pengembangan \textit{middleware} untuk validasi JWT \textit{token}
+    \item Implementasi RBAC dengan tiga tingkat peran (Super Admin, Admin, User)
+    \item Penerapan isolasi data \textit{multi-tenant} di seluruh \textit{endpoint} API
+\end{itemize}
+
+\textit{Deliverables} yang dihasilkan meliputi:
+\begin{itemize}
+    \item Implementasi lengkap SSO dengan alur OIDC
+    \item \textit{Middleware} autentikasi dan otorisasi yang dapat digunakan kembali
+    \item Model RBAC dengan definisi peran dan izin yang tersimpan di PostgreSQL
+    \item Implementasi \textit{tenant-aware queries} di \textit{repository layer}
+    \item Dokumentasi alur autentikasi dan otorisasi
+\end{itemize}
+
+Kriteria keberhasilan iterasi meliputi: (1) Pengguna dapat login menggunakan SSO dan mendapatkan \textit{access token} yang valid, (2) Setiap \textit{endpoint} API terlindungi dengan validasi \textit{token} JWT, (3) RBAC berfungsi dengan benar dan menolak akses yang tidak sah berdasarkan peran, dan (4) Data antar-\textit{tenant} terisolasi sempurna tanpa kebocoran data.
+
+\textbf{Iterasi 4: Optimasi dan Pengujian Komprehensif}
+
+Iterasi keempat berfokus pada optimasi performa dan validasi sistem secara menyeluruh dengan durasi estimasi 2-3 minggu. Kegiatan utama meliputi:
+\begin{itemize}
+    \item Optimasi \textit{query} database dengan indexing yang tepat
+    \item Implementasi caching untuk data yang sering diakses
+    \item \textit{Load testing} dengan simulasi beban tinggi menggunakan JMeter atau Locust
+    \item Pengujian komparatif antara arsitektur \textit{hybrid database} dengan basis data tunggal
+    \item Pengujian keamanan untuk validasi implementasi SSO dan RBAC
+    \item Penyusunan dokumentasi lengkap sistem dan panduan \textit{deployment}
+\end{itemize}
+
+\textit{Deliverables} yang dihasilkan meliputi:
+\begin{itemize}
+    \item Sistem yang telah dioptimasi dengan performa tinggi
+    \item Laporan hasil \textit{load testing} dengan metrik lengkap (\textit{throughput}, \textit{latency}, \textit{error rate})
+    \item Analisis komparatif performa arsitektur \textit{hybrid database} vs basis data tunggal
+    \item Laporan pengujian keamanan dengan hasil \textit{penetration testing}
+    \item Dokumentasi teknis lengkap dan panduan \textit{deployment}
+\end{itemize}
+
+Kriteria keberhasilan iterasi meliputi: (1) Sistem dapat menangani minimal 500 \textit{concurrent users} dengan \textit{error rate} di bawah 1\%, (2) \textit{Query latency} untuk data historis di bawah 300ms untuk rentang waktu 7 hari, (3) Arsitektur \textit{hybrid database} menunjukkan peningkatan performa minimal 30\% dibandingkan basis data tunggal untuk \textit{time-series queries}, dan (4) Tidak ditemukan kerentanan keamanan kritis dalam pengujian keamanan.
+
+\subsubsection{Kriteria Transisi Antar-Iterasi}
+
+Setiap iterasi memiliki \textit{gate criteria} yang harus dipenuhi sebelum dapat melanjutkan ke iterasi berikutnya untuk memastikan kualitas dan stabilitas sistem. Kriteria umum yang berlaku untuk semua iterasi meliputi:
+
+\begin{enumerate}
+    \item \textbf{Functional Completeness}: Semua fitur yang direncanakan dalam iterasi telah diimplementasikan dan berfungsi sesuai spesifikasi.
+    \item \textbf{Test Coverage}: \textit{Unit tests} dan \textit{integration tests} mencapai \textit{code coverage} minimal 80\% untuk kode yang dikembangkan di iterasi tersebut.
+    \item \textbf{Quality Assurance}: Tidak ada \textit{bug} dengan tingkat keparahan tinggi (\textit{critical} atau \textit{high}) yang belum diperbaiki.
+    \item \textbf{Documentation}: Dokumentasi teknis untuk fitur yang dikembangkan telah lengkap dan ter-review.
+    \item \textbf{Code Review}: Semua kode telah melalui proses \textit{code review} dan memenuhi standar kualitas kode yang ditetapkan.
+    \item \textbf{Performance Baseline}: Sistem memenuhi target performa minimal yang ditetapkan untuk iterasi tersebut.
+\end{enumerate}
+
+Jika kriteria transisi tidak terpenuhi, dilakukan evaluasi untuk menentukan apakah: (1) Diperlukan waktu tambahan dalam iterasi saat ini untuk menyelesaikan \textit{deliverables}, (2) Perlu dilakukan penyesuaian \textit{scope} untuk iterasi berikutnya, atau (3) Terdapat risiko teknis yang perlu dimitigasi sebelum melanjutkan. Pendekatan ini memastikan bahwa setiap iterasi menghasilkan produk yang berkualitas dan stabil sebelum menambahkan kompleksitas baru di iterasi selanjutnya.
+
+\section{Tahapan dan Teknik Pengumpulan Data}
+
+\subsection{Tahap Penelitian}
+
+Penelitian ini dilaksanakan dalam empat tahapan utama yang terintegrasi secara sistematis, mencakup fase perencanaan, pengembangan, pengujian, dan evaluasi sebagaimana diilustrasikan pada Gambar \ref{fig:tahapan-penelitian}. Setiap tahapan dirancang untuk menghasilkan output spesifik yang menjadi input bagi tahapan berikutnya, memastikan kontinuitas dan kualitas pengembangan sistem.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Diagram_Tahapan_Penelitian.png}
+    \caption{Diagram Tahapan Penelitian R\&D}
+    \label{fig:tahapan-penelitian}
+\end{figure}
+
+Tabel \ref{tab:jadwal-pengembangan} menyajikan jadwal pengembangan yang lebih detail dengan estimasi durasi untuk setiap aktivitas dalam empat tahapan penelitian.
+
+\begin{table}[H]
+\centering
+\caption{Jadwal Pengembangan Sistem}
+\label{tab:jadwal-pengembangan}
+\small
+\begin{tabular}{|l|p{6cm}|c|c|}
+\hline
+\textbf{Fase} & \textbf{Aktivitas} & \textbf{Durasi} & \textbf{Minggu} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Tahap 1: Studi Literatur \& Analisis (4 minggu)}} \\
+\hline
+1.1 & Studi literatur POME dan regulasi & 1 minggu & 1 \\
+\hline
+1.2 & Review teknologi IoT dan arsitektur & 1 minggu & 2 \\
+\hline
+1.3 & Analisis kebutuhan fungsional & 1 minggu & 3 \\
+\hline
+1.4 & Analisis kebutuhan non-fungsional & 1 minggu & 4 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Tahap 2: Perancangan Sistem (3 minggu)}} \\
+\hline
+2.1 & Perancangan arsitektur sistem & 1 minggu & 5 \\
+\hline
+2.2 & Perancangan skema basis data & 1 minggu & 6 \\
+\hline
+2.3 & Perancangan API dan keamanan & 1 minggu & 7 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Tahap 3: Implementasi (12 minggu)}} \\
+\hline
+3.1 & Iterasi 1: Infrastruktur \& Database & 3 minggu & 8--10 \\
+\hline
+3.2 & Iterasi 2: Akuisisi Data Sensor & 3 minggu & 11--13 \\
+\hline
+3.3 & Iterasi 3: SSO \& RBAC & 3 minggu & 14--16 \\
+\hline
+3.4 & Iterasi 4: Optimasi \& Integrasi & 3 minggu & 17--19 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Tahap 4: Pengujian \& Evaluasi (3 minggu)}} \\
+\hline
+4.1 & Pengujian fungsional & 1 minggu & 20 \\
+\hline
+4.2 & Pengujian performa \& keamanan & 1 minggu & 21 \\
+\hline
+4.3 & Dokumentasi \& penyusunan laporan & 1 minggu & 22 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Total Durasi}} & \multicolumn{2}{c|}{\textbf{22 minggu ($\approx$ 5,5 bulan)}} \\
+\hline
+\end{tabular}
+\end{table}
+
+Jadwal di atas merupakan estimasi yang dapat disesuaikan berdasarkan temuan selama proses pengembangan. Setiap iterasi dalam Tahap 3 menghasilkan \textit{deliverables} yang dapat didemonstrasikan, memungkinkan evaluasi kemajuan secara berkala.
+
+\subsection{Tahap 1: Studi Literatur dan Analisis Kebutuhan}
+
+Tahap pertama berfokus pada pengumpulan informasi dan pemahaman mendalam terhadap domain permasalahan melalui studi literatur dan analisis kebutuhan sistem.
+
+\subsubsection{Studi Literatur}
+
+Studi literatur dimulai dengan kajian mendalam mengenai karakteristik POME sebagai limbah industri kelapa sawit, meliputi parameter-parameter kualitas air yang relevan untuk dipantau sesuai dengan peraturan lingkungan yang berlaku. Kajian dilanjutkan dengan review literatur tentang teknologi IoT dan \textit{edge computing} untuk aplikasi monitoring, dengan fokus pada arsitektur dan protokol yang telah terbukti efektif dalam konteks monitoring lingkungan. Selanjutnya, dilakukan analisis literatur tentang arsitektur sistem \textit{backend}, desain basis data, dan teknik optimasi performa untuk sistem yang menangani data dalam volume besar. Terakhir, dilakukan review terhadap \textit{best practices} implementasi SSO, RBAC, dan \textit{multi-tenancy} dalam aplikasi modern untuk memastikan keamanan dan skalabilitas sistem.
+
+\subsubsection{Analisis Kebutuhan}
+
+Analisis kebutuhan dilakukan untuk mengidentifikasi persyaratan sistem secara komprehensif. Identifikasi kebutuhan fungsional sistem monitoring POME dilakukan berdasarkan peraturan lingkungan dan standar industri yang berlaku di Indonesia. Kebutuhan non-fungsional diidentifikasi dengan fokus pada aspek kinerja seperti \textit{throughput} dan \textit{latency}, keamanan data, skalabilitas horizontal dan vertikal, serta ketersediaan sistem (\textit{availability}). Analisis konteks pengguna dan \textit{use case} sistem dilakukan untuk memahami berbagai skenario penggunaan dari perspektif operator, administrator, dan pemangku kepentingan lainnya. Berdasarkan hasil analisis tersebut, dilakukan seleksi teknologi yang tepat dengan mempertimbangkan kebutuhan teknis dan ketersediaan sumber daya.
+
+Teknik pengumpulan data yang digunakan pada tahap ini meliputi studi dokumentasi, analisis literatur akademis, dan diskusi dengan \textit{stakeholder} yang relevan.
+
+\subsubsection{Kebutuhan Fungsional}
+
+Kebutuhan fungsional mendefinisikan fungsi-fungsi yang harus disediakan oleh sistem. Tabel \ref{tab:functional-req} merangkum daftar kebutuhan fungsional sistem monitoring POME.
+
+\begin{longtable}{|l|p{4cm}|p{7.5cm}|}
+\caption{Daftar Kebutuhan Fungsional Sistem} \label{tab:functional-req} \\
+\hline
+\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Deskripsi} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Deskripsi} \\
+\hline
+\endhead
+\hline
+\endfoot
+FR-01 & Autentikasi SSO & Sistem harus mendukung \textit{login} melalui \textit{Identity Provider} menggunakan protokol OpenID Connect \\
+\hline
+FR-02 & \textit{Role-Based Access Control} & Sistem harus membatasi akses berdasarkan peran (Super Admin, Admin, User) sesuai matriks izin \\
+\hline
+FR-03 & Manajemen \textit{Tenant} & Super Admin harus dapat membuat, melihat, mengubah, dan menghapus \textit{tenant} \\
+\hline
+FR-04 & Registrasi Perangkat & Admin harus dapat mendaftarkan dan mengonfigurasi perangkat sensor beserta parameter yang dipantau \\
+\hline
+FR-05 & Penerimaan Data Sensor & Sistem harus menerima data sensor dari \textit{edge device} melalui REST API dengan validasi format \\
+\hline
+FR-06 & Penyimpanan \textit{Time-Series} & Sistem harus menyimpan data sensor ke basis data \textit{time-series} dengan \textit{timestamp} dan \textit{tenant\_id} \\
+\hline
+FR-07 & \textit{Query} Data Historis & Pengguna harus dapat mengakses data historis dengan filter rentang waktu dan parameter \\
+\hline
+FR-08 & Agregasi Data & Sistem harus menyediakan agregasi data (rata-rata, min, max, count) per interval waktu \\
+\hline
+FR-09 & Konfigurasi Alarm & Admin harus dapat membuat aturan alarm berdasarkan \textit{threshold} parameter sensor \\
+\hline
+FR-10 & Notifikasi Alarm & Sistem harus mengirim notifikasi saat alarm terpicu melalui kanal yang dikonfigurasi \\
+\hline
+FR-11 & Manajemen Pengguna & Admin harus dapat mengelola pengguna dalam \textit{tenant}-nya (CRUD, assign role) \\
+\hline
+FR-12 & Ekspor Data & Pengguna harus dapat mengekspor data dalam format CSV atau Excel \\
+\hline
+FR-13 & \textit{Audit Log} & Sistem harus mencatat aktivitas pengguna untuk \textit{audit trail} dan kepatuhan regulasi \\
+\hline
+FR-14 & Isolasi Data \textit{Multi-Tenant} & Data antar-\textit{tenant} harus terisolasi sepenuhnya di semua lapisan sistem \\
+\hline
+FR-15 & Dokumentasi API & Sistem harus menyediakan dokumentasi API interaktif melalui OpenAPI/Swagger \\
+\hline
+\end{longtable}
+
+\subsubsection{Kebutuhan Non-Fungsional}
+
+Kebutuhan non-fungsional mendefinisikan atribut kualitas sistem yang harus dipenuhi. Tabel \ref{tab:nonfunctional-req} merangkum daftar kebutuhan non-fungsional beserta target metrik yang terukur.
+
+\begin{longtable}{|l|p{2.5cm}|p{4cm}|p{4.5cm}|}
+\caption{Daftar Kebutuhan Non-Fungsional Sistem} \label{tab:nonfunctional-req} \\
+\hline
+\textbf{Kode} & \textbf{Kategori} & \textbf{Kebutuhan} & \textbf{Target Metrik} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Kode} & \textbf{Kategori} & \textbf{Kebutuhan} & \textbf{Target Metrik} \\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{4}{|c|}{\textbf{Performa}} \\
+\hline
+NFR-01 & \textit{Response Time} & Waktu respons API untuk operasi \textit{read} & $\leq$ 500ms (persentil ke-95) \\
+\hline
+NFR-02 & \textit{Throughput} & Laju penerimaan data sensor & $\geq$ 100 \textit{readings}/detik \\
+\hline
+NFR-03 & \textit{Query Latency} & Waktu \textit{query} data 24 jam terakhir & $\leq$ 500ms \\
+\hline
+NFR-04 & \textit{Concurrent Users} & Jumlah pengguna simultan yang didukung & $\geq$ 50 \textit{users} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Keamanan}} \\
+\hline
+NFR-05 & Autentikasi & Masa berlaku \textit{token} & 30 menit (\textit{access}), 7 hari (\textit{refresh}) \\
+\hline
+NFR-06 & Proteksi Data & Enkripsi data \textit{in-transit} & TLS 1.2 atau lebih tinggi \\
+\hline
+NFR-07 & Kerentanan & Ketahanan terhadap kerentanan & Mitigasi OWASP Top 10 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Keandalan}} \\
+\hline
+NFR-08 & \textit{Availability} & Target \textit{uptime} sistem & $\geq$ 99\% \\
+\hline
+NFR-09 & \textit{Data Durability} & Pencegahan kehilangan data & \textit{Zero data loss} \\
+\hline
+NFR-10 & \textit{Recovery} & \textit{Recovery Time Objective} & $\leq$ 1 jam \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Skalabilitas}} \\
+\hline
+NFR-11 & Skalabilitas & Jumlah perangkat per \textit{tenant} & $\geq$ 100 \textit{devices} \\
+\hline
+NFR-12 & Retensi Data & Penyimpanan data historis & $\geq$ 1 tahun \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Maintainability}} \\
+\hline
+NFR-13 & \textit{Code Coverage} & Cakupan \textit{unit test} & $\geq$ 80\% \\
+\hline
+NFR-14 & Dokumentasi & Cakupan dokumentasi API & 100\% \textit{endpoints} \\
+\hline
+\end{longtable}
+
+\subsubsection{Prioritas Modul Implementasi}
+
+Pengembangan sistem dibagi menjadi modul-modul dengan prioritas implementasi yang jelas. Tabel \ref{tab:module-priority} menunjukkan pembagian modul berdasarkan prioritas dan iterasi pengembangan.
+
+\begin{table}[H]
+\centering
+\caption{Prioritas Modul Implementasi}
+\label{tab:module-priority}
+\small
+\begin{tabular}{|l|p{4.5cm}|c|c|}
+\hline
+\textbf{Modul} & \textbf{Fitur Utama} & \textbf{Prioritas} & \textbf{Iterasi} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{MVP (\textit{Minimum Viable Product})}} \\
+\hline
+Auth Module & SSO \textit{login}, validasi JWT & P0 & 3 \\
+\hline
+Device Module & CRUD perangkat, \textit{API key generation} & P0 & 1 \\
+\hline
+Sensor Data Module & \textit{Data ingestion}, \textit{query}, agregasi & P0 & 2 \\
+\hline
+Tenant Module & Isolasi data \textit{multi-tenant} dasar & P0 & 1 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{\textit{Core Features}}} \\
+\hline
+RBAC Module & Manajemen peran, pengecekan izin & P1 & 3 \\
+\hline
+Alarm Module & Konfigurasi \textit{threshold}, deteksi \textit{trigger} & P1 & 4 \\
+\hline
+User Module & CRUD pengguna dalam \textit{tenant} & P1 & 3 \\
+\hline
+\multicolumn{4}{|c|}{\textbf{\textit{Extended Features}}} \\
+\hline
+Report Module & Pembuatan laporan, ekspor & P2 & 4 \\
+\hline
+Audit Module & Pencatatan aktivitas & P2 & 4 \\
+\hline
+Notification Module & Notifikasi email/SMS & P2 & 4 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\subsection{Tahap 2: Perancangan Sistem}
+
+Tahap perancangan merupakan fase kritis yang menentukan arsitektur dan desain sistem secara keseluruhan. Pada tahap ini dilakukan perancangan arsitektur sistem dengan mempertimbangkan aspek modularitas dan \textit{extensibility} untuk memudahkan pengembangan dan pemeliharaan di masa depan. Arsitektur \textit{hybrid database} yang mengkombinasikan PostgreSQL dan InfluxDB dirancang dengan strategi partisi data yang optimal untuk memaksimalkan performa setiap jenis data.
+
+Perancangan skema basis data dilakukan untuk struktur data relasional dan \textit{time-series} dengan normalisasi yang sesuai. Spesifikasi \textit{endpoint} REST API dirancang dengan memperhatikan prinsip RESTful dan standar industri. Mekanisme otentikasi SSO dan otorisasi RBAC dirancang beserta model hirarki peran yang jelas. Arsitektur \textit{backend} menggunakan \textit{Clean Architecture} dengan pemisahan \textit{concern} yang jelas antara \textit{Data Layer}, \textit{Domain Layer}, dan \textit{Presentation Layer}.
+
+Output dari tahap ini meliputi dokumentasi desain sistem, diagram arsitektur, \textit{entity-relationship diagram}, dan spesifikasi API.
+
+\subsection{Tahap 3: Implementasi}
+
+Tahap implementasi merupakan proses pengembangan sistem berdasarkan rancangan yang telah disusun. Pengembangan \textit{backend} dilakukan menggunakan bahasa pemrograman Go dengan \textit{framework} Gin yang dipilih karena performa tinggi dan kemampuan menangani \textit{concurrent connections}. Implementasi mengikuti prinsip \textit{Clean Architecture} dengan struktur kode yang memisahkan \textit{Data Layer} (entity dan migration), \textit{Domain Layer} (repository, service, middleware), serta \textit{Presentation Layer} (route dan controller) secara jelas.
+
+Integrasi dengan basis data PostgreSQL dan InfluxDB dilakukan menggunakan \textit{driver} yang sesuai dengan mekanisme \textit{connection pooling} untuk optimasi performa. Implementasi SSO menggunakan protokol OpenID Connect dengan \textit{Authorization Code Flow} yang diperkuat dengan PKCE untuk keamanan maksimal. Sistem RBAC diimplementasikan untuk kontrol akses berbasis peran dengan model hirarki yang telah dirancang. REST API dikembangkan untuk komunikasi dengan \textit{edge device} dan \textit{frontend}, dilengkapi dengan implementasi \textit{logging}, \textit{monitoring}, dan \textit{error handling} yang komprehensif.
+
+Output dari tahap ini adalah kode sumber \textit{backend} yang fungsional, dokumentasi teknis, dan panduan \textit{deployment}.
+
+\subsection{Tahap 4: Pengujian dan Evaluasi}
+
+Pengujian sistem akan dilakukan melalui empat kategori pengujian utama dengan skenario dan metodologi yang terstruktur.
+
+\subsubsection{Pengujian Fungsional}
+
+Pengujian fungsional dilakukan untuk memverifikasi bahwa seluruh fitur sistem berfungsi sesuai spesifikasi kebutuhan fungsional (FR-01 sampai FR-15). Tabel \ref{tab:test-scenarios} menyajikan skenario pengujian utama beserta kriteria keberhasilannya.
+
+\begin{table}[H]
+\centering
+\caption{Skenario Pengujian Fungsional}
+\label{tab:test-scenarios}
+\small
+\begin{tabular}{|l|p{3.5cm}|p{6.5cm}|}
+\hline
+\textbf{ID} & \textbf{Skenario} & \textbf{Kriteria Keberhasilan} \\
+\hline
+TC-01 & Login SSO berhasil & Token JWT valid diterima setelah autentikasi IdP \\
+\hline
+TC-02 & Login SSO gagal & Error 401 dengan pesan kesalahan yang informatif \\
+\hline
+TC-03 & Akses \textit{endpoint} tanpa token & Error 401 Unauthorized \\
+\hline
+TC-04 & Akses data lintas-\textit{tenant} & Error 403 Forbidden, tidak ada kebocoran data \\
+\hline
+TC-05 & \textit{Ingestion} data sensor valid & Data tersimpan di InfluxDB, response 201 Created \\
+\hline
+TC-06 & \textit{Ingestion} data sensor invalid & Error 400 dengan daftar validasi \textit{errors} \\
+\hline
+TC-07 & \textit{Query} data rentang waktu & Data dikembalikan sesuai filter yang diberikan \\
+\hline
+TC-08 & \textit{Trigger} alarm \textit{threshold} & Alarm terpicu, notifikasi terkirim ke kanal yang dikonfigurasi \\
+\hline
+TC-09 & Registrasi perangkat baru & Perangkat terdaftar, \textit{API key} dihasilkan \\
+\hline
+TC-10 & Ekspor data ke CSV & File CSV valid dengan data yang benar diunduh \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Pengujian Performa}
+
+Pengujian performa menggunakan metodologi \textit{load testing} dengan \textit{tools} k6 atau Apache JMeter untuk mengukur kapabilitas sistem dalam menangani beban kerja. Empat jenis pengujian performa dilakukan:
+
+\begin{enumerate}
+    \item \textbf{Baseline Test}: 10 \textit{virtual users} selama 5 menit untuk mengukur \textit{response time} dalam kondisi normal
+    \item \textbf{Load Test}: 50 \textit{virtual users} selama 15 menit untuk mengukur performa sistem di bawah beban yang diharapkan
+    \item \textbf{Stress Test}: Meningkatkan jumlah \textit{users} secara bertahap hingga sistem mengalami degradasi untuk mengidentifikasi \textit{breaking point}
+    \item \textbf{Endurance Test}: 50 \textit{users} selama 1 jam untuk mendeteksi \textit{memory leaks} atau degradasi performa seiring waktu
+\end{enumerate}
+
+Target metrik performa mengacu pada kebutuhan non-fungsional:
+\begin{itemize}
+    \item NFR-01: \textit{API response time} $\leq$ 500ms (p95)
+    \item NFR-02: \textit{Data ingestion rate} $\geq$ 100 \textit{readings}/detik
+    \item NFR-03: \textit{Query latency} untuk data 24 jam $\leq$ 500ms
+    \item NFR-04: Mendukung $\geq$ 50 \textit{concurrent users}
+\end{itemize}
+
+\subsubsection{Pengujian Keamanan}
+
+Pengujian keamanan dilakukan untuk memvalidasi implementasi SSO, RBAC, dan ketahanan terhadap kerentanan. Pengujian mencakup mitigasi kerentanan berdasarkan OWASP Top 10 2021:
+
+\begin{table}[H]
+\centering
+\caption{Cakupan Pengujian Keamanan OWASP Top 10}
+\label{tab:security-testing}
+\small
+\begin{tabular}{|l|p{4cm}|p{6cm}|}
+\hline
+\textbf{Kode} & \textbf{Kerentanan} & \textbf{Metode Pengujian} \\
+\hline
+A01 & \textit{Broken Access Control} & Test isolasi \textit{tenant}, \textit{RBAC enforcement}, akses horizontal/vertikal \\
+\hline
+A02 & \textit{Cryptographic Failures} & Verifikasi TLS, enkripsi token, penyimpanan \textit{password} \\
+\hline
+A03 & \textit{Injection} & SQL injection testing, NoSQL injection di InfluxDB \\
+\hline
+A07 & \textit{XSS} & Validasi input pada semua \textit{endpoint} API \\
+\hline
+A09 & \textit{Security Logging} & Verifikasi \textit{audit log} mencatat aktivitas penting \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Evaluasi dan Dokumentasi}
+
+Hasil pengujian akan dianalisis untuk mengidentifikasi \textit{bottleneck} dan peluang optimasi. Perbandingan kuantitatif antara arsitektur \textit{hybrid database} dengan arsitektur basis data tunggal dilakukan menggunakan metode statistik untuk menentukan signifikansi perbedaan performa. Dokumentasi hasil penelitian disusun dalam bentuk laporan teknis dan laporan akhir skripsi.
+
+% ============================================================================
+\section{Kerangka Konseptual Sistem}
+
+Sistem monitoring POME yang dikembangkan didasarkan pada kerangka konseptual yang mengintegrasikan tiga dimensi utama secara kohesif. Dimensi pertama adalah Dimensi Akuisisi Data yang mencakup \textit{sensor hardware} dan \textit{edge device} untuk pengumpulan data parameter kualitas air secara \textit{real-time}. Komponen-komponen pada dimensi ini bertanggung jawab untuk mengukur, mengumpulkan, dan melakukan pra-pemrosesan data dari lingkungan fisik.
+
+Dimensi kedua adalah Dimensi Pemrosesan dan Penyimpanan yang terdiri dari sistem \textit{backend} dengan arsitektur \textit{hybrid database}. Dimensi ini menangani pemrosesan, penyimpanan, dan manajemen data yang efisien, memastikan bahwa data sensor dapat diakses dan dianalisis dengan performa yang optimal.
+
+Dimensi ketiga adalah Dimensi Akses dan Keamanan yang mengimplementasikan SSO dan RBAC untuk mengontrol akses pengguna dengan model \textit{multi-tenant} yang aman dan \textit{scalable}. Ketiga dimensi ini terintegrasi dalam satu sistem kohesif yang dirancang untuk memberikan monitoring kualitas air POME yang akurat, responsif, aman, dan dapat diperluas sesuai kebutuhan.
+
+% ============================================================================
+
+\section{Rancangan Arsitektur Sistem}
+
+\subsection{Justifikasi Pemilihan Komponen}
+
+Pemilihan setiap komponen utama sistem didasarkan pada pertimbangan teknis yang matang dan kesesuaian dengan kebutuhan sistem. Bahasa pemrograman Go bersama dengan \textit{framework} Gin dipilih untuk pengembangan \textit{backend} karena menawarkan performa tinggi, kemampuan \textit{concurrency} yang baik untuk menangani koneksi dari banyak sensor secara bersamaan, serta kemudahan dalam membangun REST API yang efisien.
+
+PostgreSQL dipilih sebagai basis data relasional karena menyediakan integritas referensial yang kuat, dukungan penuh untuk transaksi ACID, serta fitur-fitur canggih untuk menangani data terstruktur dengan relasi yang kompleks. Sementara itu, InfluxDB dipilih secara khusus untuk menyimpan data \textit{time-series} dari sensor karena memiliki optimisasi khusus untuk data temporal, kompresi data yang baik, dan bahasa \textit{query} yang \textit{powerful} untuk analisis data deret waktu.
+
+Untuk aspek keamanan dan otentikasi, protokol OpenID Connect (OIDC) dipilih karena merupakan standar industri yang mapan untuk otentikasi terdistribusi, memiliki dukungan yang baik untuk skenario \textit{multi-tenant}, dan didukung oleh ekosistem yang matang dengan banyak \textit{library} implementasi yang tersedia.
+
+\subsection{Gambaran Umum Arsitektur}
+
+Sistem monitoring POME yang dikembangkan mengadopsi arsitektur berlapis yang memisahkan komponen berdasarkan fungsinya. Gambar \ref{fig:arsitektur-sistem} mengilustrasikan rancangan arsitektur keseluruhan sistem.
+
+\textbf{Catatan Penting}: Seluruh komponen \textit{Cloud Server} (IoT Portal, POME Backend, dan ML Service) dikembangkan sebagai bagian dari penelitian ini untuk membentuk ekosistem monitoring POME yang terintegrasi. IoT Portal bukan merupakan sistem eksternal yang telah ada sebelumnya, melainkan komponen yang dirancang khusus untuk menyediakan layanan autentikasi terpusat bagi sistem monitoring POME.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Arsitektur-Sistem Monitoring-POME.png}
+    \caption{Rancangan Arsitektur Sistem Monitoring POME}
+    \label{fig:arsitektur-sistem}
+\end{figure}
+
+Arsitektur sistem terdiri dari empat komponen utama yang saling terintegrasi. Komponen pertama adalah \textit{Sensor Hardware} yang terdiri dari sensor-sensor kualitas air untuk mengukur parameter seperti suhu, \textit{Total Dissolved Solids} (TDS), pH, kekeruhan (\textit{Turbidity}), \textit{Dissolved Oxygen} (DO), dan amonia. Sensor-sensor ini terhubung ke mikrokontroler yang bertanggung jawab untuk pengumpulan dan konversi data awal.
+
+Komponen kedua adalah Raspberry Pi yang berfungsi sebagai \textit{edge device} menjalankan \textit{web server} dengan REST API. Raspberry Pi mengumpulkan data dari sensor, melakukan pra-pemrosesan untuk validasi dan normalisasi data, serta menyediakan \textit{endpoint} yang dapat diakses oleh \textit{cloud server} melalui protokol HTTP.
+
+Komponen ketiga adalah \textit{Cloud Server} yang terdiri dari tiga layanan terintegrasi. IoT Portal dikembangkan menggunakan Next.js dengan basis data PostgreSQL, berfungsi sebagai \textit{Identity Provider} untuk SSO dan manajemen \textit{tenant}. POME Backend dikembangkan menggunakan bahasa Go dengan \textit{framework} Gin, menggunakan arsitektur \textit{hybrid database} (PostgreSQL untuk data relasional dan InfluxDB untuk data \textit{time-series}) untuk menangani logika bisnis dan manajemen data sensor. ML Service dikembangkan menggunakan Python dengan FastAPI, menyediakan layanan prediksi dan rekomendasi berbasis \textit{machine learning} untuk optimasi pengolahan POME.
+
+Komponen keempat adalah \textit{Dashboard} yang menyediakan antarmuka pengguna berbasis web untuk visualisasi data, monitoring \textit{real-time}, dan manajemen sistem. Pengguna mengakses \textit{dashboard} melalui \textit{browser} dengan mekanisme otentikasi SSO yang terpusat. Seluruh komunikasi antar-komponen dilakukan melalui protokol HTTP/REST API yang terstandar.
+
+\subsection{Rancangan Arsitektur Hybrid Database}
+
+Sistem mengimplementasikan arsitektur \textit{hybrid database} yang mengkombinasikan dua teknologi basis data untuk mengoptimalkan penanganan berbagai jenis data.
+
+\subsubsection{Strategi Implementasi Hybrid Database}
+
+Basis data relasional PostgreSQL dioptimalkan untuk menangani data terstruktur dengan relasi kompleks, sementara InfluxDB dioptimalkan khusus untuk data temporal dengan volume tinggi. Strategi implementasi memisahkan tanggung jawab berdasarkan karakteristik data untuk mencapai efisiensi optimal dalam penyimpanan dan performa \textit{query}, sebagaimana diilustrasikan pada Gambar \ref{fig:hybrid-database}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{gambar/Diagram_Hybrid_Database_Architecture.png}
+    \caption{Arsitektur Hybrid Database}
+    \label{fig:hybrid-database}
+\end{figure}
+
+\subsubsection{Partisi Data}
+
+Data dipartisi berdasarkan karakteristik semantik dan pola aksesnya ke dalam dua basis data. PostgreSQL digunakan untuk menyimpan data relasional yang memerlukan integritas referensial dan pembaruan yang sering, meliputi data pengguna dan profil, struktur organisasi dan \textit{tenant}, metadata perangkat sensor, konfigurasi alarm dan notifikasi, definisi peran dan izin akses (RBAC), serta transaksi dan \textit{audit log}.
+
+Sementara itu, InfluxDB digunakan untuk menyimpan data deret waktu dari sensor dengan volume tinggi dan pola akses yang dominan \textit{read-heavy}. Data yang disimpan di InfluxDB mencakup pembacaan parameter kualitas air (pH, suhu, TDS, DO, kekeruhan, amonia) dengan \textit{timestamp}, data telemetri perangkat seperti \textit{uptime} dan status konektivitas, metrik performa sistem, serta data historis untuk analisis pola dan tren.
+
+\subsubsection{Skema Basis Data PostgreSQL}
+
+Tabel \ref{tab:postgresql-schema} menunjukkan struktur tabel utama yang diimplementasikan dalam PostgreSQL untuk menyimpan data relasional sistem.
+
+\begin{table}[H]
+\centering
+\caption{Skema Tabel PostgreSQL}
+\label{tab:postgresql-schema}
+\small
+\begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
+\hline
+\textbf{Tabel} & \textbf{Kolom Utama} & \textbf{Deskripsi} \\
+\hline
+tenants & id, name, code, settings, created\_at, updated\_at & Organisasi/perusahaan pemilik pabrik \\
+\hline
+users & id, tenant\_id, email, name, role, status, last\_login & Pengguna sistem dengan peran RBAC \\
+\hline
+devices & id, tenant\_id, name, type, location, status, api\_key\_hash & Perangkat sensor terdaftar \\
+\hline
+device\_configs & id, device\_id, parameter, threshold\_min, threshold\_max, unit & Konfigurasi per-parameter sensor \\
+\hline
+alarms & id, tenant\_id, device\_id, parameter, condition, threshold, is\_active & Aturan alarm \textit{threshold} \\
+\hline
+alarm\_histories & id, alarm\_id, triggered\_at, value, acknowledged\_by, resolved\_at & Log \textit{trigger} alarm \\
+\hline
+user\_sessions & id, user\_id, token\_hash, expires\_at, ip\_address & Sesi aktif pengguna \\
+\hline
+audit\_logs & id, tenant\_id, user\_id, action, resource, details, timestamp & Log audit untuk \textit{compliance} \\
+\hline
+\end{tabular}
+\end{table}
+
+Setiap tabel yang berisi data spesifik \textit{tenant} memiliki kolom \texttt{tenant\_id} sebagai \textit{foreign key} untuk mendukung isolasi data \textit{multi-tenant} melalui Row-Level Security (RLS).
+
+\subsubsection{Strategi Sinkronisasi dan Konsistensi}
+
+PostgreSQL dan InfluxDB beroperasi secara independen dengan strategi \textit{eventual consistency}. Tidak ada sinkronisasi data antar-database karena keduanya menyimpan jenis data yang berbeda (relasional vs \textit{time-series}), bukan replikasi.
+
+\textbf{Konsistensi Data:}
+\begin{itemize}
+    \item Metadata perangkat (PostgreSQL) harus ada sebelum data sensor (InfluxDB) dapat diterima
+    \item Validasi \texttt{device\_id} dan \texttt{tenant\_id} dilakukan terhadap PostgreSQL sebelum menulis ke InfluxDB
+    \item Jika validasi gagal, data sensor ditolak dengan error yang jelas
+\end{itemize}
+
+\textbf{Penanganan Kegagalan:}
+\begin{itemize}
+    \item \textbf{PostgreSQL \textit{down}}: Sistem berjalan dalam mode \textit{read-only} untuk metadata; data sensor tetap diterima ke InfluxDB menggunakan cache validasi
+    \item \textbf{InfluxDB \textit{down}}: Metadata tetap dapat dikelola; data sensor di-\textit{buffer} dalam antrian (\textit{queue}) untuk transmisi ulang
+    \item \textbf{Keduanya \textit{down}}: \textit{Circuit breaker} aktif, sistem mengembalikan \textit{error 503 Service Unavailable}, notifikasi dikirim ke administrator
+\end{itemize}
+
+\textbf{Pemulihan (\textit{Recovery}):}
+\begin{itemize}
+    \item Data yang di-\textit{buffer} di-\textit{flush} ke InfluxDB setelah layanan pulih
+    \item \textit{Health check} periodik memantau status kedua database
+    \item \textit{Retry mechanism} dengan \textit{exponential backoff} untuk koneksi yang gagal
+\end{itemize}
+
+\subsubsection{Isolasi Multi-Tenant di InfluxDB}
+
+Isolasi data antar-\textit{tenant} di InfluxDB diimplementasikan menggunakan strategi \textbf{\textit{tag-based isolation}}. Pendekatan ini dipilih karena memberikan keseimbangan optimal antara skalabilitas dan efisiensi untuk sistem monitoring IoT dengan jumlah \textit{tenant} yang dapat berkembang.
+
+Dalam implementasi \textit{tag-based isolation}, semua data sensor disimpan dalam \textit{bucket} yang sama, namun setiap \textit{data point} yang ditulis ke InfluxDB harus menyertakan \textit{tag} \texttt{tenant\_id} yang mengidentifikasi kepemilikan data. Struktur \textit{measurement} untuk data sensor POME adalah sebagai berikut:
+
+\begin{itemize}
+    \item \textbf{Measurement}: \texttt{water\_quality}
+    \item \textbf{Tags}: \texttt{tenant\_id}, \texttt{device\_id}, \texttt{location}, \texttt{parameter\_type}
+    \item \textbf{Fields}: \texttt{value}, \texttt{unit}, \texttt{quality\_flag}
+    \item \textbf{Timestamp}: Waktu pengukuran dalam format RFC3339
+\end{itemize}
+
+Lapisan aplikasi bertanggung jawab untuk memastikan bahwa setiap operasi penulisan data sensor menyertakan \texttt{tenant\_id} yang diekstrak dari konteks autentikasi pengguna. Untuk operasi pembacaan, semua \textit{query} Flux atau InfluxQL secara otomatis difilter berdasarkan \texttt{tenant\_id} melalui \textit{middleware} di \textit{service layer}, mencegah akses lintas-\textit{tenant}.
+
+Keunggulan pendekatan \textit{tag-based} meliputi: (1) Skalabilitas tinggi karena tidak memerlukan pembuatan \textit{bucket} atau \textit{organization} terpisah untuk setiap \textit{tenant}, (2) Efisiensi penyimpanan karena kompresi InfluxDB bekerja optimal pada \textit{bucket} yang lebih besar, (3) Kemudahan operasional dengan hanya satu \textit{bucket} yang perlu dikelola untuk \textit{retention policies} dan \textit{backup}, serta (4) Performa \textit{query} yang baik karena \textit{tag} diindeks secara otomatis oleh InfluxDB.
+
+
+\subsection{Rancangan Arsitektur Backend}
+
+Implementasi \textit{backend} mengadopsi prinsip \textit{Clean Architecture} yang diperkenalkan oleh Robert C. Martin dengan penyesuaian untuk kebutuhan sistem monitoring POME. Arsitektur ini memisahkan kode berdasarkan tanggung jawab fungsional sehingga meningkatkan \textit{testability}, \textit{maintainability}, dan \textit{flexibility} sistem.
+
+\subsubsection{Organisasi Lapisan Implementasi}
+
+Implementasi \textit{backend} mengorganisir kode dalam tiga lapisan utama dengan pemisahan tanggung jawab yang jelas:
+
+\begin{enumerate}
+    \item \textit{Data Layer} merupakan lapisan terbawah yang bertanggung jawab atas definisi struktur data dan skema basis data. Lapisan ini terdiri dari dua komponen utama: \textit{Migration} yang mengelola versi skema basis data dan perubahan struktural secara terkontrol, serta \textit{Entity} yang mendefinisikan model data dan struktur tabel yang merepresentasikan objek bisnis dalam sistem.
+    
+    \item \textit{Domain Layer} merupakan lapisan tengah yang mengimplementasikan logika bisnis dan aturan sistem. Lapisan ini terdiri dari tiga komponen: \textit{Repository} yang menyediakan abstraksi akses data ke PostgreSQL dan InfluxDB dengan pola \textit{repository pattern}, \textit{Service} yang mengimplementasikan logika proses bisnis spesifik seperti validasi data sensor dan pemrosesan alarm, serta \textit{Middleware} yang menangani fungsi lintas-lapisan seperti otentikasi JWT, otorisasi RBAC, dan \textit{logging}.
+    
+    \item \textit{Presentation Layer} merupakan lapisan teratas yang menangani interaksi dengan klien melalui protokol HTTP. Lapisan ini terdiri dari dua komponen: \textit{Route} yang mendefinisikan pemetaan URL ke \textit{handler} yang sesuai menggunakan \textit{framework} Gin, serta \textit{Controller} yang menerima \textit{request} HTTP, melakukan validasi input, memanggil \textit{service} yang sesuai, dan mengembalikan \textit{response} dalam format JSON.
+\end{enumerate}
+
+Pemisahan lapisan ini memastikan bahwa setiap komponen memiliki tanggung jawab tunggal (\textit{Single Responsibility Principle}), perubahan pada satu lapisan tidak mempengaruhi lapisan lain secara langsung, dan sistem mudah diuji serta dipelihara dalam jangka panjang.
+
+\subsubsection{Klarifikasi Hubungan dengan Clean Architecture}
+
+Perlu dicatat bahwa implementasi ini merupakan \textbf{adaptasi} dari prinsip \textit{Clean Architecture} yang diperkenalkan oleh Robert C. Martin, bukan implementasi murni. \textit{Clean Architecture} klasik digambarkan secara konsentris dengan empat lapisan (\textit{Entities}, \textit{Use Cases}, \textit{Interface Adapters}, \textit{Frameworks \& Drivers}), sedangkan implementasi praktis dalam proyek Go modern sering menggunakan susunan berlapis (\textit{layered}) untuk kesederhanaan organisasi kode.
+
+Prinsip utama yang tetap dipertahankan dari \textit{Clean Architecture} adalah \textbf{Dependency Rule}: dependensi kode hanya boleh mengarah ke dalam (dari lapisan luar ke lapisan dalam). Dalam konteks implementasi ini:
+\begin{itemize}
+    \item \textit{Presentation Layer} (Controller) bergantung pada \textit{Domain Layer} (Service), bukan sebaliknya
+    \item \textit{Domain Layer} (Service) bergantung pada \textit{interface} Repository, bukan implementasi konkret
+    \item \textit{Data Layer} mengimplementasikan \textit{interface} yang didefinisikan di \textit{Domain Layer}
+\end{itemize}
+
+Dengan mempertahankan \textit{Dependency Rule}, sistem tetap memperoleh manfaat utama \textit{Clean Architecture} yaitu \textit{testability} tinggi dan kemudahan penggantian implementasi teknologi (misalnya mengganti PostgreSQL dengan database lain) tanpa mengubah logika bisnis.
+
+\subsubsection{Dependency Injection}
+
+Sistem menggunakan pola \textit{Dependency Injection} (DI) untuk mengelola ketergantungan antar-komponen. DI memungkinkan:
+\begin{itemize}
+    \item \textbf{Pengujian yang mudah}: Dependensi dapat diganti dengan \textit{mock objects} saat pengujian unit
+    \item \textbf{Fleksibilitas implementasi}: Implementasi dapat dipertukarkan tanpa mengubah kode yang menggunakannya
+    \item \textbf{Inisialisasi terpusat}: Seluruh dependensi dikonfigurasi di satu tempat (\textit{composition root})
+\end{itemize}
+
+Implementasi menggunakan \textit{constructor injection} di mana setiap \textit{service} menerima dependensinya melalui parameter konstruktor. Contoh pola ini dalam Go:
+\begin{lstlisting}[language=Go, caption={Contoh Dependency Injection di Golang}, label={lst:di-go}]
+type SensorService struct {
+    repo       repository.SensorRepository
+    influxRepo repository.InfluxRepository
+}
+
+func NewSensorService(
+    repo repository.SensorRepository,
+    influxRepo repository.InfluxRepository,
+) *SensorService {
+    return &SensorService{repo: repo, influxRepo: influxRepo}
 }
 \end{lstlisting}
 
-\lipsum[2-3]
+\textit{Repository interface} didefinisikan di \textit{domain layer}, sedangkan implementasi konkretnya berada di \textit{data layer}, sehingga \textit{service} tidak bergantung pada teknologi database tertentu.
 
-% Contoh input potongan kode dari file
-\lstinputlisting[language=Python, caption={Program perhitungan bilangan prima.}, label={lst:bilanganprima}]{program/bilangan-prima.py}
+\subsubsection{Struktur Folder Proyek}
 
-\lipsum[4]
+Struktur folder proyek \textit{backend} mengikuti konvensi standar untuk proyek Go dengan \textit{Clean Architecture} sebagai berikut:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Struktur Folder Proyek Backend}, label={lst:folder-structure}]
+pome-backend/
++-- cmd/
+|   +-- api/
+|       +-- main.go              # Entry point aplikasi
++-- internal/
+|   +-- domain/                  # Entities dan interfaces
+|   |   +-- entity/
+|   |   +-- repository/
+|   +-- usecase/                 # Business logic (services)
+|   +-- delivery/                # HTTP handlers
+|   |   +-- http/
+|   |       +-- middleware/
+|   |       +-- handler/
+|   |       +-- router.go
+|   +-- repository/              # Data access implementations
+|       +-- postgres/
+|       +-- influxdb/
++-- pkg/                         # Shared utilities
++-- config/                      # Configuration management
++-- migrations/                  # Database migrations
++-- docs/                        # API documentation (Swagger)
+\end{lstlisting}
+
+Folder \texttt{internal/} memastikan paket-paket di dalamnya tidak dapat diimpor oleh proyek eksternal, memberikan enkapsulasi yang lebih baik.
+
+% ============================================================================
+\section{Rancangan Otentikasi dan Otorisasi}
+
+\subsection{Rasional Keamanan Multi-Layer}
+
+Keamanan dalam sistem \textit{multi-tenant} yang menangani data sensitif monitoring lingkungan memerlukan pendekatan berlapis yang komprehensif. Sistem mengimplementasikan tiga lapisan keamanan utama yang saling melengkapi.
+
+Lapisan pertama adalah autentikasi berbasis SSO yang berfungsi untuk memastikan identitas pengguna yang valid dan mengurangi kebutuhan manajemen \textit{password} di setiap layanan. Dengan pendekatan ini, pengguna hanya perlu melakukan otentikasi sekali untuk mengakses seluruh layanan dalam ekosistem. Lapisan kedua adalah otorisasi berbasis RBAC yang mengontrol akses dengan granular berdasarkan peran pengguna, memastikan bahwa setiap pengguna hanya dapat mengakses fitur dan data sesuai dengan tanggung jawabnya. Lapisan ketiga adalah isolasi data \textit{multi-tenant} yang memastikan data satu \textit{tenant} tidak dapat diakses oleh \textit{tenant} lain, menjaga kerahasiaan dan integritas data setiap organisasi.
+
+\subsection{Rancangan Single Sign-On}
+
+SSO diimplementasikan menggunakan protokol OpenID Connect (OIDC) yang merupakan standar industri untuk autentikasi terdistribusi.
+
+\subsubsection{Implementasi OpenID Connect}
+
+Protokol OpenID Connect diimplementasikan sebagai mekanisme SSO terpusat dengan pemisahan tanggung jawab antara \textit{Identity Provider} (IoT Portal) dan layanan-layanan resource (POME Backend, ML Service). Pemilihan ini memberikan fleksibilitas untuk integrasi dengan sistem otentikasi eksternal di masa depan dan menyederhanakan manajemen kredensial pengguna dengan pola \textit{single point of login}.
+
+\subsubsection{Alur Otentikasi}
+
+Sistem menggunakan \textit{Authorization Code Flow} dengan \textit{Proof Key for Code Exchange} (PKCE) yang diperkuat untuk keamanan maksimal. Alur dimulai ketika pengguna mengakses aplikasi dan diarahkan ke \textit{Identity Provider} (IdP). Pengguna kemudian melakukan otentikasi ke IdP menggunakan kredensial yang valid, baik melalui \textit{username/password} maupun \textit{social login}.
+
+Setelah otentikasi berhasil, IdP mengembalikan \textit{authorization code} ke aplikasi dengan validasi PKCE. Aplikasi \textit{backend} kemudian menukar \textit{authorization code} tersebut dengan \textit{access token} dan \textit{ID token} melalui kanal yang aman. \textit{ID token} yang berformat JWT berisi \textit{claim} identitas pengguna seperti \textit{user ID}, \textit{email}, dan \textit{preferred name} yang ditandatangani dan dienkripsi. Token divalidasi di \textit{backend} sebelum memberikan akses ke sumber daya yang dilindungi. Alur lengkap otentikasi SSO diilustrasikan pada Gambar \ref{fig:sso-flow}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Diagram_SSO-OIDC_Authentication_Flow.png}
+    \caption{Alur Otentikasi SSO dengan OpenID Connect}
+    \label{fig:sso-flow}
+\end{figure}
+
+\subsubsection{Token Management}
+
+Manajemen \textit{token} dirancang dengan memperhatikan keamanan dan pengalaman pengguna. \textit{Access token} digunakan untuk mengotorisasi panggilan API dengan waktu kedaluwarsa 30 menit untuk memberikan keseimbangan antara keamanan dan pengalaman pengguna. Durasi ini dipilih karena pengguna sistem monitoring industri biasanya melakukan sesi monitoring yang lebih lama dibandingkan aplikasi \textit{consumer} biasa, namun tetap cukup pendek untuk meminimalkan risiko jika \textit{token} terkompromi. \textit{Refresh token} digunakan untuk mendapatkan \textit{access token} baru tanpa memerlukan autentikasi ulang dari pengguna, dengan masa berlaku 7 hari, menjaga pengalaman pengguna yang mulus. \textit{Token} disimpan secara aman di \textit{backend} dan tidak diekspos ke \textit{frontend} kecuali untuk keperluan panggilan API.
+
+\subsection{Rancangan Role-Based Access Control}
+
+Sistem RBAC diimplementasikan dengan model hirarki yang jelas dan dapat diperluas untuk kebutuhan masa depan.
+
+\subsubsection{Strategi Implementasi RBAC}
+
+Sistem mengimplementasikan tiga tingkatan peran dengan hirarki izin yang terstruktur sebagaimana ditunjukkan pada Tabel \ref{tab:rbac-roles}. Model hirarki ini dirancang untuk memenuhi struktur organisasi dengan Super Admin mengelola level global, Admin mengelola level tenant, dan User melakukan operasi data.
+
+\begin{longtable}{|l|p{6.5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
+\caption{Rancangan Peran dan Izin dalam Sistem}
+\label{tab:rbac-roles} \\
+\hline
+\textbf{Peran} & \textbf{Deskripsi} & \textbf{Izin Utama} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- Lanjutan dari halaman sebelumnya} \\
+\hline
+\textbf{Peran} & \textbf{Deskripsi} & \textbf{Izin Utama} \\
+\hline
+\endhead
+\hline
+\multicolumn{3}{r}{\textit{Berlanjut ke halaman berikutnya}} \\
+\endfoot
+\hline
+\endlastfoot
+Super Admin & Memiliki akses penuh ke seluruh sistem dan semua tenant termasuk konfigurasi global. & Create/Update/Delete tenant, Manage all users, Global configuration \\
+\hline
+Admin & Memiliki akses penuh dalam lingkup satu tenant untuk mengelola pengguna dan perangkat. & Manage tenant users, Device management, Configure alarms, View analytics \\
+\hline
+User & Memiliki akses untuk melihat data monitoring dan laporan sesuai izin yang diberikan. & View sensor data, View reports, Export data \\
+\hline
+\end{longtable}
+
+Tabel \ref{tab:permission-details} menyajikan pemetaan detail dari setiap izin (\textit{permission}) ke peran yang berwenang mengaksesnya.
+
+\begin{longtable}{|l|p{4.5cm}|c|c|c|}
+\caption{Pemetaan Detail Permission ke Peran}
+\label{tab:permission-details} \\
+\hline
+\textbf{Permission} & \textbf{Deskripsi} & \textbf{Super Admin} & \textbf{Admin} & \textbf{User} \\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- Lanjutan dari halaman sebelumnya} \\
+\hline
+\textbf{Permission} & \textbf{Deskripsi} & \textbf{Super Admin} & \textbf{Admin} & \textbf{User} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{Berlanjut ke halaman berikutnya}} \\
+\endfoot
+\hline
+\endlastfoot
+\multicolumn{5}{|c|}{\textbf{Manajemen Tenant}} \\
+\hline
+tenant.create & Membuat tenant baru & $\surd$ & -- & -- \\
+\hline
+tenant.read & Melihat informasi tenant & $\surd$ (semua) & $\surd$ (sendiri) & $\surd$ (sendiri) \\
+\hline
+tenant.update & Mengubah konfigurasi tenant & $\surd$ (semua) & $\surd$ (sendiri) & -- \\
+\hline
+tenant.delete & Menghapus tenant & $\surd$ & -- & -- \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Manajemen Pengguna}} \\
+\hline
+user.create & Menambah pengguna baru & $\surd$ & $\surd$ & -- \\
+\hline
+user.read & Melihat daftar pengguna & $\surd$ & $\surd$ & -- \\
+\hline
+user.update & Mengubah data/peran pengguna & $\surd$ & $\surd$ (tenant sama) & -- \\
+\hline
+user.delete & Menghapus pengguna & $\surd$ & $\surd$ (tenant sama) & -- \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Manajemen Perangkat}} \\
+\hline
+device.create & Mendaftarkan perangkat sensor & $\surd$ & $\surd$ & -- \\
+\hline
+device.read & Melihat daftar perangkat & $\surd$ & $\surd$ & $\surd$ \\
+\hline
+device.update & Mengubah konfigurasi perangkat & $\surd$ & $\surd$ & -- \\
+\hline
+device.delete & Menghapus perangkat & $\surd$ & $\surd$ & -- \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Data Sensor}} \\
+\hline
+sensor\_data.write & Mengirim pembacaan sensor & $\surd$ & $\surd$ & -- \\
+\hline
+sensor\_data.read & Melihat data sensor & $\surd$ & $\surd$ & $\surd$ \\
+\hline
+sensor\_data.export & Mengunduh data sensor & $\surd$ & $\surd$ & $\surd$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Alarm dan Notifikasi}} \\
+\hline
+alarm.create & Membuat aturan alarm & $\surd$ & $\surd$ & -- \\
+\hline
+alarm.update & Mengubah aturan alarm & $\surd$ & $\surd$ & -- \\
+\hline
+alarm.delete & Menghapus alarm & $\surd$ & $\surd$ & -- \\
+\hline
+alarm.read & Melihat konfigurasi alarm & $\surd$ & $\surd$ & $\surd$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Laporan dan Analitik}} \\
+\hline
+report.read & Melihat laporan analisis & $\surd$ & $\surd$ & $\surd$ \\
+\hline
+report.generate & Membuat laporan baru & $\surd$ & $\surd$ & -- \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Konfigurasi Sistem}} \\
+\hline
+config.read & Melihat pengaturan sistem & $\surd$ & $\surd$ (tenant) & -- \\
+\hline
+config.update & Mengubah pengaturan sistem & $\surd$ & $\surd$ (tenant) & -- \\
+\hline
+audit.read & Melihat log audit & $\surd$ & $\surd$ (tenant) & -- \\
+\hline
+\end{longtable}
+
+\subsubsection{Implementasi Permission Model}
+
+Model izin diimplementasikan melalui beberapa mekanisme yang terintegrasi dalam arsitektur sistem. Setiap \textit{endpoint} API dianotasi dengan metadata \textit{permission} yang mendeskripsikan izin yang diperlukan untuk mengaksesnya (misalnya \texttt{@RequirePermission("device.create")}). \textit{Middleware} otentikasi memvalidasi \textit{token} JWT dan mengekstrak identitas pengguna beserta daftar peran dari \textit{claim} yang terkandung di dalamnya. \textit{Middleware} otorisasi kemudian memeriksa apakah peran pengguna memiliki izin yang diperlukan dengan melakukan \textit{lookup} ke tabel pemetaan peran-izin, dan mengembalikan \textit{HTTP 403 Forbidden} jika tidak memenuhi syarat.
+
+Isolasi data tingkat baris diimplementasikan melalui dua lapisan pertahanan. Lapisan pertama adalah \textbf{PostgreSQL Row-Level Security (RLS)} yang menerapkan \textit{security policies} di level basis data. \textit{Policy} RLS dikonfigurasi untuk setiap tabel yang berisi data spesifik \textit{tenant}, memastikan bahwa setiap \textit{query} secara otomatis difilter berdasarkan \texttt{tenant\_id}. Konteks \textit{tenant} diatur melalui variabel sesi PostgreSQL (\texttt{SET app.current\_tenant\_id}) yang diekstrak dari \textit{token} JWT oleh \textit{middleware} sebelum setiap transaksi basis data. Lapisan kedua adalah validasi di \textit{repository layer} yang secara eksplisit menambahkan filter \texttt{WHERE tenant\_id = ?} pada semua \textit{query}, memberikan pertahanan berlapis sekalipun RLS tidak aktif.
+
+Pendekatan berlapis ini memastikan bahwa pelanggaran di satu lapisan tidak secara otomatis memberikan akses penuh ke sistem. Bahkan jika terdapat kesalahan implementasi di lapisan aplikasi, \textit{policy} RLS PostgreSQL akan tetap mencegah akses lintas-\textit{tenant} di level basis data.
+
+\subsection{Rancangan Multi-Tenancy}
+
+\subsubsection{Strategi Isolasi Data}
+
+Isolasi data antar-\textit{tenant} diimplementasikan menggunakan pendekatan \textit{shared table with tenant discriminator} pada PostgreSQL. Dengan pendekatan ini, setiap tabel yang berisi data spesifik \textit{tenant} memiliki kolom \texttt{tenant\_id} sebagai \textit{foreign key} ke tabel \texttt{tenants}. Kolom ini digunakan dalam semua \textit{query} untuk memastikan pemfilteran data di tingkat baris.
+
+Implementasi isolasi data menggunakan kombinasi \textbf{PostgreSQL Row-Level Security (RLS)} dan validasi di lapisan aplikasi. Untuk setiap tabel yang memerlukan isolasi \textit{tenant}, \textit{policy} RLS didefinisikan sebagai berikut:
+
+\begin{lstlisting}[language=SQL, caption={Policy RLS untuk Isolasi Tenant}, label={lst:rls-policy}]
+CREATE POLICY tenant_isolation_policy ON devices
+  USING (tenant_id = current_setting('app.current_tenant_id')::uuid);
+
+ALTER TABLE devices ENABLE ROW LEVEL SECURITY;
+\end{lstlisting}
+
+Sebelum setiap transaksi basis data, \textit{middleware} mengatur konteks \textit{tenant} melalui:
+
+\begin{lstlisting}[language=SQL, caption={Pengaturan Konteks Tenant}, label={lst:tenant-context}]
+SET LOCAL app.current_tenant_id = '<tenant_id_from_jwt>';
+\end{lstlisting}
+
+Dengan konfigurasi ini, PostgreSQL secara otomatis memfilter semua \textit{query} SELECT, UPDATE, dan DELETE untuk hanya mengakses baris dengan \texttt{tenant\_id} yang sesuai. Operasi INSERT secara otomatis gagal jika mencoba memasukkan data dengan \texttt{tenant\_id} yang berbeda dari konteks saat ini.
+
+Batasan tingkat basis data (\textit{database-level constraints}) diterapkan untuk memastikan integritas referensial dan mencegah data \textit{orphan}. Setiap \textit{query} di lapisan \textit{repository} juga secara eksplisit menyertakan filter \texttt{WHERE tenant\_id = ?} sebagai lapisan pertahanan tambahan, memastikan bahwa aplikasi tidak pernah mengakses data lintas-\textit{tenant} bahkan jika RLS dinonaktifkan untuk keperluan \textit{debugging}.
+
+% ============================================================================
+\section{Perangkat dan Lingkungan Penelitian}
+
+\subsection{Perangkat Keras (Hardware)}
+
+Perangkat keras yang digunakan dalam penelitian ini terdiri dari komponen sensor untuk akuisisi data dan platform komputasi untuk pemrosesan data.
+
+\subsubsection{Sensor Kualitas Air}
+
+Sensor-sensor yang digunakan untuk mengukur parameter kualitas air POME dipilih berdasarkan kebutuhan monitoring dan ketersediaan di pasaran. 
+Tabel \ref{tab:sensor-specs} menyajikan spesifikasi teknis dari setiap sensor yang digunakan.
+
+
+\begin{longtable}{|p{2.2cm}|p{3.2cm}|p{3.2cm}|p{2.5cm}|p{2.2cm}|}
+\caption{Spesifikasi Sensor Kualitas Air yang Akan Digunakan} \label{tab:sensor-specs} \\
+\hline
+\textbf{Parameter} & \textbf{Sensor} & \textbf{Rentang} & \textbf{Akurasi} & \textbf{Output} \\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- Lanjutan dari halaman sebelumnya} \\
+\hline
+\textbf{Parameter} & \textbf{Sensor} & \textbf{Rentang} & \textbf{Akurasi} & \textbf{Output} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{Berlanjut ke halaman berikutnya}} \\
+\endfoot
+\hline
+\endlastfoot
+pH & Gravity Analog pH Sensor V2.0 (DFRobot) & 0--14 pH & $\pm$0,1 pH (pada 25°C) & Analog 0--3,0V \\
+\hline
+Suhu & Dallas DS18B20 Waterproof & $-$55°C s.d.\ +125°C & $\pm$0,5°C ($-$10°C s.d.\ +85°C) & 1-Wire Digital \\
+\hline
+TDS & TDS Meter Sensor (LMV321A Op-Amp) & 0--1000 ppm & $\pm$10\% & Analog 0--2,3V \\
+\hline
+Kekeruhan & Honde Tech Multi-Parameter Sensor & 0--1000 NTU & $\pm$5\% & RS-485 (Modbus) \\
+\hline
+COD/BOD (estimasi) & Honde Tech Multi-Parameter Sensor & 0--1500 mg/L & $\pm$5\% & RS-485 (Modbus) \\
+\hline
+DO & Dissolved Oxygen Sensor (TP5551 Op-Amp) & 0--20 mg/L & $\pm$0,3 mg/L & Analog \\
+\hline
+Amonia (air) & Chemins NHN-206 (ISE) & 0--1000 mg/L & $\pm$5\% & RS-485 \\
+\hline
+Amonia (udara) & Winsen GM-802B (MEMS) & 1--300 ppm & $\pm$5\% & Analog \\
+\hline
+Intensitas Cahaya & ROHM BH1750FVI & 1--65535 lx & Sesuai \textit{datasheet} pabrikan & I2C (16-bit) \\
+\hline
+\end{longtable}
+
+Beberapa catatan teknis terkait spesifikasi sensor di atas perlu diperhatikan dalam implementasi:
+
+\begin{itemize}
+    \item \textbf{Sensor pH}: Untuk mencapai akurasi $\pm$0,1 pH, diperlukan ADC (\textit{Analog-to-Digital Converter}) dengan resolusi minimal 12-bit. ESP32 memiliki ADC internal 12-bit yang memadai untuk keperluan ini.
+    
+    \item \textbf{Sensor TDS}: Akurasi sensor TDS sebesar $\pm$10\% relatif rendah dibandingkan pengukuran laboratorium. Oleh karena itu, dilakukan kalibrasi menggunakan larutan standar (misalnya 500 ppm dan 1000 ppm) sebelum penggunaan untuk meningkatkan keandalan pembacaan.
+    
+    \item \textbf{Sensor COD/BOD}: Nilai COD dan BOD yang dihasilkan oleh sensor multi-parameter bersifat \textit{estimasi} atau \textit{proxy measurement} berdasarkan korelasi dengan parameter optik (kekeruhan dan absorbansi UV). Pengukuran laboratorium tetap diperlukan untuk validasi periodik dan keperluan pelaporan resmi ke regulator.
+    
+    \item \textbf{Sensor Amonia}: Sistem menggunakan sensor ISE (Chemins NHN-206) untuk pengukuran amonia terlarut dalam air limbah, sedangkan sensor MEMS (Winsen GM-802B) digunakan untuk monitoring emisi amonia di udara sekitar kolam anaerobik.
+\end{itemize}
+
+\subsubsection{Computing Platform}
+
+Platform komputasi yang digunakan mencakup tiga tingkatan. Pada tingkat akuisisi data, ESP32 digunakan sebagai mikrokontroler untuk mengakuisisi sinyal dari sensor dan melakukan pemrosesan awal (\textit{preprocessing}) sebelum data dikirim ke tingkat selanjutnya. ESP32 dipilih karena memiliki konektivitas WiFi dan Bluetooth terintegrasi, konsumsi daya rendah, serta kemampuan pemrosesan ganda (\textit{dual-core}) yang memadai untuk aplikasi IoT. Pada tingkat \textit{edge}, Raspberry Pi 4 dengan kapasitas RAM 4GB dan prosesor 64-bit digunakan untuk menjalankan \textit{edge server} dan melakukan pemrosesan data lokal sebelum transmisi ke \textit{cloud}. Pada tingkat \textit{cloud}, server dengan spesifikasi minimal 4 \textit{CPU cores} dan RAM 8GB digunakan untuk menjalankan aplikasi \textit{backend} dan server basis data.
+
+\subsection{Perangkat Lunak (Software)}
+
+\subsubsection{Development Environment}
+
+Lingkungan pengembangan menggunakan beberapa teknologi utama. Bahasa pemrograman Go versi 1.20 atau lebih baru digunakan untuk pengembangan \textit{backend}. PostgreSQL versi 14 atau lebih baru digunakan sebagai basis data relasional, sementara InfluxDB versi 2.0 atau lebih baru digunakan sebagai basis data \textit{time-series}. Git digunakan untuk manajemen \textit{version control} dan kolaborasi pengembangan.
+
+\subsubsection{Testing dan Monitoring Tools}
+
+Pengujian dan monitoring sistem menggunakan beberapa \textit{tools} standar industri. JMeter atau Locust digunakan untuk \textit{load testing} dan pengukuran performa sistem. Postman atau Insomnia digunakan untuk pengujian API dan dokumentasi \textit{endpoint}. Prometheus digunakan untuk pengumpulan metrik dan monitoring kesehatan sistem, sedangkan Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting}.
+
+\subsection{Lingkungan Pengujian}
+
+Lingkungan pengujian dikonfigurasi untuk mendukung berbagai jenis pengujian yang direncanakan. \textit{Unit testing} menggunakan \textit{Go testing package} yang terintegrasi, dilengkapi dengan \textit{library} pengujian seperti Testify untuk assertion dan GoMock untuk mocking. JMeter atau Locust digunakan untuk \textit{load testing} dan pengukuran performa. Postman atau Insomnia digunakan untuk pengujian dan dokumentasi API.
+
+\subsubsection{Production Environment (Target)}
+
+Lingkungan produksi yang ditargetkan menggunakan server Linux dengan sistem operasi Ubuntu 20.04 LTS atau versi yang lebih baru. Kontainerisasi dilakukan menggunakan Docker dan Docker Compose untuk memudahkan \textit{deployment} dan manajemen layanan. Kubernetes digunakan secara opsional untuk orkestrasi kontainer pada skala yang lebih besar. Prometheus digunakan untuk pengumpulan metrik dan monitoring, sementara Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting} pada lingkungan produksi.
+
+% ============================================================================
+\section{Use Case Sistem}
+
+Sistem monitoring POME melibatkan beberapa aktor dengan peran dan interaksi yang berbeda terhadap sistem. Bagian ini mendeskripsikan aktor-aktor sistem dan use case utama yang menggambarkan interaksi mereka dengan sistem.
+
+\subsection{Aktor Sistem}
+
+Sistem monitoring POME memiliki lima aktor utama:
+
+\begin{enumerate}
+    \item \textbf{Edge Device} -- Perangkat Raspberry Pi yang berfungsi sebagai \textit{edge server} untuk mengumpulkan data dari sensor-sensor kualitas air dan mengirimkan data ke \textit{backend} melalui REST API. Aktor ini berperan sebagai \textit{data producer} yang secara periodik mengirimkan pembacaan sensor.
+    
+    \item \textbf{Super Admin} -- Administrator global yang memiliki akses penuh ke seluruh sistem dan semua \textit{tenant}. Super Admin bertanggung jawab untuk mengelola \textit{tenant}, mengonfigurasi sistem secara global, mengelola pengguna lintas-\textit{tenant}, serta memantau kesehatan sistem secara keseluruhan.
+    
+    \item \textbf{Admin (Tenant Admin)} -- Administrator tingkat \textit{tenant} yang memiliki akses penuh dalam lingkup satu \textit{tenant} untuk mengelola pengguna, mendaftarkan dan mengonfigurasi perangkat sensor, membuat aturan alarm, serta mengakses laporan analitik untuk \textit{tenant} yang dikelolanya.
+    
+    \item \textbf{User (Operator)} -- Pengguna operasional yang bertugas memantau data kualitas air secara \textit{real-time}, melihat laporan, dan mengekspor data untuk keperluan analisis atau dokumentasi. User memiliki akses terbatas hanya untuk melihat data tanpa kemampuan mengubah konfigurasi sistem.
+    
+    \item \textbf{External System (SPARING)} -- Sistem eksternal seperti platform SPARING (Sistem Pemantauan Kualitas Air Limbah Secara Terus Menerus dan Dalam Jaringan) dari Kementerian Lingkungan Hidup dan Kehutanan yang menerima data pelaporan kualitas air limbah secara otomatis melalui API untuk keperluan kepatuhan regulasi.
+\end{enumerate}
+
+\subsection{Use Case Utama}
+
+Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor dengan sistem:
+
+\subsubsection{UC-01: Autentikasi Pengguna}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna melakukan login ke sistem menggunakan SSO melalui IoT Portal sebagai \textit{Identity Provider}. Sistem memvalidasi kredensial dan mengeluarkan \textit{access token} dan \textit{refresh token} yang digunakan untuk mengakses \textit{endpoint} yang dilindungi.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna mengakses aplikasi dan diarahkan ke halaman login IoT Portal
+    \item Pengguna memasukkan kredensial (username/password atau \textit{social login})
+    \item IdP memvalidasi kredensial dan mengeluarkan \textit{authorization code}
+    \item Aplikasi menukar \textit{authorization code} dengan \textit{access token} dan \textit{ID token}
+    \item Sistem menyimpan \textit{token} dan membuka sesi pengguna
+\end{enumerate}
+
+\subsubsection{UC-02: Manajemen Tenant}
+
+\textbf{Aktor}: Super Admin
+
+\textbf{Deskripsi}: Super Admin membuat, melihat, mengubah, atau menghapus \textit{tenant} (organisasi) dalam sistem. Setiap \textit{tenant} merepresentasikan satu pabrik kelapa sawit atau organisasi yang menggunakan sistem monitoring.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Super Admin login dan mengakses menu manajemen \textit{tenant}
+    \item Super Admin membuat \textit{tenant} baru dengan informasi nama, alamat, dan konfigurasi
+    \item Sistem membuat entri \textit{tenant} di PostgreSQL dan mengatur isolasi data
+    \item Sistem mengirimkan konfirmasi pembuatan \textit{tenant} dan kredensial Admin awal
+\end{enumerate}
+
+\subsubsection{UC-03: Pendaftaran Perangkat Sensor}
+
+\textbf{Aktor}: Super Admin, Admin
+
+\textbf{Deskripsi}: Admin mendaftarkan perangkat sensor baru (Edge Device) ke dalam sistem dan mengonfigurasi parameter yang akan dimonitor serta lokasi pemasangan sensor.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Admin login dan mengakses menu manajemen perangkat
+    \item Admin memasukkan informasi perangkat (ID, nama, lokasi, jenis sensor)
+    \item Sistem menyimpan metadata perangkat ke PostgreSQL dengan \texttt{tenant\_id}
+    \item Sistem menghasilkan \textit{API key} untuk autentikasi Edge Device
+    \item Admin mengonfigurasi Edge Device dengan \textit{API key} yang diperoleh
+\end{enumerate}
+
+\subsubsection{UC-04: Pengiriman Data Sensor}
+
+\textbf{Aktor}: Edge Device
+
+\textbf{Deskripsi}: Edge Device secara periodik mengumpulkan pembacaan dari sensor kualitas air dan mengirimkan data ke \textit{backend} melalui REST API untuk disimpan di InfluxDB.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Edge Device membaca nilai dari sensor (pH, suhu, TDS, DO, kekeruhan, amonia)
+    \item Edge Device melakukan validasi dan normalisasi data
+    \item Edge Device mengirim HTTP POST ke \texttt{/api/v1/sensor-data/ingest} dengan payload JSON
+    \item \textit{Backend} memvalidasi \textit{API key} dan \textit{device\_id}
+    \item \textit{Backend} menyimpan data ke InfluxDB dengan \textit{tag} \texttt{tenant\_id}
+    \item \textit{Backend} mengevaluasi aturan alarm jika parameter melampaui batas
+\end{enumerate}
+
+\subsubsection{UC-05: Monitoring Real-Time}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna memantau data kualitas air secara \textit{real-time} melalui \textit{dashboard} yang menampilkan pembacaan sensor terkini, grafik tren, dan status alarm.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna login dan mengakses \textit{dashboard} monitoring
+    \item Sistem mengambil data terbaru dari InfluxDB untuk \textit{tenant} pengguna
+    \item Sistem menampilkan nilai parameter, grafik tren, dan indikator status
+    \item Sistem memperbarui data secara periodik (setiap 10-30 detik) melalui WebSocket atau polling
+    \item Jika terdapat alarm aktif, sistem menampilkan notifikasi visual
+\end{enumerate}
+
+\subsubsection{UC-06: Konfigurasi Alarm}
+
+\textbf{Aktor}: Super Admin, Admin
+
+\textbf{Deskripsi}: Admin membuat aturan alarm untuk memberikan notifikasi otomatis ketika parameter kualitas air melampaui batas yang ditentukan (misalnya, pH \textless 6 atau COD \textgreater 350 mg/L).
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Admin login dan mengakses menu konfigurasi alarm
+    \item Admin menentukan parameter, kondisi (\textgreater, \textless, =), nilai ambang, dan metode notifikasi
+    \item Sistem menyimpan aturan alarm ke PostgreSQL
+    \item Sistem secara otomatis mengevaluasi aturan setiap kali data baru masuk
+    \item Jika kondisi terpenuhi, sistem mengirim notifikasi (email, SMS, atau \textit{push notification})
+\end{enumerate}
+
+\subsubsection{UC-07: Pembuatan Laporan}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna membuat laporan analitik berdasarkan data historis dengan rentang waktu tertentu untuk evaluasi kinerja pengolahan limbah atau kepatuhan regulasi.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna login dan mengakses menu laporan
+    \item Pengguna memilih rentang waktu (harian, mingguan, bulanan) dan parameter
+    \item Sistem melakukan \textit{query} agregat ke InfluxDB untuk data historis
+    \item Sistem menghitung statistik (rata-rata, maksimum, minimum, persentil)
+    \item Sistem menghasilkan laporan dalam format PDF atau Excel
+    \item User dapat mengunduh atau mengirim laporan melalui email
+\end{enumerate}
+
+\subsubsection{UC-08: Pelaporan ke Sistem Eksternal}
+
+\textbf{Aktor}: External System (SPARING)
+
+\textbf{Deskripsi}: Sistem secara otomatis mengirimkan data kualitas air limbah ke platform SPARING sesuai kewajiban pelaporan yang diatur dalam regulasi Kementerian Lingkungan Hidup dan Kehutanan.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Sistem menjalankan \textit{scheduled job} untuk pelaporan periodik (setiap jam atau harian)
+    \item Sistem mengambil data yang belum dilaporkan dari InfluxDB
+    \item Sistem memformat data sesuai spesifikasi API SPARING
+    \item Sistem mengirim HTTP POST ke \textit{endpoint} SPARING dengan autentikasi
+    \item Sistem menyimpan status pelaporan (berhasil/gagal) untuk audit trail
+    \item Jika gagal, sistem akan melakukan \textit{retry} dengan \textit{exponential backoff}
+\end{enumerate}
+
+Deskripsi use case di atas memberikan gambaran komprehensif mengenai interaksi utama antara aktor dan sistem, yang dapat divisualisasikan dalam diagram use case untuk memperjelas alur fungsionalitas sistem monitoring POME.
+
+% ============================================================================
+\section{Rancangan REST API}
+
+API dirancang mengikuti prinsip RESTful dengan konvensi penamaan yang konsisten dan mengadopsi \textit{best practices} industri.
+
+\subsection{Prinsip Desain API}
+
+Desain API mengikuti empat prinsip utama untuk memastikan konsistensi dan kemudahan penggunaan. Prinsip pertama adalah \textit{Resource-Oriented} di mana API diorganisir berdasarkan \textit{resource} seperti \textit{devices}, \textit{readings}, dan \textit{users}, bukan berdasarkan aksi atau operasi. Prinsip kedua adalah \textit{Stateless} yang mengharuskan setiap \textit{request} bersifat independen dan tidak bergantung pada \textit{state} dari \textit{request} sebelumnya.
+
+Prinsip ketiga adalah \textit{Versioning} di mana API menggunakan sistem \textit{versioning} (misalnya \texttt{/api/v1/}) untuk memastikan \textit{backward compatibility} ketika terjadi perubahan pada \textit{endpoint}. Prinsip keempat adalah \textit{Consistent Response Format} yang mengharuskan semua respons menggunakan format JSON yang konsisten dengan struktur yang terdefinisi dengan jelas, termasuk penanganan kesalahan yang terstandar.
+
+\subsection{Daftar Endpoint Utama}
+
+Tabel \ref{tab:api-endpoints} menyajikan daftar \textit{endpoint} utama yang akan diimplementasikan dalam sistem.
+
+\begin{table}[H]
+\centering
+\caption{Daftar Endpoint REST API}
+\label{tab:api-endpoints}
+\small
+\begin{tabular}{|l|l|p{6.5cm}|}
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Deskripsi} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Autentikasi}} \\
+\hline
+POST & /api/v1/auth/login & Login via SSO, mengembalikan JWT token \\
+\hline
+POST & /api/v1/auth/refresh & Refresh access token menggunakan refresh token \\
+\hline
+POST & /api/v1/auth/logout & Logout dan invalidasi token \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Manajemen Perangkat}} \\
+\hline
+GET & /api/v1/devices & Mengambil daftar semua perangkat dalam tenant \\
+\hline
+POST & /api/v1/devices & Mendaftarkan perangkat baru \\
+\hline
+GET & /api/v1/devices/\{id\} & Mengambil detail perangkat berdasarkan ID \\
+\hline
+PUT & /api/v1/devices/\{id\} & Memperbarui konfigurasi perangkat \\
+\hline
+DELETE & /api/v1/devices/\{id\} & Menghapus perangkat dari sistem \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Data Sensor}} \\
+\hline
+POST & /api/v1/readings & Menerima data sensor dari edge device \\
+\hline
+GET & /api/v1/readings/latest & Mengambil pembacaan sensor terbaru \\
+\hline
+GET & /api/v1/readings/history & Mengambil data historis dengan filter waktu \\
+\hline
+GET & /api/v1/readings/aggregate & Mengambil data agregasi (avg, min, max) \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Manajemen Pengguna}} \\
+\hline
+GET & /api/v1/users & Mengambil daftar pengguna dalam tenant \\
+\hline
+POST & /api/v1/users & Membuat pengguna baru \\
+\hline
+PUT & /api/v1/users/\{id\}/role & Mengubah peran pengguna \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Format Response}
+
+Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \textit{parsing} di sisi klien. Berikut adalah format standar untuk respons sukses dan error:
+
+\textbf{Format Response Sukses:}
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Sukses API}, label={lst:api-success}]
+{
+  "success": true,
+  "data": {
+    "id": "device-001",
+    "name": "Sensor pH Kolam 1",
+    "status": "active",
+    "last_reading": {
+      "value": 7.2,
+      "timestamp": "2026-01-15T10:30:00Z"
+    }
+  },
+  "meta": {
+    "request_id": "req-abc123",
+    "timestamp": "2026-01-15T10:30:05Z"
+  }
+}
+\end{lstlisting}
+
+\textbf{Format Response Error:}
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Error API}, label={lst:api-error}]
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid device ID format",
+    "details": [
+      {"field": "device_id", "message": "must be UUID format"}
+    ]
+  },
+  "meta": {
+    "request_id": "req-xyz789",
+    "timestamp": "2026-01-15T10:30:05Z"
+  }
+}
+\end{lstlisting}
+
+\subsection{Pseudocode Proses Data Ingestion}
+
+Algoritma \ref{alg:data-ingestion} menunjukkan pseudocode untuk proses penerimaan dan penyimpanan data sensor dari \textit{edge device}.
+
+\begin{figure}[H]
+\begin{lstlisting}[language=Python, caption={Proses Data Ingestion dari Edge Device}, label={alg:data-ingestion}]
+# Input: request HTTP POST dengan payload data sensor
+# Output: response status penyimpanan data
+
+# Validasi autentikasi
+token = ExtractJWTFromHeader(request)
+if token is invalid:
+    return Response(401, "Unauthorized")
+tenantID = ExtractTenantFromToken(token)
+
+# Validasi payload
+payload = ParseJSON(request.body)
+if not ValidateSchema(payload):
+    return Response(400, "Invalid payload format")
+
+# Validasi device ownership
+device = PostgreSQL.GetDevice(payload.deviceID)
+if device.tenantID != tenantID:
+    return Response(403, "Device not owned by tenant")
+
+# Validasi dan normalisasi data sensor
+for reading in payload.readings:
+    if not ValidateRange(reading):
+        LogWarning("Out of range value", reading)
+        reading.qualityFlag = "SUSPECT"
+    else:
+        reading.qualityFlag = "OK"
+
+# Simpan ke InfluxDB dengan batch write
+result = InfluxDB.WriteBatch(payload.readings)
+
+# Cek threshold alarm
+CheckAndTriggerAlarms(payload.readings)
+
+return Response(201, "Data stored successfully", result.count)
+\end{lstlisting}
+\end{figure}
+
+Spesifikasi lengkap dari setiap \textit{endpoint} termasuk struktur \textit{request/response} detail akan didokumentasikan menggunakan standar OpenAPI (Swagger) pada tahap implementasi.
+
+% Rancangan Pengujian sudah terintegrasi dalam Tahap 4: Pengujian dan Evaluasi
+
+% ============================================================================
+\section{Jadwal Penelitian}
+
+Penelitian ini direncanakan berlangsung selama 22 minggu (sekitar 5,5 bulan) dimulai dari Januari 2026 hingga Juni 2026. Jadwal penelitian disusun berdasarkan empat tahapan utama yang telah dijelaskan pada bagian metodologi, dengan pembagian waktu yang mempertimbangkan kompleksitas setiap aktivitas.
+
+Tabel \ref{tab:gantt-chart} menyajikan \textit{Gantt Chart} yang menggambarkan alokasi waktu untuk setiap aktivitas penelitian. Periode pelaksanaan dimulai pada minggu pertama Januari 2026 dan diharapkan selesai pada minggu terakhir Juni 2026.
+
+\newcommand{\w}{}
+\newcommand{\G}{\cellcolor{gray}}
+
+\begin{table}[H]
+\centering
+\caption{Gantt Chart Jadwal Penelitian (Januari -- Juni 2026)}
+\label{tab:gantt-chart}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{2.8cm}|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Kegiatan}} & \multicolumn{22}{c|}{\textbf{Minggu ke-}} \\
+\cline{2-23}
+& 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 & 21 & 22 \\
+\hline
+Studi Literatur & \G & \G & \G & \G & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w \\
+\hline
+Perancangan & \w & \w & \w & \w & \G & \G & \G & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w \\
+\hline
+Iterasi 1: Infra & \w & \w & \w & \w & \w & \w & \w & \G & \G & \G & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w \\
+\hline
+Iterasi 2: Sensor & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \G & \G & \G & \w & \w & \w & \w & \w & \w & \w & \w & \w \\
+\hline
+Iterasi 3: SSO & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \G & \G & \G & \w & \w & \w & \w & \w & \w \\
+\hline
+Iterasi 4: Optim. & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \G & \G & \G & \w & \w & \w \\
+\hline
+Pengujian & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \w & \G & \G & \G \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Keterangan Periode:}
+\begin{itemize}
+    \item \textbf{Minggu 1--4} (Januari 2026): Studi literatur dan analisis kebutuhan
+    \item \textbf{Minggu 5--7} (Februari 2026): Perancangan arsitektur dan skema database
+    \item \textbf{Minggu 8--19} (Februari--Mei 2026): Implementasi dalam 4 iterasi
+    \item \textbf{Minggu 20--22} (Juni 2026): Pengujian komprehensif dan dokumentasi
+\end{itemize}
+
+Jadwal ini bersifat tentatif dan dapat disesuaikan berdasarkan temuan selama proses penelitian. Setiap iterasi dalam fase implementasi menghasilkan \textit{deliverables} yang dapat dievaluasi, memungkinkan penyesuaian jadwal jika diperlukan tanpa mengganggu keseluruhan \textit{timeline} proyek.

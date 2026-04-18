@@ -21,7 +21,11 @@
 \endgroup
 
 % Ubah paragraf berikut dengan abstrak dari tugas akhir
-Pada penelitian ini kami mengajukan \lipsum[1]
+Industri kelapa sawit Indonesia menghadapi tantangan dalam pengelolaan \emph{Palm Oil Mill Effluent} (POME) akibat volume limbah yang besar dan ketatnya regulasi lingkungan. Metode pemantauan saat ini yang masih manual dan periodik dinilai kurang efektif dalam mendeteksi perubahan kualitas limbah secara \emph{real-time}. Penelitian ini mengusulkan rancang bangun sistem monitoring POME berbasis \emph{Internet of Things} (IoT) yang mengintegrasikan arsitektur \emph{hybrid database} dan mekanisme keamanan \emph{Single Sign-On} (SSO) dengan \emph{Role-Based Access Control} (RBAC).
+
+Pengembangan sistem dilakukan dengan metodologi \emph{Iterative and Incremental Development}. Arsitektur yang diusulkan terdiri dari tiga tingkat: (1) tingkat akuisisi data menggunakan ESP32, (2) tingkat \emph{edge computing} menggunakan Raspberry Pi, dan (3) tingkat \emph{cloud backend} menggunakan Go/Gin. Sistem ini merancang penggunaan \emph{hybrid database} (PostgreSQL dan InfluxDB) untuk mengoptimalkan penyimpanan data relasional dan \emph{time-series}, serta menerapkan protokol keamanan \emph{OpenID Connect} dengan PKCE untuk menjamin isolasi data dalam lingkungan \emph{multi-tenant}.
+
+Target kinerja sistem ini adalah kemampuan menangani \emph{throughput} minimal 100 pembacaan per detik dan latensi \emph{query} di bawah 500ms. Implementasi sistem ini diharapkan dapat menyediakan platform pemantauan limbah yang andal, aman, dan \emph{real-time}, sehingga membantu industri kelapa sawit dalam meningkatkan efisiensi pelaporan dan memastikan kepatuhan terhadap standar baku mutu lingkungan.
 
 % Ubah kata-kata berikut dengan kata kunci dari tugas akhir
-Kata Kunci: Roket, \emph{Anti-gravitasi}, Energi, Angkasa.
+Kata Kunci: \emph{Hybrid Database}, IoT, \emph{Multi-Tenant}, POME, \emph{Real-Time Monitoring}.
