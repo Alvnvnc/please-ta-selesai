@@ -721,7 +721,31 @@ Penelitian implementasi GitOps untuk \textit{edge computing} menunjukkan keefekt
 
 DevOps Research and Assessment (DORA) telah mengidentifikasi empat metrik kunci yang menjadi indikator kinerja organisasi dalam praktik DevOps \parencite{devops_edge_cicd}. Metrik-metrik ini memungkinkan organisasi untuk mengukur efektivitas implementasi DevOps secara kuantitatif dan membandingkan kinerja dengan standar industri.
 
-Metrik pertama adalah \textit{Deployment Frequency}, yang mengukur seberapa sering organisasi berhasil merilis ke produksi. Organisasi berkinerja elit men-\textit{deploy} multiple kali per hari, sementara organisasi berkinerja rendah men-\textit{deploy} antara sekali sebulan hingga sekali per enam bulan. Metrik kedua adalah \textit{Lead Time for Changes}, yang mengukur waktu dari \textit{commit} kode hingga kode berhasil berjalan di produksi. Organisasi elit mencapai waktu kurang dari satu jam, sementara organisasi berkinerja rendah membutuhkan antara satu bulan hingga enam bulan. Metrik ketiga adalah \textit{Time to Restore Service}, yang mengukur berapa lama waktu yang dibutuhkan untuk memulihkan layanan ketika insiden yang mempengaruhi pengguna terjadi di produksi. Organisasi elit dapat memulihkan layanan dalam waktu kurang dari satu jam. Metrik keempat adalah \textit{Change Failure Rate}, yang mengukur persentase perubahan yang menyebabkan kegagalan di produksi dan memerlukan \textit{hotfix}, \textit{rollback}, atau perbaikan. Organisasi elit memiliki tingkat kegagalan 0-15\%.
+Metrik pertama adalah \textit{Deployment Frequency} (DF), yang mengukur seberapa sering organisasi berhasil merilis perangkat lunak ke lingkungan produksi. Organisasi berkinerja elit men-\textit{deploy} multiple kali per hari, sementara organisasi berkinerja rendah men-\textit{deploy} antara sekali sebulan hingga sekali per enam bulan. Secara matematis, metrik ini dirumuskan sebagai:
+\begin{equation}
+    DF = \frac{\text{Total \textit{Deployment} ke Produksi}}{\text{Periode Waktu}}
+    \label{eq:df}
+\end{equation}
+
+Metrik kedua adalah \textit{Lead Time for Changes} (LTC), yang mengukur rata-rata waktu dari \textit{commit} kode hingga kode tersebut berhasil berjalan di produksi. Organisasi elit mencapai waktu kurang dari satu jam. Secara matematis, metrik ini dirumuskan sebagai:
+\begin{equation}
+    LTC = \frac{\sum_{i=1}^{n} (t_{\text{deploy}_i} - t_{\text{commit}_i})}{n}
+    \label{eq:ltc}
+\end{equation}
+di mana $t_{\text{deploy}_i}$ adalah waktu \textit{deployment} ke-$i$, $t_{\text{commit}_i}$ adalah waktu \textit{commit} ke-$i$, dan $n$ adalah total \textit{deployment}.
+
+Metrik ketiga adalah \textit{Mean Time to Restore} (MTTR), yang mengukur berapa lama waktu rata-rata yang dibutuhkan untuk memulihkan layanan ketika insiden terjadi di produksi. Organisasi elit dapat memulihkan layanan dalam waktu kurang dari satu jam. Secara matematis, metrik ini dirumuskan sebagai:
+\begin{equation}
+    MTTR = \frac{\sum_{j=1}^{m} (t_{\text{pulih}_j} - t_{\text{insiden}_j})}{m}
+    \label{eq:mttr}
+\end{equation}
+di mana $t_{\text{pulih}_j}$ adalah waktu pemulihan insiden ke-$j$, $t_{\text{insiden}_j}$ adalah waktu mulai insiden ke-$j$, dan $m$ adalah total insiden.
+
+Metrik keempat adalah \textit{Change Failure Rate} (CFR), yang mengukur persentase perubahan yang menyebabkan kegagalan di produksi (memerlukan \textit{hotfix} atau \textit{rollback}). Organisasi elit memiliki tingkat kegagalan 0-15\%. Secara matematis, metrik ini dirumuskan sebagai:
+\begin{equation}
+    CFR = \left( \frac{\text{Total \textit{Deployment} Gagal}}{\text{Total Seluruh \textit{Deployment}}} \right) \times 100\%
+    \label{eq:cfr}
+\end{equation}
 
 Dalam konteks sistem monitoring POME, penerapan metrik DORA memungkinkan evaluasi objektif terhadap efektivitas implementasi praktik DevOps, khususnya dalam mengukur kemampuan organisasi untuk merespons kebutuhan perubahan sistem monitoring secara cepat dan andal.
 
