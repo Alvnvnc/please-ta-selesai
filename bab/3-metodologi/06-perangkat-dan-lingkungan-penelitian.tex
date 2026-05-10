@@ -1,0 +1,83 @@
+\section{Perangkat dan Lingkungan Penelitian}
+
+\subsection{Perangkat Keras (Hardware)}
+
+Perangkat keras yang digunakan dalam penelitian ini terdiri dari komponen sensor untuk akuisisi data dan platform komputasi untuk pemrosesan data.
+
+\subsubsection{Sensor Kualitas Air}
+
+Sensor-sensor yang digunakan untuk mengukur parameter kualitas air POME dipilih berdasarkan kebutuhan monitoring dan ketersediaan di pasaran. 
+Tabel \ref{tab:sensor-specs} menyajikan spesifikasi teknis dari setiap sensor yang digunakan.
+
+
+\begin{longtable}{|p{2.2cm}|p{3.2cm}|p{3.2cm}|p{2.5cm}|p{2.2cm}|}
+\caption{Spesifikasi Sensor Kualitas Air yang Digunakan dalam Rancangan Sistem} \label{tab:sensor-specs} \\
+\hline
+\textbf{Parameter} & \textbf{Sensor} & \textbf{Rentang} & \textbf{Akurasi} & \textbf{Output} \\
+\hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- Lanjutan dari halaman sebelumnya} \\
+\hline
+\textbf{Parameter} & \textbf{Sensor} & \textbf{Rentang} & \textbf{Akurasi} & \textbf{Output} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{Berlanjut ke halaman berikutnya}} \\
+\endfoot
+\hline
+\endlastfoot
+pH & Gravity Analog pH Sensor V2.0 (DFRobot) & 0--14 pH & $\pm$0,1 pH (pada 25°C) & Analog 0--3,0V \\
+\hline
+Suhu & Dallas DS18B20 Waterproof & $-$55°C s.d.\ +125°C & $\pm$0,5°C ($-$10°C s.d.\ +85°C) & 1-Wire Digital \\
+\hline
+TDS & TDS Meter Sensor (LMV321A Op-Amp) & 0--1000 ppm & $\pm$10\% & Analog 0--2,3V \\
+\hline
+Kekeruhan & Honde Tech Multi-Parameter Sensor & 0--1000 NTU & $\pm$5\% & RS-485 (Modbus) \\
+\hline
+COD/BOD (estimasi) & Honde Tech Multi-Parameter Sensor & 0--1500 mg/L & $\pm$5\% & RS-485 (Modbus) \\
+\hline
+DO & Dissolved Oxygen Sensor (TP5551 Op-Amp) & 0--20 mg/L & $\pm$0,3 mg/L & Analog \\
+\hline
+Amonia (air) & Chemins NHN-206 (ISE) & 0--1000 mg/L & $\pm$5\% & RS-485 \\
+\hline
+Amonia (udara) & Winsen GM-802B (MEMS) & 1--300 ppm & $\pm$5\% & Analog \\
+\hline
+Intensitas Cahaya & ROHM BH1750FVI & 1--65535 lx & Sesuai \textit{datasheet} pabrikan & I2C (16-bit) \\
+\hline
+\end{longtable}
+
+Beberapa catatan teknis terkait spesifikasi sensor di atas perlu diperhatikan dalam implementasi:
+
+\begin{itemize}
+    \item \textbf{Sensor pH}: Untuk mencapai akurasi $\pm$0,1 pH, diperlukan ADC (\textit{Analog-to-Digital Converter}) dengan resolusi minimal 12-bit. ESP32 memiliki ADC internal 12-bit yang memadai untuk keperluan ini.
+    
+    \item \textbf{Sensor TDS}: Akurasi sensor TDS sebesar $\pm$10\% relatif rendah dibandingkan pengukuran laboratorium. Oleh karena itu, dilakukan kalibrasi menggunakan larutan standar (misalnya 500 ppm dan 1000 ppm) sebelum penggunaan untuk meningkatkan keandalan pembacaan.
+    
+    \item \textbf{Sensor COD/BOD}: Nilai COD dan BOD yang dihasilkan oleh sensor multi-parameter bersifat \textit{estimasi} atau \textit{proxy measurement} berdasarkan korelasi dengan parameter optik (kekeruhan dan absorbansi UV). Pengukuran laboratorium tetap diperlukan untuk validasi periodik dan keperluan pelaporan resmi ke regulator.
+    
+    \item \textbf{Sensor Amonia}: Sistem menggunakan sensor ISE (Chemins NHN-206) untuk pengukuran amonia terlarut dalam air limbah, sedangkan sensor MEMS (Winsen GM-802B) digunakan untuk monitoring emisi amonia di udara sekitar kolam anaerobik.
+\end{itemize}
+
+\subsubsection{Computing Platform}
+
+Platform komputasi yang digunakan mencakup tiga tingkatan. Pada tingkat akuisisi data, ESP32 digunakan sebagai mikrokontroler untuk mengakuisisi sinyal dari sensor dan melakukan pemrosesan awal (\textit{preprocessing}) sebelum data dikirim ke tingkat selanjutnya. ESP32 dipilih karena memiliki konektivitas WiFi dan Bluetooth terintegrasi, konsumsi daya rendah, serta kemampuan pemrosesan ganda (\textit{dual-core}) yang memadai untuk aplikasi IoT. Pada tingkat \textit{edge}, Raspberry Pi 4 dengan kapasitas RAM 4GB dan prosesor 64-bit digunakan untuk menjalankan \textit{edge server} dan melakukan pemrosesan data lokal sebelum transmisi ke \textit{cloud}. Pada tingkat \textit{cloud}, server dengan spesifikasi minimal 4 \textit{CPU cores} dan RAM 8GB digunakan untuk menjalankan aplikasi \textit{backend} dan server basis data.
+
+\subsection{Perangkat Lunak (Software)}
+
+\subsubsection{Development Environment}
+
+Lingkungan pengembangan menggunakan beberapa teknologi utama. Bahasa pemrograman Go versi 1.24 digunakan untuk pengembangan layanan Go. PostgreSQL versi 14 atau lebih baru digunakan sebagai basis data relasional, sementara InfluxDB versi 2.0 atau lebih baru digunakan sebagai basis data \textit{time-series}. Git digunakan untuk manajemen \textit{version control} dan kolaborasi pengembangan.
+
+\subsubsection{Testing dan Monitoring Tools}
+
+Pengujian dan monitoring sistem menggunakan beberapa \textit{tools} standar industri. Postman atau Insomnia digunakan untuk pengujian API dan dokumentasi \textit{endpoint}. Prometheus digunakan untuk pengumpulan metrik dan monitoring kesehatan sistem, sedangkan Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting}. JMeter, Locust, atau k6 diposisikan sebagai alat pengujian lanjutan apabila diperlukan evaluasi beban API yang lebih mendalam.
+
+\subsection{Lingkungan Pengujian}
+
+Lingkungan pengujian dikonfigurasi untuk mendukung berbagai jenis pengujian sistem. \textit{Unit testing} menggunakan \textit{Go testing package} yang terintegrasi, dilengkapi dengan \textit{library} pengujian seperti Testify untuk assertion dan GoMock untuk mocking. Pengujian API dilakukan menggunakan Postman atau Insomnia, sedangkan pengukuran performa utama diperoleh dari metrik protokol yang dicatat oleh sistem.
+
+\subsubsection{Production Environment (Target)}
+
+Lingkungan deployment yang ditargetkan menggunakan server Linux dengan sistem operasi Ubuntu 20.04 LTS atau versi yang lebih baru. Docker Compose digunakan untuk integrasi lokal, sedangkan Kubernetes digunakan sebagai target orkestrasi kontainer melalui manifest Kustomize pada lingkungan pengembangan dan produksi. Prometheus digunakan untuk pengumpulan metrik dan monitoring, sementara Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting} pada lingkungan deployment.
+
+% ============================================================================

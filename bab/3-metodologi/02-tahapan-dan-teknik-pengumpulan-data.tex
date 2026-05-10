@@ -1,0 +1,146 @@
+\section{Tahapan Penelitian dan Analisis Kebutuhan}
+
+\subsection{Tahapan Penelitian}
+
+Penelitian dilaksanakan melalui enam tahapan yang saling berurutan, yaitu studi literatur, analisis kebutuhan, perancangan sistem, implementasi iteratif, pengujian, dan evaluasi. Urutan ini digunakan agar rancangan sistem berangkat dari kebutuhan domain POME, kemudian diterjemahkan menjadi arsitektur perangkat lunak, artefak container, pipeline DevOps, dan metrik evaluasi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Diagram_Tahapan_Penelitian.png}
+    \caption{Diagram Tahapan Penelitian R\&D}
+    \label{fig:tahapan-penelitian}
+\end{figure}
+
+\subsection{Studi Literatur dan Pengumpulan Data}
+
+Studi literatur dilakukan untuk memahami konteks POME, sistem monitoring berbasis IoT, sensor kualitas air, arsitektur sistem multi-service, containerization, Kubernetes, DevOps, dan metrik DORA. Literatur juga digunakan untuk menentukan parameter kualitas air yang relevan, pendekatan penyimpanan data time-series, serta praktik keamanan seperti SSO, RBAC, dan isolasi data berbasis tenant.
+
+Teknik pengumpulan data yang digunakan meliputi:
+
+\begin{enumerate}
+    \item \textbf{Studi dokumentasi}, yaitu pengumpulan informasi dari regulasi, dokumen teknis, dokumentasi API, dokumentasi pipeline, dan artefak deployment.
+    \item \textbf{Studi literatur akademik}, yaitu kajian terhadap penelitian terkait POME, IoT, containerization, DevOps, microservices, dan database time-series.
+    \item \textbf{Observasi artefak sistem}, yaitu pemeriksaan terhadap struktur kode, migration database, konfigurasi container, manifest Kubernetes, dan data pipeline CI/CD.
+\end{enumerate}
+
+\subsection{Analisis Kebutuhan Fungsional}
+
+Kebutuhan fungsional mendefinisikan fungsi utama yang disediakan oleh sistem. Tabel \ref{tab:functional-req} merangkum kebutuhan fungsional yang digunakan sebagai dasar perancangan dan pengujian sistem.
+
+\begin{longtable}{|l|p{4cm}|p{7.5cm}|}
+\caption{Daftar Kebutuhan Fungsional Sistem} \label{tab:functional-req} \\
+\hline
+\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Deskripsi} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Kode} & \textbf{Kebutuhan} & \textbf{Deskripsi} \\
+\hline
+\endhead
+FR-01 & Autentikasi SSO & Sistem mendukung login melalui Identity Provider menggunakan OpenID Connect \\
+\hline
+FR-02 & Role-Based Access Control & Sistem membatasi akses berdasarkan peran Super Admin, Admin, dan User \\
+\hline
+FR-03 & Manajemen Tenant & Super Admin dapat mengelola tenant atau organisasi yang menggunakan sistem \\
+\hline
+FR-04 & Registrasi Perangkat & Admin dapat mendaftarkan dan mengonfigurasi perangkat sensor \\
+\hline
+FR-05 & Akuisisi Data Sensor Multi-Protokol & Sistem menerima atau mengambil data sensor melalui HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP \\
+\hline
+FR-06 & Penyimpanan Time-Series & Sistem menyimpan pembacaan sensor ke basis data time-series dengan timestamp dan konteks tenant \\
+\hline
+FR-07 & Query Data Historis & Pengguna dapat mengakses data historis berdasarkan rentang waktu dan parameter \\
+\hline
+FR-08 & Agregasi Data & Sistem menyediakan agregasi data seperti rata-rata, minimum, maksimum, dan jumlah data per interval waktu \\
+\hline
+FR-09 & Konfigurasi Alarm & Admin dapat mengelola aturan alarm berdasarkan ambang batas parameter sensor \\
+\hline
+FR-10 & Notifikasi Alarm & Sistem menyediakan mekanisme notifikasi ketika alarm terpicu sesuai konfigurasi \\
+\hline
+FR-11 & Manajemen Pengguna & Admin dapat mengelola pengguna dalam lingkup tenant yang sama \\
+\hline
+FR-12 & Ekspor Data & Pengguna dapat mengekspor data monitoring untuk analisis atau dokumentasi \\
+\hline
+FR-13 & Audit Log & Sistem mencatat aktivitas penting pengguna sebagai jejak audit \\
+\hline
+FR-14 & Isolasi Data Tenant & Data tenant dibatasi melalui claim \texttt{tenant\_id}, middleware, service, repository, dan validasi database \\
+\hline
+FR-15 & Dokumentasi API & Sistem menyediakan dokumentasi API untuk endpoint utama \\
+\hline
+FR-16 & Konfigurasi Protokol Perangkat & Admin dapat mengelola definisi, konfigurasi, prioritas, dan pengujian koneksi protokol per hardware node \\
+\hline
+\end{longtable}
+
+\subsection{Analisis Kebutuhan Non-Fungsional}
+
+Kebutuhan non-fungsional digunakan untuk menetapkan atribut kualitas sistem. Target pada Tabel \ref{tab:nonfunctional-req} digunakan sebagai acuan evaluasi, bukan sebagai klaim bahwa seluruh kondisi produksi telah tercapai pada semua skenario.
+
+\begin{longtable}{|l|p{2.7cm}|p{4cm}|p{4.4cm}|}
+\caption{Daftar Kebutuhan Non-Fungsional Sistem} \label{tab:nonfunctional-req} \\
+\hline
+\textbf{Kode} & \textbf{Kategori} & \textbf{Kebutuhan} & \textbf{Target atau Indikator} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Kode} & \textbf{Kategori} & \textbf{Kebutuhan} & \textbf{Target atau Indikator} \\
+\hline
+\endhead
+NFR-01 & Performa API & Waktu respons API untuk operasi baca & P95 $\leq$ 500 ms pada skenario uji \\
+\hline
+NFR-02 & Akuisisi Data & Laju penerimaan data sensor & Minimal 100 readings/detik pada pengujian terkontrol \\
+\hline
+NFR-03 & Query Historis & Waktu query data historis & P95 $\leq$ 500 ms untuk rentang data yang diuji \\
+\hline
+NFR-04 & Keamanan & Proteksi akses pengguna & Token tervalidasi, RBAC aktif, dan akses lintas tenant ditolak \\
+\hline
+NFR-05 & Isolasi Tenant & Pembatasan data tenant & Query tenant-specific menyertakan \texttt{tenant\_id} \\
+\hline
+NFR-06 & Containerization & Konsistensi lingkungan runtime & Layanan utama memiliki Dockerfile dan dapat dijalankan sebagai container \\
+\hline
+NFR-07 & Deployment & Reproducible deployment & Docker Compose dan manifest Kubernetes tersedia \\
+\hline
+NFR-08 & Observability & Pemantauan sistem & Log dan metrik layanan tersedia untuk evaluasi operasional \\
+\hline
+NFR-09 & DevOps & Otomasi pipeline & CI/CD menjalankan validasi, build image, dan deployment job \\
+\hline
+NFR-10 & Evaluasi Rilis & Data metrik DevOps & Deployment frequency dan lead time dapat dihitung dari data pipeline \\
+\hline
+\end{longtable}
+
+\subsection{Prioritas Modul Implementasi}
+
+Pengembangan sistem dibagi menjadi modul dengan prioritas yang berbeda. Modul prioritas tinggi dikembangkan lebih awal karena menjadi dasar bagi modul lain.
+
+\begin{table}[H]
+\centering
+\caption{Prioritas Modul Implementasi}
+\label{tab:module-priority}
+\small
+\begin{tabular}{|l|p{5.4cm}|c|c|}
+\hline
+\textbf{Modul} & \textbf{Fitur Utama} & \textbf{Prioritas} & \textbf{Iterasi} \\
+\hline
+Device Module & Registrasi perangkat, metadata node, konfigurasi sensor & P0 & 1 \\
+\hline
+Sensor Data Module & Akuisisi data, validasi, penyimpanan, query, agregasi & P0 & 2 \\
+\hline
+Tenant Module & Konteks tenant dan pembatasan data berbasis \texttt{tenant\_id} & P0 & 3 \\
+\hline
+Auth/RBAC Module & SSO, validasi JWT, role, permission & P1 & 3 \\
+\hline
+Integration Module & Flow service, ML inference, gateway, observability & P1 & 4 \\
+\hline
+DevOps Module & Dockerfile, CI/CD, Kubernetes manifest, ekspor metrik DORA & P1 & 5 \\
+\hline
+Reporting Module & Laporan, ekspor data, dan kebutuhan integrasi pelaporan eksternal & P2 & 4--5 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Rancangan Pengujian dan Evaluasi}
+
+Evaluasi sistem dilakukan melalui beberapa jenis pengujian. Pengujian fungsional digunakan untuk memastikan fitur utama berjalan sesuai kebutuhan. Pengujian protokol digunakan untuk membandingkan kualitas akuisisi data sensor melalui metrik keberhasilan, latensi, retry, dan kategori kegagalan. Pengujian keamanan digunakan untuk memvalidasi autentikasi, RBAC, dan isolasi data tenant. Evaluasi DevOps digunakan untuk mengukur proses rilis berdasarkan data pipeline CI/CD.
+
+Metrik DORA yang digunakan mengikuti ketersediaan data. \textit{Deployment Frequency} dan \textit{Lead Time for Changes} dihitung dari data pipeline. \textit{Change Failure Rate} hanya digunakan sebagai proxy apabila didasarkan pada failed deployment job, sedangkan \textit{Mean Time to Restore} tidak diklaim sebagai metrik produksi jangka panjang apabila data insiden dengan timestamp pemulihan belum tersedia.
+
+% ============================================================================

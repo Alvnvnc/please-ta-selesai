@@ -1,0 +1,181 @@
+\section{Rancangan REST API dan Endpoint Protokol}
+
+API dirancang mengikuti prinsip RESTful dengan konvensi penamaan yang konsisten dan mengadopsi \textit{best practices} industri. Pada sistem ini, REST API tidak hanya digunakan untuk akses \textit{dashboard}, autentikasi, dan manajemen data, tetapi juga untuk mengelola definisi serta konfigurasi protokol yang digunakan \textit{backend} ketika mengakses perangkat sensor.
+
+\subsection{Prinsip Desain API}
+
+Desain API mengikuti empat prinsip utama untuk memastikan konsistensi dan kemudahan penggunaan. Prinsip pertama adalah \textit{Resource-Oriented} di mana API diorganisir berdasarkan \textit{resource} seperti \textit{devices}, \textit{readings}, dan \textit{users}, bukan berdasarkan aksi atau operasi. Prinsip kedua adalah \textit{Stateless} yang mengharuskan setiap \textit{request} bersifat independen dan tidak bergantung pada \textit{state} dari \textit{request} sebelumnya.
+
+Prinsip ketiga adalah \textit{Versioning} di mana API menggunakan sistem \textit{versioning} (misalnya \texttt{/api/v1/}) untuk memastikan \textit{backward compatibility} ketika terjadi perubahan pada \textit{endpoint}. Prinsip keempat adalah \textit{Consistent Response Format} yang mengharuskan semua respons menggunakan format JSON yang konsisten dengan struktur yang terdefinisi dengan jelas, termasuk penanganan kesalahan yang terstandar.
+
+\subsection{Daftar Endpoint Utama}
+
+Tabel \ref{tab:api-endpoints} menyajikan daftar \textit{endpoint} utama yang digunakan sebagai acuan rancangan API sistem.
+
+\begin{table}[H]
+\centering
+\caption{Daftar Endpoint REST API}
+\label{tab:api-endpoints}
+\small
+\begin{tabular}{|l|p{5.4cm}|p{5.3cm}|}
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Deskripsi} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Autentikasi}} \\
+\hline
+POST & /api/v1/auth/login & Login via SSO, mengembalikan JWT token \\
+\hline
+POST & /api/v1/auth/refresh & Refresh access token menggunakan refresh token \\
+\hline
+POST & /api/v1/auth/logout & Logout dan invalidasi token \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Manajemen Perangkat}} \\
+\hline
+GET & /api/v1/devices & Mengambil daftar semua perangkat dalam tenant \\
+\hline
+POST & /api/v1/devices & Mendaftarkan perangkat baru \\
+\hline
+GET & /api/v1/devices/\{id\} & Mengambil detail perangkat berdasarkan ID \\
+\hline
+PUT & /api/v1/devices/\{id\} & Memperbarui konfigurasi perangkat \\
+\hline
+DELETE & /api/v1/devices/\{id\} & Menghapus perangkat dari sistem \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Data Sensor}} \\
+\hline
+POST & /api/v1/readings & Menerima data sensor dari edge device melalui REST API apabila mode HTTP POST digunakan \\
+\hline
+GET & /api/v1/readings/latest & Mengambil pembacaan sensor terbaru \\
+\hline
+GET & /api/v1/readings/history & Mengambil data historis dengan filter waktu \\
+\hline
+GET & /api/v1/readings/aggregate & Mengambil data agregasi (avg, min, max) \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Manajemen Protokol Sensor}} \\
+\hline
+GET & /api/v1/protocols/registered & Mengambil daftar protokol yang terdaftar pada \textit{runtime backend} \\
+\hline
+GET & /api/v1/protocols/definitions & Mengambil definisi protokol bawaan dan status aktifnya \\
+\hline
+GET/POST & /api/v1/protocols/configs & Mengambil atau membuat konfigurasi protokol per \textit{hardware node} \\
+\hline
+POST & /api/v1/protocols/configs/\newline \{id\}/test & Menguji koneksi protokol yang dikonfigurasi \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Manajemen Pengguna}} \\
+\hline
+GET & /api/v1/users & Mengambil daftar pengguna dalam tenant \\
+\hline
+POST & /api/v1/users & Membuat pengguna baru \\
+\hline
+PUT & /api/v1/users/\{id\}/role & Mengubah peran pengguna \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Format Response}
+
+Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \textit{parsing} di sisi klien. Berikut adalah format standar untuk respons sukses dan error:
+
+\textbf{Format Response Sukses:}
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Sukses API}, label={lst:api-success}]
+{
+  "success": true,
+  "data": {
+    "id": "device-001",
+    "name": "Sensor pH Kolam 1",
+    "status": "active",
+    "last_reading": {
+      "value": 7.2,
+      "timestamp": "2026-01-15T10:30:00Z"
+    }
+  },
+  "meta": {
+    "request_id": "req-abc123",
+    "timestamp": "2026-01-15T10:30:05Z"
+  }
+}
+\end{lstlisting}
+
+\textbf{Format Response Error:}
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Error API}, label={lst:api-error}]
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid device ID format",
+    "details": [
+      {"field": "device_id", "message": "must be UUID format"}
+    ]
+  },
+  "meta": {
+    "request_id": "req-xyz789",
+    "timestamp": "2026-01-15T10:30:05Z"
+  }
+}
+\end{lstlisting}
+
+\subsection{Pseudocode Proses Akuisisi Data Multi-Protokol}
+
+Algoritma \ref{alg:data-ingestion} menunjukkan pseudocode untuk proses akuisisi dan penyimpanan data sensor dari \textit{edge device} melalui protokol yang dikonfigurasi pada setiap \textit{hardware node}.
+
+\begin{figure}[H]
+\begin{lstlisting}[language=Python, caption={Proses Akuisisi Data Sensor Multi-Protokol}, label={alg:data-ingestion}]
+# Input: hardware_node_id dan data_type dari scheduler atau API
+# Output: status penyimpanan data sensor
+
+# Ambil konfigurasi protokol default berdasarkan perangkat
+config = ProtocolConfigRepository.GetDefault(hardware_node_id, data_type)
+if config is empty:
+    return Response(404, "Protocol config not found")
+
+# Validasi perangkat dan tenant
+device = PostgreSQL.GetHardwareNode(hardware_node_id)
+if device is inactive:
+    return Response(400, "Hardware node is inactive")
+tenantID = device.tenantID
+
+# Buat fetcher berdasarkan protocol_code
+definition = ProtocolDefinitionRepository.Get(config.protocolCode)
+if definition is inactive:
+    return Response(400, "Protocol definition is inactive")
+fetcher = ProtocolRegistry.Get(config.protocolCode)
+
+# Inisialisasi koneksi dan ambil data sensor
+connection = BuildConnectionConfig(config)
+if not fetcher.Validate(connection):
+    return Response(400, "Invalid protocol configuration")
+fetcher.Initialize(context, connection)
+fetchResult = fetcher.Fetch(context, hardware_node_id)
+
+if not fetchResult.success:
+    fallbackConfig = ProtocolConfigRepository.GetNextPriority(config)
+    if fallbackConfig exists:
+        return ExecuteAcquisition(hardware_node_id, data_type, fallbackConfig)
+    return Response(502, "Failed to fetch sensor data")
+
+# Normalisasi semua protokol ke format data sensor yang sama
+sensorData = NormalizeProtocolResult(fetchResult)
+sensorData.tenantID = tenantID
+sensorData.protocolCode = config.protocolCode
+
+# Validasi dan penandaan kualitas data
+for reading in sensorData.readings:
+    if not ValidateRange(reading):
+        reading.qualityFlag = "SUSPECT"
+    else:
+        reading.qualityFlag = "OK"
+
+# Simpan ke InfluxDB dan catat metrik protokol
+result = InfluxDB.WriteBatch(sensorData.readings)
+ProtocolMetrics.Record(config.id, fetchResult.latency, fetchResult.success)
+CheckAndTriggerAlarms(sensorData.readings)
+
+return Response(201, "Data stored successfully", result.count)
+\end{lstlisting}
+\end{figure}
+
+Spesifikasi lengkap dari setiap \textit{endpoint}, termasuk struktur \textit{request/response} untuk manajemen protokol dan data sensor, didokumentasikan menggunakan standar OpenAPI (Swagger) pada artefak implementasi.
+
+% Rancangan Pengujian sudah terintegrasi dalam Tahap 4: Pengujian dan Evaluasi
+
+% ============================================================================

@@ -1,0 +1,9 @@
+\section{Pengembangan Iteratif dan Incremental}
+
+\textit{Iterative and Incremental Development} (IID) merupakan pendekatan pengembangan perangkat lunak yang membangun sistem melalui siklus berulang dan penambahan fitur secara bertahap \parencite{Sankhe2025}. Prinsip \textit{iterative} menekankan evaluasi dan perbaikan berulang terhadap hasil implementasi, sedangkan prinsip \textit{incremental} menekankan penambahan kemampuan sistem secara bertahap hingga produk menjadi semakin lengkap.
+
+Pendekatan IID relevan untuk sistem monitoring POME karena sistem menggabungkan banyak komponen yang saling bergantung, seperti akuisisi data IoT, \textit{hybrid database}, SSO, RBAC, \textit{flow orchestration}, layanan ML, kontainerisasi, dan Kubernetes. Dengan IID, komponen-komponen tersebut tidak harus selesai sekaligus, tetapi dapat dikembangkan sebagai beberapa \textit{increment} yang dapat diuji dan dievaluasi.
+
+Dalam penelitian ini, IID dan DevOps ditempatkan pada level yang berbeda. IID digunakan sebagai strategi pengembangan produk perangkat lunak, sedangkan DevOps digunakan sebagai praktik operasional untuk memvalidasi, mengemas, merilis, memantau, dan mengukur hasil setiap \textit{increment}. Pemisahan ini penting agar DevOps tidak diperlakukan sebagai pengganti metodologi pengembangan, melainkan sebagai praktik rekayasa yang memperkuat proses delivery dari setiap iterasi.
+
+% ============================================================================

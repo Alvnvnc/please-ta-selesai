@@ -1,0 +1,244 @@
+\section{Rancangan Arsitektur Sistem}
+
+\subsection{Justifikasi Pemilihan Komponen}
+
+Pemilihan komponen utama sistem didasarkan pada kesesuaian dengan kebutuhan monitoring POME, karakteristik data sensor, serta kebutuhan deployment berbasis container. Bahasa pemrograman Go bersama \textit{framework} Gin digunakan untuk pengembangan backend karena mendukung layanan HTTP yang ringan, konkurensi, dan proses kompilasi menjadi artefak yang mudah dikemas sebagai container.
+
+PostgreSQL digunakan sebagai basis data relasional untuk menyimpan data konfigurasi, pengguna, tenant, perangkat, dan aturan akses. InfluxDB digunakan untuk menyimpan data sensor yang bersifat time-series. Pemisahan ini dilakukan karena kedua jenis data memiliki pola akses yang berbeda.
+
+Untuk aspek keamanan, OpenID Connect (OIDC) digunakan sebagai mekanisme SSO, sedangkan RBAC dan isolasi data berbasis tenant digunakan untuk membatasi akses berdasarkan peran dan konteks tenant.
+
+\subsection{Gambaran Umum Arsitektur}
+
+Sistem monitoring POME yang dikembangkan mengadopsi arsitektur berlapis yang memisahkan komponen berdasarkan fungsinya. Gambar \ref{fig:arsitektur-sistem} mengilustrasikan rancangan arsitektur keseluruhan sistem.
+
+\textbf{Catatan}: IoT Portal digunakan sebagai \textit{Identity Provider} terpusat pada ekosistem POME. Portal berada sebagai layanan terpisah yang menangani autentikasi, tenant, role, dan penerbitan token. POME Backend bertindak sebagai \textit{resource server} yang memvalidasi atau menukar token dari Portal, kemudian menggunakan claim \texttt{tenant\_id}, \texttt{role\_id}, dan \texttt{role\_type} sebagai dasar RBAC dan isolasi data berbasis tenant.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Arsitektur-Sistem Monitoring-POME.png}
+    \caption{Rancangan Arsitektur Sistem Monitoring POME}
+    \label{fig:arsitektur-sistem}
+\end{figure}
+
+Arsitektur sistem terdiri dari empat komponen utama yang saling terintegrasi. Komponen pertama adalah \textit{Sensor Hardware} yang terdiri dari sensor-sensor kualitas air untuk mengukur parameter seperti suhu, \textit{Total Dissolved Solids} (TDS), pH, kekeruhan (\textit{Turbidity}), \textit{Dissolved Oxygen} (DO), dan amonia. Sensor-sensor ini terhubung ke mikrokontroler yang bertanggung jawab untuk pengumpulan dan konversi data awal.
+
+Komponen kedua adalah Raspberry Pi yang berfungsi sebagai \textit{edge device} untuk menjalankan layanan akuisisi data sensor. Raspberry Pi mengumpulkan data dari sensor, melakukan pra-pemrosesan untuk validasi dan normalisasi data, serta menyediakan atau mengirim data melalui beberapa protokol komunikasi, yaitu HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP. Dengan pendekatan ini, \textit{cloud backend} dapat mengakses sensor menggunakan mekanisme yang sesuai dengan kemampuan perangkat dan karakteristik jaringan.
+
+Komponen ketiga adalah \textit{Cloud Server} yang terdiri dari beberapa layanan terintegrasi. IoT Portal menyediakan autentikasi terpusat, manajemen tenant, dan role pengguna. Frontend POME dikembangkan menggunakan Next.js sebagai dashboard visualisasi. POME Backend dikembangkan menggunakan bahasa Go dengan \textit{framework} Gin, menggunakan arsitektur \textit{hybrid database} (PostgreSQL untuk data relasional dan InfluxDB untuk data \textit{time-series}) untuk menangani logika bisnis dan manajemen data sensor. Flow Service dikembangkan menggunakan Go untuk orkestrasi alur pemrosesan dan integrasi. ML Service dikembangkan menggunakan Python dengan gRPC untuk menyediakan layanan inferensi model.
+
+Komponen keempat adalah \textit{Dashboard} yang menyediakan antarmuka pengguna berbasis web untuk visualisasi data, monitoring \textit{real-time}, dan manajemen sistem. Pengguna mengakses \textit{dashboard} melalui \textit{browser} dengan mekanisme otentikasi SSO yang terpusat. Komunikasi manajemen sistem tetap dilakukan melalui HTTP/REST API yang terstandar, sedangkan komunikasi akuisisi sensor didukung oleh lapisan multi-protokol pada \textit{backend}.
+
+\subsection{Rancangan Multi-Protokol Akuisisi Data Sensor}
+
+Rancangan akuisisi data sensor pada sistem POME menggunakan pola \textit{protocol registry}. Setiap jenis protokol direpresentasikan sebagai \textit{fetcher} yang memiliki kontrak seragam untuk inisialisasi koneksi, validasi konfigurasi, pengambilan data, pemeriksaan kesehatan, dan penutupan koneksi. Dengan kontrak tersebut, \textit{service layer} dapat memilih protokol berdasarkan konfigurasi \textit{hardware node} tanpa mengubah logika penyimpanan data sensor.
+
+Berdasarkan hasil request aktual ke \textit{backend}, endpoint \texttt{/api/v1/protocols/registered} dan \texttt{/api/v1/protocols/definitions} mengembalikan definisi protokol yang aktif dan telah terdaftar pada sistem. Lima kelompok protokol yang menjadi fokus akses sensor dalam penelitian ini adalah HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP. Ringkasan rancangan penggunaannya ditunjukkan pada Tabel \ref{tab:multi-protocol-design}.
+
+\begin{table}[H]
+\centering
+\caption{Rancangan Multi-Protokol Akuisisi Data Sensor}
+\label{tab:multi-protocol-design}
+\small
+\begin{tabular}{|p{2.8cm}|p{3.9cm}|p{2.2cm}|p{4.1cm}|}
+\hline
+\textbf{Jalur Protokol} & \textbf{Kode Protokol} & \textbf{Mode} & \textbf{Peran dalam Sistem} \\
+\hline
+HTTP/Webserver & \texttt{http\_get}\newline \texttt{http\_post} & \textit{Polling} & \textit{Backend} membaca data dari \textit{web server} perangkat \textit{edge} melalui endpoint HTTP/REST \\
+\hline
+WebSocket & \texttt{websocket\_subscribe}\newline \texttt{websocket\_request} & \textit{Push} dan \textit{request-response} & Koneksi persisten untuk data sensor \textit{real-time} atau permintaan data melalui kanal dua arah \\
+\hline
+MQTT & \texttt{mqtt\_subscribe} & \textit{Subscribe} & Perangkat mempublikasikan data ke \textit{broker}, kemudian \textit{backend} berlangganan pada \textit{topic} sensor \\
+\hline
+FCP & \texttt{fcp\_read}\newline \texttt{fcp\_write}\newline \texttt{fcp\_subscribe} & \textit{Polling} dan \textit{push} & Protokol biner berbasis TCP untuk baca/tulis data sensor dan kontrol berlatensi rendah \\
+\hline
+CoAP & \texttt{coap\_get}\newline \texttt{coap\_post} & \textit{Polling} & Komunikasi ringan berbasis UDP untuk perangkat IoT dengan sumber daya terbatas \\
+\hline
+\end{tabular}
+\end{table}
+
+Rancangan sistem memisahkan dua hal: definisi protokol sebagai kemampuan bawaan backend, dan konfigurasi protokol sebagai pengaturan operasional yang dibuat untuk setiap perangkat. Pemisahan ini membuat penambahan atau perubahan protokol tidak harus mengubah alur penyimpanan data sensor.
+
+Alur kerja multi-protokol dimulai ketika \textit{scheduler} atau layanan monitoring memilih konfigurasi protokol aktif berdasarkan \textit{hardware node} dan jenis data. Setelah itu, \textit{backend} membuat \textit{fetcher} sesuai \texttt{protocol\_code}, menjalankan validasi koneksi, mengambil data sensor, lalu menormalisasi hasilnya menjadi struktur data yang sama sebelum disimpan ke InfluxDB. Jika satu protokol gagal, konfigurasi prioritas memungkinkan sistem mencoba protokol alternatif tanpa mengubah struktur data yang diterima oleh modul penyimpanan.
+
+\subsection{Rancangan Arsitektur Hybrid Database}
+
+Sistem mengimplementasikan arsitektur \textit{hybrid database} yang mengkombinasikan dua teknologi basis data untuk mengoptimalkan penanganan berbagai jenis data.
+
+\subsubsection{Strategi Implementasi Hybrid Database}
+
+Basis data relasional PostgreSQL dioptimalkan untuk menangani data terstruktur dengan relasi kompleks, sementara InfluxDB dioptimalkan khusus untuk data temporal dengan volume tinggi. Strategi implementasi memisahkan tanggung jawab berdasarkan karakteristik data untuk mencapai efisiensi optimal dalam penyimpanan dan performa \textit{query}, sebagaimana diilustrasikan pada Gambar \ref{fig:hybrid-database}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{gambar/Diagram_Hybrid_Database_Architecture.png}
+    \caption{Arsitektur Hybrid Database}
+    \label{fig:hybrid-database}
+\end{figure}
+
+\subsubsection{Partisi Data}
+
+Data dipartisi berdasarkan karakteristik semantik dan pola aksesnya ke dalam dua basis data. PostgreSQL digunakan untuk menyimpan data relasional yang memerlukan integritas referensial dan pembaruan yang sering, meliputi data pengguna dan profil, struktur organisasi dan \textit{tenant}, metadata perangkat sensor, konfigurasi alarm dan notifikasi, definisi peran dan izin akses (RBAC), serta transaksi dan \textit{audit log}.
+
+Sementara itu, InfluxDB digunakan untuk menyimpan data deret waktu dari sensor dengan volume tinggi dan pola akses yang dominan \textit{read-heavy}. Data yang disimpan di InfluxDB mencakup pembacaan parameter kualitas air (pH, suhu, TDS, DO, kekeruhan, amonia) dengan \textit{timestamp}, data telemetri perangkat seperti \textit{uptime} dan status konektivitas, metrik performa sistem, serta data historis untuk analisis pola dan tren.
+
+\subsubsection{Skema Basis Data PostgreSQL}
+
+Tabel \ref{tab:postgresql-schema} menunjukkan struktur tabel utama yang diimplementasikan dalam PostgreSQL untuk menyimpan data relasional sistem.
+
+\begin{table}[H]
+\centering
+\caption{Skema Tabel PostgreSQL}
+\label{tab:postgresql-schema}
+\small
+\begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
+\hline
+\textbf{Tabel} & \textbf{Kolom Utama} & \textbf{Deskripsi} \\
+\hline
+tenants & id, name, code, settings, created\_at, updated\_at & Organisasi/perusahaan pemilik pabrik \\
+\hline
+users & id, tenant\_id, email, name, role, status, last\_login & Pengguna sistem dengan peran RBAC \\
+\hline
+devices & id, tenant\_id, name, type, location, status, api\_key\_hash & Perangkat sensor terdaftar \\
+\hline
+device\_configs & id, device\_id, parameter, threshold\_min, threshold\_max, unit & Konfigurasi per-parameter sensor \\
+\hline
+alarms & id, tenant\_id, device\_id, parameter, condition, threshold, is\_active & Aturan alarm \textit{threshold} \\
+\hline
+alarm\_histories & id, alarm\_id, triggered\_at, value, acknowledged\_by, resolved\_at & Log \textit{trigger} alarm \\
+\hline
+user\_sessions & id, user\_id, token\_hash, expires\_at, ip\_address & Sesi aktif pengguna \\
+\hline
+audit\_logs & id, tenant\_id, user\_id, action, resource, details, timestamp & Log audit untuk \textit{compliance} \\
+\hline
+\end{tabular}
+\end{table}
+
+Setiap tabel yang berisi data spesifik \textit{tenant} memiliki kolom \texttt{tenant\_id} sebagai \textit{foreign key} untuk mendukung isolasi data \textit{multi-tenant}. Pada implementasi ini, isolasi dilakukan melalui kombinasi kolom \texttt{tenant\_id}, indeks, validasi middleware/service, serta filter eksplisit pada query repository.
+
+\subsubsection{Strategi Sinkronisasi dan Konsistensi}
+
+PostgreSQL dan InfluxDB beroperasi secara independen sesuai jenis data yang disimpan. PostgreSQL menyimpan data konfigurasi dan metadata, sedangkan InfluxDB menyimpan data sensor. Keduanya tidak digunakan sebagai replikasi satu sama lain, tetapi sebagai penyimpanan yang saling melengkapi.
+
+\textbf{Konsistensi Data:}
+\begin{itemize}
+    \item Metadata perangkat (PostgreSQL) harus ada sebelum data sensor (InfluxDB) dapat diterima
+    \item Validasi \texttt{device\_id} dan \texttt{tenant\_id} dilakukan terhadap PostgreSQL sebelum menulis ke InfluxDB
+    \item Jika validasi gagal, data sensor ditolak dengan error yang jelas
+\end{itemize}
+
+\textbf{Strategi Penanganan Kegagalan:}
+\begin{itemize}
+    \item Jika PostgreSQL tidak tersedia, operasi metadata dibatasi sampai koneksi pulih.
+    \item Jika InfluxDB tidak tersedia, data sensor dapat ditandai gagal atau disiapkan untuk mekanisme retry sesuai konfigurasi sistem.
+    \item Jika layanan kritis tidak tersedia, sistem mengembalikan error yang sesuai dan mencatat kejadian untuk kebutuhan observability.
+\end{itemize}
+
+\textbf{Pemulihan (\textit{Recovery}):}
+\begin{itemize}
+    \item Health check periodik digunakan untuk memantau status database.
+    \item Mekanisme retry dapat diterapkan pada koneksi atau penulisan data yang gagal.
+    \item Log error digunakan sebagai dasar analisis dan perbaikan ketika terjadi gangguan.
+\end{itemize}
+
+\subsubsection{Isolasi Multi-Tenant di InfluxDB}
+
+Isolasi data antar-\textit{tenant} di InfluxDB diimplementasikan menggunakan strategi \textbf{\textit{tag-based isolation}}. Pendekatan ini dipilih karena memberikan keseimbangan optimal antara skalabilitas dan efisiensi untuk sistem monitoring IoT dengan jumlah \textit{tenant} yang dapat berkembang.
+
+Dalam implementasi \textit{tag-based isolation}, semua data sensor disimpan dalam \textit{bucket} yang sama, namun setiap \textit{data point} yang ditulis ke InfluxDB harus menyertakan \textit{tag} \texttt{tenant\_id} yang mengidentifikasi kepemilikan data. Struktur \textit{measurement} untuk data sensor POME adalah sebagai berikut:
+
+\begin{itemize}
+    \item \textbf{Measurement}: \texttt{water\_quality}
+    \item \textbf{Tags}: \texttt{tenant\_id}, \texttt{device\_id}, \texttt{location}, \texttt{parameter\_type}
+    \item \textbf{Fields}: \texttt{value}, \texttt{unit}, \texttt{quality\_flag}
+    \item \textbf{Timestamp}: Waktu pengukuran dalam format RFC3339
+\end{itemize}
+
+Lapisan aplikasi bertanggung jawab untuk memastikan bahwa setiap operasi penulisan data sensor menyertakan \texttt{tenant\_id} yang diekstrak dari konteks autentikasi pengguna. Untuk operasi pembacaan, semua \textit{query} Flux atau InfluxQL secara otomatis difilter berdasarkan \texttt{tenant\_id} melalui \textit{middleware} di \textit{service layer}, mencegah akses lintas-\textit{tenant}.
+
+Keunggulan pendekatan \textit{tag-based} meliputi: (1) Skalabilitas tinggi karena tidak memerlukan pembuatan \textit{bucket} atau \textit{organization} terpisah untuk setiap \textit{tenant}, (2) Efisiensi penyimpanan karena kompresi InfluxDB bekerja optimal pada \textit{bucket} yang lebih besar, (3) Kemudahan operasional dengan hanya satu \textit{bucket} yang perlu dikelola untuk \textit{retention policies} dan \textit{backup}, serta (4) Performa \textit{query} yang baik karena \textit{tag} diindeks secara otomatis oleh InfluxDB.
+
+
+\subsection{Rancangan Arsitektur Backend}
+
+Implementasi \textit{backend} mengadopsi prinsip \textit{Clean Architecture} yang diperkenalkan oleh Robert C. Martin dengan penyesuaian untuk kebutuhan sistem monitoring POME. Arsitektur ini memisahkan kode berdasarkan tanggung jawab fungsional sehingga meningkatkan \textit{testability}, \textit{maintainability}, dan \textit{flexibility} sistem.
+
+\subsubsection{Organisasi Lapisan Implementasi}
+
+Implementasi \textit{backend} mengorganisir kode dalam tiga lapisan utama dengan pemisahan tanggung jawab yang jelas:
+
+\begin{enumerate}
+    \item \textit{Data Layer} merupakan lapisan terbawah yang bertanggung jawab atas definisi struktur data dan skema basis data. Lapisan ini terdiri dari dua komponen utama: \textit{Migration} yang mengelola versi skema basis data dan perubahan struktural secara terkontrol, serta \textit{Entity} yang mendefinisikan model data dan struktur tabel yang merepresentasikan objek bisnis dalam sistem.
+    
+    \item \textit{Domain Layer} merupakan lapisan tengah yang mengimplementasikan logika bisnis dan aturan sistem. Lapisan ini terdiri dari tiga komponen: \textit{Repository} yang menyediakan abstraksi akses data ke PostgreSQL dan InfluxDB dengan pola \textit{repository pattern}, \textit{Service} yang mengimplementasikan logika proses bisnis spesifik seperti validasi data sensor dan pemrosesan alarm, serta \textit{Middleware} yang menangani fungsi lintas-lapisan seperti otentikasi JWT, otorisasi RBAC, dan \textit{logging}.
+    
+    \item \textit{Presentation Layer} merupakan lapisan teratas yang menangani interaksi klien melalui HTTP untuk kebutuhan \textit{dashboard}, autentikasi, manajemen perangkat, dan konfigurasi protokol. Lapisan ini terdiri dari dua komponen: \textit{Route} yang mendefinisikan pemetaan URL ke \textit{handler} yang sesuai menggunakan \textit{framework} Gin, serta \textit{Controller} yang menerima \textit{request} HTTP, melakukan validasi input, memanggil \textit{service} yang sesuai, dan mengembalikan \textit{response} dalam format JSON. Akses langsung ke sensor tidak diletakkan di \textit{controller}, melainkan dijalankan oleh \textit{service layer} melalui adaptor HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP.
+\end{enumerate}
+
+Pemisahan lapisan ini memastikan bahwa setiap komponen memiliki tanggung jawab tunggal (\textit{Single Responsibility Principle}), perubahan pada satu lapisan tidak mempengaruhi lapisan lain secara langsung, dan sistem mudah diuji serta dipelihara dalam jangka panjang.
+
+\subsubsection{Klarifikasi Hubungan dengan Clean Architecture}
+
+Perlu dicatat bahwa implementasi ini merupakan \textbf{adaptasi} dari prinsip \textit{Clean Architecture} yang diperkenalkan oleh Robert C. Martin, bukan implementasi murni. \textit{Clean Architecture} klasik digambarkan secara konsentris dengan empat lapisan (\textit{Entities}, \textit{Use Cases}, \textit{Interface Adapters}, \textit{Frameworks \& Drivers}), sedangkan implementasi praktis dalam proyek Go modern sering menggunakan susunan berlapis (\textit{layered}) untuk kesederhanaan organisasi kode.
+
+Prinsip utama yang tetap dipertahankan dari \textit{Clean Architecture} adalah \textbf{Dependency Rule}: dependensi kode hanya boleh mengarah ke dalam (dari lapisan luar ke lapisan dalam). Dalam konteks implementasi ini:
+\begin{itemize}
+    \item \textit{Presentation Layer} (Controller) bergantung pada \textit{Domain Layer} (Service), bukan sebaliknya
+    \item \textit{Domain Layer} (Service) bergantung pada \textit{interface} Repository, bukan implementasi konkret
+    \item \textit{Data Layer} mengimplementasikan \textit{interface} yang didefinisikan di \textit{Domain Layer}
+\end{itemize}
+
+Dengan mempertahankan \textit{Dependency Rule}, sistem tetap memperoleh manfaat utama \textit{Clean Architecture} yaitu \textit{testability} tinggi dan kemudahan penggantian implementasi teknologi (misalnya mengganti PostgreSQL dengan database lain) tanpa mengubah logika bisnis.
+
+\subsubsection{Dependency Injection}
+
+Sistem menggunakan pola \textit{Dependency Injection} (DI) untuk mengelola ketergantungan antar-komponen. DI memungkinkan:
+\begin{itemize}
+    \item \textbf{Pengujian yang mudah}: Dependensi dapat diganti dengan \textit{mock objects} saat pengujian unit
+    \item \textbf{Fleksibilitas implementasi}: Implementasi dapat dipertukarkan tanpa mengubah kode yang menggunakannya
+    \item \textbf{Inisialisasi terpusat}: Seluruh dependensi dikonfigurasi di satu tempat (\textit{composition root})
+\end{itemize}
+
+Implementasi menggunakan \textit{constructor injection} di mana setiap \textit{service} menerima dependensinya melalui parameter konstruktor. Contoh pola ini dalam Go:
+\begin{lstlisting}[language=Go, caption={Contoh Dependency Injection di Golang}, label={lst:di-go}]
+type SensorService struct {
+    repo       repository.SensorRepository
+    influxRepo repository.InfluxRepository
+}
+
+func NewSensorService(
+    repo repository.SensorRepository,
+    influxRepo repository.InfluxRepository,
+) *SensorService {
+    return &SensorService{repo: repo, influxRepo: influxRepo}
+}
+\end{lstlisting}
+
+\textit{Repository interface} didefinisikan di \textit{domain layer}, sedangkan implementasi konkretnya berada di \textit{data layer}, sehingga \textit{service} tidak bergantung pada teknologi database tertentu.
+
+\subsubsection{Struktur Folder Proyek}
+
+Struktur folder proyek \textit{backend} mengikuti struktur aktual implementasi Go dengan \textit{Clean Architecture} sebagai berikut:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Struktur Folder Proyek Backend}, label={lst:folder-structure}]
+pome-be/
++-- data-layer/
+|   +-- entity/                  # Entity dan model data
+|   +-- database/                # Konfigurasi koneksi database
+|   +-- migration/               # SQL migration
+|   +-- cache/                   # Abstraksi cache Redis/fallback
++-- domain-layer/
+|   +-- repository/              # Interface dan implementasi repository
+|   +-- service/                 # Logika bisnis
+|   +-- middleware/              # Auth, RBAC, tenant isolation
++-- presentation-layer/
+|   +-- controller/              # HTTP controller
+|   +-- routes/                  # Registrasi route Gin
++-- pkg/                         # Protocol, observability, ML/HTTP client
++-- tests/                       # Unit tests, mocks, fixtures
++-- main.go                      # Bootstrap aplikasi dan dependency injection
+\end{lstlisting}
+
+Pemisahan tersebut menempatkan \textit{entity} dan akses data pada \textit{data-layer}, aturan bisnis pada \textit{domain-layer}, serta route dan controller HTTP pada \textit{presentation-layer}. Dengan struktur ini, pengujian unit dapat difokuskan pada service, middleware, repository, dan controller tanpa selalu bergantung pada detail infrastruktur eksternal.
+
+% ============================================================================

@@ -1,0 +1,43 @@
+\section{DevOps dan CI/CD}
+
+DevOps merupakan pilar utama dalam penelitian ini karena sistem POME tidak hanya dirancang sebagai aplikasi monitoring, tetapi juga sebagai platform yang perlu dibangun, diuji, dikemas, dirilis, dan dipantau secara konsisten. Bagian ini membahas paradigma DevOps, CI/CD, otomatisasi, Infrastructure as Code, dan observability.
+
+\subsection{Paradigma DevOps}
+
+DevOps adalah pendekatan budaya dan praktik teknis yang mengintegrasikan pengembangan perangkat lunak (\textit{Development}) dan operasi IT (\textit{Operations}) untuk meningkatkan kolaborasi, kecepatan rilis, dan keandalan layanan \parencite{devops_edge_cicd}. DevOps muncul sebagai respons terhadap pemisahan tradisional antara tim pengembangan dan operasi yang sering menyebabkan keterlambatan deployment, perbedaan konfigurasi, dan sulitnya mendeteksi masalah produksi.
+
+Prinsip utama DevOps mencakup kolaborasi lintas fungsi, otomatisasi proses, integrasi dan deployment berkelanjutan, pengukuran performa sistem, serta umpan balik cepat dari lingkungan operasional. Dalam konteks POME, prinsip ini penting karena sistem terdiri dari beberapa layanan dan perlu memiliki proses rilis yang dapat direplikasi.
+
+\subsection{Continuous Integration dan Continuous Deployment}
+
+\textit{Continuous Integration} (CI) adalah praktik mengintegrasikan perubahan kode secara rutin ke repositori bersama dan memverifikasinya melalui proses otomatis seperti linting, pengujian, dan build \parencite{devops_edge_cicd}. \textit{Continuous Deployment} atau \textit{Continuous Delivery} (CD) memperluas CI dengan menyiapkan atau melakukan deployment artefak yang telah lulus validasi ke lingkungan target.
+
+Pipeline CI/CD umumnya terdiri dari beberapa tahap. Tahap pertama adalah \textit{source}, yaitu pemicu pipeline dari perubahan kode. Tahap kedua adalah \textit{test}, yaitu validasi kualitas kode melalui unit test atau integration test. Tahap ketiga adalah \textit{build}, yaitu pembuatan artefak aplikasi atau image container. Tahap keempat adalah \textit{security scan}, yaitu pemeriksaan dependensi dan image. Tahap kelima adalah \textit{deploy}, yaitu penerapan artefak ke lingkungan target seperti Docker Compose, staging, atau Kubernetes.
+
+Pada sistem berbasis container, pipeline CI/CD memiliki peran penting karena image container menjadi artefak utama deployment. Setiap perubahan kode dapat ditelusuri ke commit, pipeline, image tag, dan deployment tertentu, sehingga proses rilis menjadi lebih auditabel.
+
+\subsection{Automation}
+
+Automation merupakan inti dari DevOps. Proses yang berulang seperti instalasi dependensi, pengujian, build image, konfigurasi deployment, dan pemindaian keamanan sebaiknya dijalankan secara otomatis untuk mengurangi kesalahan manual. Dalam sistem POME, automation membantu menjaga konsistensi proses rilis untuk beberapa layanan yang berbeda.
+
+Selain mempercepat rilis, automation juga menyediakan jejak eksekusi yang dapat digunakan sebagai data evaluasi. Misalnya, waktu pipeline, status deployment, commit SHA, dan hasil job dapat digunakan untuk menghitung indikator DevOps seperti deployment frequency dan lead time for changes.
+
+\subsection{Infrastructure as Code}
+
+\textit{Infrastructure as Code} (IaC) adalah praktik mendefinisikan konfigurasi infrastruktur menggunakan file yang dapat disimpan dalam version control \parencite{iac_terraform}. Dengan IaC, konfigurasi deployment, resource, jaringan, dan parameter aplikasi dapat direview, dilacak, serta direproduksi pada lingkungan berbeda.
+
+Pada konteks Kubernetes, manifest YAML untuk Deployment, Service, ConfigMap, Secret, Ingress, atau Kustomize dapat dipahami sebagai bentuk IaC. Praktik ini mendukung sistem POME karena deployment layanan tidak hanya bergantung pada konfigurasi manual di server, tetapi dapat dibangun ulang dari artefak konfigurasi yang terdokumentasi.
+
+\subsection{Observability, Monitoring, dan Logging}
+
+Observability adalah kemampuan sistem untuk menjelaskan kondisi internalnya melalui data operasional seperti metrik, log, dan trace. Monitoring digunakan untuk mengamati indikator sistem seperti ketersediaan layanan, penggunaan resource, status deployment, dan error rate. Logging menyediakan catatan kejadian yang dapat digunakan untuk debugging, audit, dan analisis insiden.
+
+Dalam sistem monitoring POME, observability memiliki dua lapisan. Lapisan pertama adalah observability terhadap platform perangkat lunak, seperti kesehatan backend, database, pipeline, dan container. Lapisan kedua adalah monitoring domain, yaitu pemantauan parameter limbah POME dari sensor. Keduanya saling melengkapi: data sensor menunjukkan kondisi lingkungan, sedangkan observability sistem menunjukkan apakah platform pemantauan bekerja dengan benar.
+
+\subsection{GitOps sebagai Praktik Pendukung}
+
+GitOps adalah paradigma operasional yang menggunakan repositori Git sebagai sumber kebenaran tunggal untuk konfigurasi aplikasi dan infrastruktur deklaratif \parencite{gitops_iot}. Dalam model ini, perubahan deployment dilakukan melalui perubahan file di repositori, kemudian agen otomatis melakukan sinkronisasi keadaan sistem aktual dengan keadaan yang didefinisikan.
+
+Pada penelitian ini, GitOps diposisikan sebagai praktik pendukung yang relevan untuk pengembangan lanjutan, terutama jika platform POME dikelola pada banyak lokasi atau klaster. Namun, fokus utama pembahasan DevOps tetap berada pada containerization, CI/CD, Kubernetes manifest, observability, dan evaluasi metrik pipeline.
+
+% ============================================================================

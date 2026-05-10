@@ -1,0 +1,44 @@
+\section{Microservices dan Clean Architecture}
+
+Bagian ini membahas prinsip arsitektur perangkat lunak yang digunakan untuk menjaga modularitas dan keterpeliharaan sistem monitoring POME. Pembahasan difokuskan pada \textit{microservices} sebagai pemisahan layanan dan \textit{Clean Architecture} sebagai pola pemisahan tanggung jawab di dalam layanan.
+
+\subsection{Arsitektur Microservices}
+
+\textit{Microservices} merupakan pola arsitektur yang mendekomposisi aplikasi menjadi layanan-layanan kecil yang dapat dikembangkan, di-\textit{deploy}, dan diskalakan secara independen \parencite{microservice_patterns}. Setiap layanan memiliki batas tanggung jawab yang jelas, basis kode tersendiri, serta berkomunikasi melalui kontrak antarmuka seperti REST API, gRPC, atau message broker.
+
+Karakteristik utama \textit{microservices} meliputi \textit{high cohesion}, \textit{loose coupling}, dan independensi deployment. \textit{High cohesion} berarti satu layanan menangani kapabilitas yang koheren, sedangkan \textit{loose coupling} berarti perubahan pada satu layanan tidak selalu memaksa perubahan pada layanan lain. Dalam konteks POME, pemisahan layanan relevan karena sistem melibatkan beberapa komponen dengan tanggung jawab berbeda, seperti \textit{backend} API, dashboard frontend, \textit{flow-service}, layanan inferensi ML, basis data, dan gateway.
+
+Meskipun menawarkan fleksibilitas, microservices juga menambah kompleksitas operasional. Tantangannya mencakup komunikasi antar layanan, observability, konsistensi data, keamanan antar service, dan kebutuhan deployment yang lebih terstruktur \parencite{kotenko_2024,waseem_2021,hui_2025}. Karena itu, microservices perlu dipadukan dengan containerization dan praktik DevOps agar setiap layanan dapat dibangun, diuji, dikemas, dan dirilis secara konsisten.
+
+\subsection{Domain-Driven Design dan Bounded Context}
+
+Dekomposisi aplikasi menjadi beberapa layanan tidak cukup dilakukan berdasarkan pembagian teknis. \textit{Domain-Driven Design} (DDD) menawarkan konsep \textit{Bounded Context} untuk menentukan batas layanan berdasarkan area bisnis atau fungsi domain yang koheren \parencite{bool_dev_2025,sayonetech_2023}. Dalam konteks sistem POME, contoh bounded context dapat berupa manajemen perangkat, akuisisi data sensor, monitoring kualitas air, konfigurasi protokol, dan orkestrasi alur.
+
+Pendekatan ini membantu menjaga agar setiap layanan memiliki tanggung jawab yang jelas dan tidak saling bergantung secara berlebihan. Dengan demikian, microservices tidak hanya menjadi pemisahan proses secara teknis, tetapi juga mencerminkan pemisahan fungsi sistem yang lebih mudah dipahami dan dikembangkan.
+
+\subsection{Clean Architecture}
+
+\textit{Clean Architecture} menekankan pemisahan logika bisnis dari detail infrastruktur seperti framework, basis data, dan mekanisme transport \parencite{clean_architecture}. Aturan utama dalam pendekatan ini adalah \textit{Dependency Rule}, yaitu dependensi kode mengarah ke lapisan yang lebih dalam, sehingga logika domain tidak bergantung langsung pada detail eksternal.
+
+Secara umum, Clean Architecture membagi sistem ke dalam beberapa lapisan. Lapisan \textit{entities} merepresentasikan aturan bisnis inti, lapisan \textit{use cases} mengatur alur aplikasi, lapisan \textit{interface adapters} mengubah data antara domain dan dunia luar, sedangkan lapisan \textit{frameworks and drivers} berisi detail teknis seperti HTTP framework, database, dan layanan eksternal. Pemisahan ini meningkatkan \textit{testability} dan \textit{maintainability} karena logika utama dapat diuji tanpa harus bergantung pada database atau framework web \parencite{mobile_app_clean_2025,mubarak_2023}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Integrated Software Architecture Diagram.png}
+\caption{Diagram Arsitektur Perangkat Lunak Terintegrasi}
+\label{fig:integrated_architecture}
+\end{figure}
+
+\subsection{Dependency Inversion dan Ports and Adapters}
+
+Implementasi Clean Architecture berkaitan erat dengan \textit{Dependency Inversion Principle} (DIP), yaitu modul tingkat tinggi dan rendah sama-sama bergantung pada abstraksi, bukan pada implementasi konkret \parencite{santilli_2022}. Prinsip ini biasanya diwujudkan melalui \textit{interfaces} dan \textit{dependency injection}.
+
+Pendekatan tersebut sejalan dengan \textit{Hexagonal Architecture} atau \textit{Ports and Adapters}, di mana logika bisnis berada di pusat sistem dan berinteraksi dengan dunia luar melalui port yang diimplementasikan oleh adapter \parencite{aws_hexagonal,devto_hexagonal_2022}. Bagi sistem POME, pola ini membantu memisahkan domain monitoring dari detail teknis seperti PostgreSQL, InfluxDB, HTTP client, MQTT, atau layanan eksternal.
+
+\subsection{Keterkaitan dengan Container dan DevOps}
+
+Microservices dan Clean Architecture mendukung tujuan penelitian karena keduanya membuat sistem lebih modular dan mudah dikemas sebagai container. Setiap layanan dapat memiliki Dockerfile, dependensi, konfigurasi, dan pipeline deployment sendiri. Dengan demikian, perubahan pada satu layanan dapat diuji dan dirilis secara lebih terkontrol tanpa harus membangun ulang seluruh platform.
+
+Dalam penelitian ini, prinsip microservices dan Clean Architecture menjadi dasar rancangan sistem, sedangkan containerization dan DevOps menjadi pendekatan operasional untuk memastikan layanan tersebut dapat dibangun, diuji, didistribusikan, dan dievaluasi secara konsisten.
+
+% ============================================================================

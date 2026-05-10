@@ -1,0 +1,57 @@
+\section{Rancangan Container, Kubernetes, dan Evaluasi DevOps}
+
+\subsection{Rancangan Containerization}
+
+Setiap layanan utama pada platform POME dirancang untuk dikemas sebagai image container. Layanan tersebut meliputi POME Backend, Frontend Dashboard, Flow Service, dan ML Inference Service. Pengemasan ini dilakukan agar setiap layanan memiliki lingkungan runtime yang konsisten dan dapat dijalankan pada lingkungan pengembangan, pengujian, maupun deployment dengan perbedaan konfigurasi yang minimal.
+
+Rancangan containerization mencakup beberapa artefak utama. Dockerfile digunakan untuk mendefinisikan proses pembangunan image setiap layanan. Docker Compose digunakan untuk menjalankan beberapa layanan secara bersama pada lingkungan lokal dan integrasi awal. Registry container digunakan untuk menyimpan image yang dihasilkan oleh pipeline CI/CD.
+
+\subsection{Rancangan Docker Compose}
+
+Docker Compose digunakan sebagai lingkungan integrasi lokal karena sistem terdiri dari beberapa service dan dependency. Komponen yang dijalankan melalui Docker Compose mencakup backend, frontend, PostgreSQL, InfluxDB, Redis, MQTT broker, serta layanan pendukung lain yang diperlukan untuk pengujian integrasi.
+
+Rancangan ini membantu memastikan bahwa pengembang dapat menjalankan platform dengan konfigurasi yang seragam. Variabel lingkungan, volume, port, dan jaringan internal didefinisikan secara eksplisit agar relasi antar layanan mudah direproduksi.
+
+\subsection{Rancangan Deployment Kubernetes}
+
+Kubernetes digunakan sebagai artefak orkestrasi untuk deployment layanan yang sudah dikemas sebagai container. Rancangan Kubernetes mencakup objek Deployment untuk menjalankan replika aplikasi, Service untuk menyediakan alamat jaringan stabil, ConfigMap untuk konfigurasi non-sensitif, Secret untuk data sensitif, serta Ingress atau gateway untuk akses dari luar klaster.
+
+Manifest Kubernetes disusun menggunakan Kustomize agar konfigurasi dapat dibedakan berdasarkan lingkungan. Overlay pengembangan dan produksi dapat memiliki perbedaan pada jumlah replika, resource limit, domain, secret, dan konfigurasi ingress tanpa mengubah manifest dasar.
+
+\subsection{Health Check, Scaling, dan Rolling Update}
+
+Setiap layanan yang berjalan di Kubernetes dirancang memiliki mekanisme health check. \textit{Readiness probe} digunakan untuk menentukan apakah layanan siap menerima trafik, sedangkan \textit{liveness probe} digunakan untuk menentukan apakah container perlu direstart. Mekanisme ini mendukung pemulihan otomatis ketika layanan mengalami gangguan.
+
+Rancangan deployment juga mempertimbangkan \textit{rolling update} dan \textit{rollback}. Rolling update memungkinkan pembaruan image dilakukan secara bertahap, sedangkan rollback menyediakan mekanisme kembali ke versi sebelumnya jika deployment bermasalah. Untuk layanan tertentu, Horizontal Pod Autoscaler dapat digunakan sebagai dasar penskalaan berdasarkan metrik resource.
+
+\subsection{Rancangan CI/CD}
+
+CI/CD dirancang untuk mengotomatisasi proses validasi kode, pengujian, build image, pemindaian keamanan, dan deployment. GitLab CI/CD digunakan sebagai sumber utama data deployment dan pengukuran DORA karena status job, waktu commit, waktu deployment, dan hasil pipeline dapat diekspor untuk dianalisis.
+
+Pipeline secara umum terdiri dari beberapa tahap:
+
+\begin{enumerate}
+    \item \textbf{Lint dan test}: memeriksa kualitas kode dan menjalankan pengujian otomatis.
+    \item \textbf{Build}: membangun artefak aplikasi atau binary service.
+    \item \textbf{Container image build}: membangun image Docker dan memberi tag berdasarkan commit atau versi.
+    \item \textbf{Security scan}: memindai dependensi dan image container dari kerentanan yang diketahui.
+    \item \textbf{Deploy}: menerapkan image ke lingkungan target menggunakan manifest Kubernetes.
+\end{enumerate}
+
+Jika terdapat platform CI lain di luar GitLab, perannya diposisikan sebagai validasi pendukung seperti linting, test, build, atau security scan. Klaim pengukuran DORA tetap didasarkan pada data pipeline GitLab apabila data deployment aktual berasal dari GitLab CI/CD.
+
+\subsection{Rancangan Observability}
+
+Observability dirancang untuk menyediakan data operasional dari platform. Data tersebut mencakup log aplikasi, metrik layanan, status container, status deployment, dan hasil pipeline. Prometheus digunakan untuk mengumpulkan metrik, sedangkan Grafana digunakan untuk visualisasi.
+
+Observability juga diperlukan untuk mendukung evaluasi DevOps. Tanpa pencatatan insiden yang memiliki waktu mulai dan waktu pulih, metrik seperti MTTR belum dapat diklaim secara representatif. Oleh karena itu, rancangan observability tidak hanya digunakan untuk monitoring teknis, tetapi juga sebagai dasar peningkatan kualitas evaluasi operasional pada pengembangan selanjutnya.
+
+\subsection{Rancangan Evaluasi Metrik DORA}
+
+Evaluasi DevOps menggunakan metrik DORA yang dihitung berdasarkan data pipeline CI/CD. Pada penelitian ini, metrik yang dapat dihitung langsung dari pipeline adalah \textit{Deployment Frequency} dan \textit{Lead Time for Changes}. Deployment Frequency dihitung dari jumlah deployment berhasil dalam periode observasi, sedangkan Lead Time for Changes dihitung dari selisih waktu commit hingga deployment selesai.
+
+\textit{Change Failure Rate} diperlakukan secara hati-hati. Jika data yang tersedia hanya berupa failed deployment job, maka nilainya disebut sebagai proxy change failure rate berbasis kegagalan rollout atau deployment job. Perhitungan DORA yang sepenuhnya berbasis insiden produksi membutuhkan data insiden setelah deployment berhasil, rollback, hotfix, atau degradasi layanan.
+
+\textit{Mean Time to Restore} tidak diklaim sebagai metrik produksi jangka panjang apabila data insiden belum dicatat secara durable dengan timestamp firing dan resolved. Dalam kondisi tersebut, MTTR dinyatakan tidak tersedia atau belum representatif, bukan bernilai nol.
+
+% ============================================================================

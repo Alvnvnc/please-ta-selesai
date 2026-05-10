@@ -1,0 +1,60 @@
+\section{Keamanan Sistem: SSO, RBAC, dan Isolasi Tenant}
+
+Keamanan merupakan aspek pendukung dalam sistem monitoring POME karena platform digunakan oleh beberapa pengguna dan dapat melayani lebih dari satu organisasi atau tenant. Bagian ini membahas otentikasi, otorisasi, RBAC, arsitektur multi-tenant, dan isolasi data berbasis tenant.
+
+\subsection{Otentikasi dan Single Sign-On}
+
+Otentikasi adalah proses verifikasi identitas pengguna, sedangkan otorisasi adalah proses penentuan hak akses pengguna yang telah terotentikasi \parencite{sso_overview}. \textit{Single Sign-On} (SSO) memungkinkan pengguna mengakses beberapa aplikasi dengan satu proses login, sehingga manajemen identitas dapat dipusatkan pada \textit{Identity Provider} (IdP).
+
+OAuth 2.0 merupakan kerangka otorisasi yang memungkinkan aplikasi memperoleh akses terbatas ke sumber daya tanpa mengekspos kredensial pengguna secara langsung \parencite{oauth2}. OpenID Connect (OIDC) menambahkan lapisan identitas di atas OAuth 2.0 sehingga aplikasi dapat memperoleh informasi identitas pengguna secara standar \parencite{oidc}.
+
+Dalam sistem berbasis SSO, token menjadi artefak penting untuk membawa informasi identitas dan konteks akses pengguna. JSON Web Token (JWT) adalah standar terbuka untuk mentransmisikan klaim secara aman antar pihak sebagai objek JSON yang ditandatangani secara digital \parencite{jwt}. JWT umumnya memuat klaim seperti identitas pengguna, tenant, role, masa berlaku token, dan issuer.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Diagram_OAuth_OIDC_Flow.png}
+\caption{Alur Otentikasi OAuth 2.0 dan JWT}
+\label{fig:oauth_oidc_flow}
+\end{figure}
+
+\subsection{Role-Based Access Control}
+
+\textit{Role-Based Access Control} (RBAC) adalah model kontrol akses yang memberikan izin kepada peran, bukan langsung kepada pengguna \parencite{rbac}. Pengguna memperoleh hak akses melalui asosiasi dengan satu atau lebih peran. Komponen utama RBAC mencakup \textit{users}, \textit{roles}, \textit{permissions}, dan \textit{sessions}.
+
+RBAC mendukung pengelolaan izin yang lebih sederhana karena hak akses dapat dikelompokkan berdasarkan fungsi kerja. Dalam konteks sistem POME, peran dapat dibedakan menjadi beberapa tingkat, misalnya \textit{Super Admin} yang memiliki akses lintas tenant, \textit{Admin} yang mengelola satu tenant, dan \textit{User} yang mengakses data monitoring sesuai izin yang diberikan.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{gambar/Diagram_RBAC_Hierarchy.png}
+\caption{Hirarki Peran RBAC pada Sistem Monitoring POME}
+\label{fig:rbac_hierarchy}
+\end{figure}
+
+\subsection{Arsitektur Multi-Tenant}
+
+\textit{Multi-tenancy} adalah arsitektur perangkat lunak di mana satu instans aplikasi melayani beberapa tenant secara bersamaan dengan tetap menjaga isolasi data dan konfigurasi antar tenant \parencite{multi_tenancy}. Pendekatan ini relevan untuk platform monitoring yang dapat digunakan oleh beberapa pabrik, organisasi, atau unit operasional.
+
+Terdapat beberapa pendekatan isolasi data multi-tenant. Pendekatan \textit{separate database} memberikan isolasi tertinggi tetapi memiliki overhead operasional besar. Pendekatan \textit{separate schema} memberikan isolasi menengah dengan satu instans database dan schema berbeda. Pendekatan \textit{shared table with tenant discriminator} menggunakan tabel bersama dengan kolom pembeda seperti \texttt{tenant\_id}. Untuk sistem monitoring POME, pendekatan shared table dapat dipilih karena lebih sederhana secara operasional dan sesuai untuk struktur data yang relatif homogen antar tenant.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Diagram_Multi_Tenant_Isolation.png}
+\caption{Perbandingan Pendekatan Isolasi Data Multi-Tenant}
+\label{fig:multi_tenant_isolation}
+\end{figure}
+
+\subsection{Isolasi Data Berbasis Tenant}
+
+Pada penelitian ini, isolasi data tenant tidak diklaim sebagai PostgreSQL RLS native, melainkan sebagai mekanisme isolasi berlapis pada level aplikasi dan repository. Mekanisme ini dimulai dari Portal SSO yang menerbitkan token berisi claim \texttt{tenant\_id}, \texttt{role\_id}, dan \texttt{role\_type}. Backend kemudian mengekstrak claim tersebut melalui middleware, melakukan pemeriksaan RBAC, dan menerapkan filter query berbasis \texttt{tenant\_id}.
+
+Dengan pendekatan ini, setiap operasi data yang bersifat tenant-specific harus membawa konteks tenant. Operasi SELECT, UPDATE, dan DELETE membatasi data berdasarkan \texttt{tenant\_id}, sedangkan operasi INSERT menyertakan \texttt{tenant\_id} sesuai konteks pengguna. Di sisi database, kolom \texttt{tenant\_id}, indeks, constraint, fungsi, dan trigger dapat digunakan untuk mendukung integritas data tenant.
+
+\textit{Row-Level Security} (RLS) tetap relevan sebagai konsep database-native karena PostgreSQL mendukung policy tingkat baris melalui perintah seperti \texttt{ALTER TABLE ... ENABLE ROW LEVEL SECURITY} dan \texttt{CREATE POLICY}. Namun, jika policy tersebut belum diterapkan pada migrasi database, laporan sebaiknya menggunakan istilah isolasi data berbasis tenant pada level aplikasi, bukan klaim PostgreSQL RLS native.
+
+\subsection{Ancaman Keamanan dan Mitigasi}
+
+Sistem otentikasi dan otorisasi menghadapi ancaman seperti \textit{session hijacking}, \textit{token theft}, dan \textit{Cross-Site Request Forgery} (CSRF). Mitigasi dapat dilakukan melalui penggunaan token yang memiliki masa berlaku terbatas, HTTPS, validasi issuer dan audience token, rotasi token, SameSite cookie, serta penerapan prinsip \textit{least privilege access}.
+
+Untuk sistem monitoring berbasis IoT, keamanan juga perlu memperhatikan identitas perangkat, pembatasan akses API, validasi payload sensor, dan pemantauan aktivitas mencurigakan. Dengan demikian, SSO, RBAC, dan isolasi tenant menjadi bagian dari strategi keamanan sistem, tetapi tetap perlu dilengkapi dengan observability dan pengujian keamanan secara berkala.
+
+% ============================================================================

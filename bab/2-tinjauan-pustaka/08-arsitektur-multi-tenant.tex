@@ -1,0 +1,26 @@
+\section{Arsitektur Multi-Tenant}
+
+\textit{Multi-tenancy} adalah arsitektur perangkat lunak di mana satu instans aplikasi melayani \textit{multiple} tenant (penyewa/organisasi) secara bersamaan dengan menjamin isolasi data dan konfigurasi antar tenant \parencite{multi_tenancy}. Model ini menjadi fondasi bagi penyediaan layanan \textit{Software as a Service} (SaaS) dengan keuntungan berupa efisiensi sumber daya karena biaya infrastruktur dibagi antar tenant, pemeliharaan terpusat yang memungkinkan pembaruan diterapkan sekali untuk semua tenant, serta elastisitas di mana sumber daya dapat dialokasikan secara dinamis sesuai kebutuhan.
+
+\subsection{Pendekatan Isolasi Data Multi-Tenant}
+
+Untuk mewujudkan isolasi data dalam sistem \textit{multi-tenant}, terdapat tiga pendekatan utama sebagaimana diilustrasikan pada Gambar \ref{fig:multi_tenant_isolation} \parencite{multi_tenancy}. Pendekatan \textit{separate database} memberikan isolasi tertinggi dengan setiap tenant memiliki instans basis data sendiri, namun menghadirkan \textit{overhead} operasional signifikan dalam penyediaan dan pemeliharaan. Pendekatan \textit{separate schema} menggunakan satu instans basis data dengan \textit{namespace} terpisah per tenant, memberikan keseimbangan antara isolasi dan efisiensi. Pendekatan \textit{shared table} menggunakan satu tabel dengan kolom diskriminator (\texttt{tenant\_id}) untuk membedakan data antar tenant, memberikan efisiensi tertinggi dalam penggunaan sumber daya.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{gambar/Diagram_Multi_Tenant_Isolation.png}
+\caption{Perbandingan Pendekatan Isolasi Data Multi-Tenant}
+\label{fig:multi_tenant_isolation}
+\end{figure}
+
+Untuk sistem monitoring POME, pendekatan \textit{shared table with tenant discriminator} dipilih berdasarkan beberapa pertimbangan. Pertama, efisiensi operasional menjadi faktor utama mengingat sistem akan dikelola oleh tim kecil tanpa \textit{dedicated database administrator}, sehingga mengelola satu instans basis data lebih praktis dibanding puluhan instans terpisah. Kedua, pola akses data pada sistem monitoring cenderung homogen antar tenant dengan struktur tabel yang identik, sehingga pemisahan fisik tidak memberikan keuntungan signifikan. Ketiga, pendekatan ini memungkinkan isolasi data berbasis \texttt{tenant\_id} dari token pengguna pada setiap operasi data. Keempat, pendekatan ini memudahkan agregasi data lintas-tenant untuk kebutuhan analitik dan pelaporan regulatori tanpa memerlukan \textit{cross-database queries} yang kompleks.
+
+\subsection{Row-Level Security}
+
+\textit{Row-Level Security} (RLS) adalah mekanisme basis data yang memungkinkan pembatasan akses ke baris tabel berdasarkan konteks pengguna, seperti identitas tenant dalam lingkungan \textit{multi-tenant} \parencite{multi_tenancy}. RLS bekerja dengan menerapkan \textit{security policies} secara otomatis pada setiap akses ke tabel, menciptakan lapisan pertahanan di level basis data. Dalam implementasi PostgreSQL yang bersifat \textit{database-native}, RLS didefinisikan menggunakan perintah seperti \texttt{ALTER TABLE ... ENABLE ROW LEVEL SECURITY} dan \texttt{CREATE POLICY} untuk mengevaluasi akses berdasarkan konteks tertentu, misalnya \texttt{tenant\_id}.
+
+Keunggulan utama RLS dalam sistem \textit{multi-tenant} adalah penyediaan isolasi data yang lebih kuat dibandingkan pendekatan tradisional menggunakan \texttt{WHERE} clause di tingkat aplikasi. Dengan memindahkan \textit{enforcement} ke \textit{database layer}, RLS mengurangi risiko kesalahan pemrograman yang dapat menyebabkan \textit{cross-tenant data leakage}. RLS didukung oleh berbagai platform basis data modern termasuk PostgreSQL (sejak versi 9.5), meskipun implementasi dapat memperkenalkan \textit{performance overhead} karena setiap \textit{query} harus dievaluasi terhadap \textit{policies} yang ditentukan.
+
+Pada penelitian ini, isolasi data tenant tidak diklaim sebagai PostgreSQL RLS \textit{database-native}, melainkan sebagai mekanisme isolasi berlapis yang diterapkan pada level aplikasi dan repository. IoT Portal menerbitkan token yang memuat \texttt{tenant\_id}, \texttt{role\_id}, dan \texttt{role\_type}. POME Backend kemudian menggunakan claim tersebut sebagai konteks otorisasi melalui middleware \textit{tenant isolation}, pemeriksaan RBAC, dan filter query berbasis \texttt{tenant\_id}. Di sisi PostgreSQL, kolom \texttt{tenant\_id}, indeks, \textit{constraint}, fungsi, dan trigger digunakan untuk mendukung integritas data tenant. Dengan demikian, mekanisme yang diterapkan adalah isolasi data berbasis tenant dari token hingga lapisan data, bukan policy RLS native pada PostgreSQL.
+
+% ============================================================================

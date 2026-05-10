@@ -1,0 +1,63 @@
+\section{Arsitektur Sistem Monitoring POME}
+
+Bagian ini membahas fondasi arsitektur sistem monitoring POME yang menjadi jembatan antara data sensor di lapangan dan platform perangkat lunak yang terkontainerisasi. Fokus pembahasan diarahkan pada layanan \textit{backend}, REST API, komunikasi antar layanan, strategi penyimpanan data, dan komponen pendukung yang diperlukan untuk membangun sistem monitoring multi-service.
+
+\subsection{Backend Service dan REST API}
+
+Sistem monitoring POME memerlukan layanan \textit{backend} yang mampu menerima data sensor, mengelola konfigurasi perangkat, menyediakan data untuk dashboard, serta menghubungkan layanan pendukung seperti \textit{flow-service} dan layanan inferensi ML. Dalam arsitektur aplikasi modern, fungsi tersebut umumnya disediakan melalui REST API karena REST memanfaatkan HTTP sebagai protokol komunikasi standar dan mendukung pemisahan antara klien dan server \parencite{gin_docs_2024}.
+
+Prinsip utama REST mencakup arsitektur \textit{client-server}, komunikasi \textit{stateless}, dan antarmuka seragam (\textit{uniform interface}) melalui metode HTTP standar. Tabel \ref{tab:http_methods} merangkum penggunaan metode HTTP dalam desain RESTful API.
+
+\begin{table}[htbp]
+\centering
+\caption{Metode HTTP dalam RESTful API}
+\label{tab:http_methods}
+\small
+\begin{tabular}{|l|l|l|c|}
+\hline
+\textbf{Method} & \textbf{Operasi CRUD} & \textbf{Contoh Endpoint} & \textbf{Idempotent} \\
+\hline
+GET & Read & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+POST & Create & \texttt{/api/sensors} & Tidak \\
+\hline
+PUT & Update penuh & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+PATCH & Update sebagian & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+DELETE & Delete & \texttt{/api/sensors/\{id\}} & Ya \\
+\hline
+\end{tabular}
+\end{table}
+
+Dalam konteks penelitian ini, REST API digunakan untuk menyediakan endpoint bagi perangkat \textit{edge} atau layanan akuisisi data untuk mengirim data sensor, dashboard untuk membaca data visualisasi, serta pengguna administratif untuk mengelola perangkat, konfigurasi protokol, dan laporan. Dengan desain API yang terstruktur, proses integrasi antar komponen dapat dilakukan secara lebih konsisten dan mudah diuji.
+
+\subsection{Teknologi Implementasi Backend}
+
+Go (Golang) adalah bahasa pemrograman \textit{statically typed} dan \textit{compiled} yang banyak digunakan untuk membangun layanan jaringan karena menghasilkan \textit{single binary}, memiliki \textit{standard library} yang kuat, serta mendukung konkurensi melalui \textit{goroutines} dan \textit{channels} \parencite{geeksforgeeks_golang_2024,distantjob_golang_2025}. Karakteristik ini relevan untuk sistem monitoring IoT karena layanan \textit{backend} perlu menangani banyak permintaan secara paralel, mulai dari ingest data sensor hingga permintaan dashboard.
+
+Gin merupakan \textit{web framework} ringan untuk Go yang menyediakan routing, middleware, validasi JSON, dan manajemen error dengan overhead rendah \parencite{empiree_gin_2024,gin_docs_2024}. Dalam sistem monitoring POME, kombinasi Go dan Gin relevan sebagai fondasi layanan API karena mendukung pengembangan REST API yang ringkas, mudah diuji, dan mudah dikemas menjadi image container untuk deployment.
+
+\subsection{Komunikasi Antar Layanan}
+
+Sistem monitoring modern tidak selalu cukup dibangun sebagai satu aplikasi monolitik. Ketika sistem terdiri dari beberapa layanan, komunikasi antar layanan dapat dilakukan melalui panggilan sinkron seperti HTTP/gRPC maupun komunikasi asinkron berbasis pesan. \textit{Event-Driven Architecture} (EDA) adalah pendekatan desain di mana komponen sistem berkomunikasi dengan memproduksi dan mengonsumsi peristiwa (\textit{events}) daripada selalu memanggil satu sama lain secara langsung \parencite{growin_2025}.
+
+EDA cocok untuk sistem yang memerlukan \textit{loose coupling}, notifikasi, pemrosesan data sensor, dan integrasi antar layanan \parencite{redpanda_2025}. Dalam pola ini, \textit{message broker} bertindak sebagai perantara antara \textit{producer} dan \textit{consumer}. RabbitMQ dan Apache Kafka merupakan contoh broker populer dengan karakteristik berbeda: RabbitMQ unggul pada routing pesan dan jaminan pengiriman, sedangkan Kafka unggul pada \textit{event streaming}, \textit{replay}, dan throughput tinggi \parencite{aws_kafka_rabbitmq_2025,emqx_2023}.
+
+Pada sistem POME, konsep broker dan EDA relevan sebagai dasar teoretis untuk pemrosesan asinkron, notifikasi, dan integrasi layanan jika jumlah sensor atau alur pemrosesan meningkat. Namun, penggunaan broker perlu disesuaikan dengan kebutuhan aktual sistem agar tidak menambah kompleksitas operasional yang tidak diperlukan.
+
+\subsection{Caching dan Optimasi Akses Data}
+
+\textit{Caching} adalah teknik menyimpan data yang sering diakses pada media yang lebih cepat untuk mengurangi latensi dan beban basis data \parencite{eyer_2024}. Pada sistem monitoring, caching dapat digunakan untuk data konfigurasi, daftar perangkat, status terbaru sensor, atau hasil agregasi yang sering diminta oleh dashboard. Strategi umum yang dapat digunakan meliputi \textit{read-through caching}, \textit{write-through caching}, dan \textit{event-based invalidation} \parencite{bytebytego_2025}.
+
+Dalam konteks POME, caching bersifat pendukung terhadap arsitektur sistem, bukan tujuan utama penelitian. Oleh karena itu, pembahasannya diarahkan pada perannya dalam meningkatkan respons aplikasi dan mengurangi beban query, terutama ketika dashboard melakukan pembacaan data secara berulang.
+
+\subsection{Basis Data Relasional dan Time-Series}
+
+Sistem monitoring POME mengelola dua jenis data utama. Jenis pertama adalah data konfigurasi dan manajemen, seperti pengguna, tenant, perangkat, node, protokol, dan aturan akses. Data ini bersifat relasional dan memerlukan integritas referensial. Jenis kedua adalah data telemetri sensor yang bersifat deret waktu, terus bertambah, dan lebih sering ditulis daripada diperbarui. Perbedaan karakteristik tersebut menjadi dasar penggunaan pendekatan \textit{polyglot persistence}.
+
+PostgreSQL cocok digunakan untuk data konfigurasi karena mendukung model relasional, constraint, transaksi ACID, MVCC, indeks, JSONB, dan ekosistem yang matang \parencite{postgresql,pg_percona_2024,pg_tessell_2024}. Sementara itu, InfluxDB dirancang untuk beban kerja \textit{time-series} seperti telemetri sensor karena mengoptimalkan penulisan berurutan, agregasi temporal, retensi data, dan downsampling \parencite{influxdb_intro,influxdb_2024}.
+
+Dengan memisahkan data konfigurasi dan data telemetri, sistem dapat memanfaatkan kekuatan masing-masing teknologi. PostgreSQL menjaga konsistensi data struktural, sedangkan InfluxDB menangani data sensor historis yang volumenya terus bertambah. Pemisahan ini mendukung sistem monitoring POME yang lebih skalabel dan mudah dipelihara.
+
+% ============================================================================

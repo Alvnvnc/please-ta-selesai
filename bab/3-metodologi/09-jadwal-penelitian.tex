@@ -1,0 +1,37 @@
+\section{Ringkasan Pelaksanaan Penelitian}
+
+Pelaksanaan penelitian disusun mengikuti tahapan R\&D dan strategi pengembangan iteratif yang telah dijelaskan sebelumnya. Bagian ini berfungsi sebagai ringkasan alokasi kegiatan pengembangan dan evaluasi yang menjadi dasar dokumentasi pelaksanaan penelitian.
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan Tahapan Pelaksanaan Penelitian}
+\label{tab:gantt-chart}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.2cm}|p{6.5cm}|p{4.2cm}|}
+\hline
+\textbf{Tahap} & \textbf{Kegiatan Utama} & \textbf{Keluaran} \\
+\hline
+Studi literatur dan analisis kebutuhan & Kajian POME, IoT, sensor, arsitektur sistem, container, DevOps, DORA, dan kebutuhan keamanan & Rumusan kebutuhan fungsional dan non-fungsional \\
+\hline
+Perancangan sistem & Perancangan arsitektur, multi-protokol, hybrid database, backend, keamanan, container, Kubernetes, dan CI/CD & Diagram, rancangan API, rancangan database, dan rancangan deployment \\
+\hline
+Iterasi 1: Fondasi sistem & Pengembangan struktur backend, migration awal, PostgreSQL, InfluxDB, dan REST API dasar & Fondasi backend dan database \\
+\hline
+Iterasi 2: Akuisisi sensor & Implementasi multi-protokol, validasi data, penyimpanan time-series, dan metrik protokol & Modul akuisisi data sensor \\
+\hline
+Iterasi 3: Keamanan dan tenant & Integrasi SSO, RBAC, middleware, dan isolasi data berbasis tenant & Modul keamanan dan multi-tenant \\
+\hline
+Iterasi 4: Integrasi layanan & Integrasi flow-service, ML inference, gateway, observability, dan pengujian integrasi & Platform layanan terintegrasi \\
+\hline
+Iterasi 5: DevOps dan Kubernetes & Dockerfile, Docker Compose, GitLab CI/CD, manifest Kubernetes, Kustomize, dan ekspor metrik DORA & Artefak container, deployment, dan data evaluasi DevOps \\
+\hline
+Pengujian dan evaluasi & Pengujian fungsional, protokol, keamanan, unit/integration test, dan evaluasi metrik DevOps & Hasil pengujian dan pembahasan \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+Ringkasan tersebut menunjukkan bahwa pengembangan tidak hanya berfokus pada fitur monitoring, tetapi juga pada kesiapan operasional sistem melalui containerization, deployment Kubernetes, observability, dan pengukuran proses rilis berbasis data pipeline.
+
+% ============================================================================

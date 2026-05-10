@@ -1,34 +1,46 @@
 \chapter{KESIMPULAN DAN SARAN}
 \label{chap:kesimpulan-dan-saran}
 
-% Ubah bagian-bagian berikut dengan isi dari penutup
-
 \section{Kesimpulan}
 \label{sec:kesimpulan}
 
-Berdasarkan hasil pengujian yang \lipsum[1][1-3] sebagai berikut:
+Berdasarkan hasil implementasi dan pengujian sistem monitoring baku mutu POME, diperoleh beberapa kesimpulan sebagai berikut:
 
 \begin{enumerate}[nolistsep]
 
-  \item Pembuatan \lipsum[2][1-3]
+  \item Sistem monitoring POME berhasil dikembangkan menggunakan strategi \textit{Iterative and Incremental Development}. Setiap iterasi menghasilkan \textit{increment} yang dapat ditelusuri, mulai dari fondasi \textit{backend}, akuisisi data multi-protokol, SSO, RBAC, RLS/isolasi data tingkat baris, integrasi \textit{flow-service} dan ML gRPC, hingga migrasi deployment ke Kubernetes.
 
-  \item \lipsum[2][4-6]
+  \item Arsitektur sistem berhasil diimplementasikan sebagai platform \textit{microservices} yang terdiri dari \texttt{pome-be}, \texttt{pome-fe}, \texttt{flow-service}, \texttt{pome-ml-inference}, Kong API Gateway, PostgreSQL, InfluxDB, Redis, MQTT, dan RabbitMQ. Layanan \texttt{pome-be} menerapkan pola \textit{Clean Architecture} dengan pemisahan \textit{data-layer}, \textit{domain-layer}, dan \textit{presentation-layer} sehingga logika bisnis, akses data, dan controller HTTP lebih terstruktur. Isolasi data tenant diterapkan menggunakan claim \texttt{tenant\_id} dari Portal sebagai dasar RBAC dan RLS/isolasi baris pada query serta validasi database.
 
-  \item \lipsum[2][7-10]
+  \item Praktik DevOps berhasil diterapkan melalui Docker, CI/CD, dan manifest Kubernetes berbasis Kustomize. Docker Compose digunakan untuk integrasi lokal, sedangkan Kubernetes digunakan sebagai artefak deployment utama dengan dukungan \textit{rolling update}, \textit{health probe}, konfigurasi resource, \textit{NetworkPolicy}, dan \textit{PodDisruptionBudget} pada overlay produksi.
+
+  \item Evaluasi protokol akuisisi data menunjukkan bahwa CoAP memperoleh nilai \textit{Protocol Quality Score} tertinggi sebesar 68,94 pada agregasi keseluruhan dan masuk kategori \textit{Acceptable}. Pada kondisi terbaik, CoAP juga memperoleh PQS tertinggi sebesar 97,22 dengan rata-rata latensi 66 ms dan P95 latensi 68 ms. Hasil ini menunjukkan bahwa CoAP menjadi protokol paling layak pada data pengujian yang tersedia.
+
+  \item Pengujian keamanan menunjukkan tujuh temuan. Dua temuan, yaitu kredensial bawaan RabbitMQ dan paparan token JWT pada artefak repositori, telah dimitigasi. Temuan aktif yang perlu diprioritaskan adalah konfigurasi CORS pada route terautentikasi, pembatasan percobaan autentikasi gagal, pembaruan dependensi, dan hardening container image serta infrastruktur.
+
+  \item Evaluasi DevOps menggunakan data pipeline menunjukkan 9 deployment sukses dalam periode 7 hari dan rata-rata \textit{Lead Time for Changes} sebesar 26,93 menit. Pengukuran DORA pada penelitian ini masih terbatas pada \textit{Deployment Frequency} dan \textit{Lead Time for Changes}; \textit{Change Failure Rate} dan \textit{Mean Time to Restore} belum dihitung karena belum tersedia data insiden, rollback, dan waktu pemulihan yang terstruktur.
+
+  \item Pengujian unit sudah tersedia pada modul kritis di layanan \texttt{pome-be}, \texttt{flow-service}, \texttt{pome-fe}, dan \texttt{pome-ml-inference}. Namun, artefak coverage yang tersedia menunjukkan cakupan 13,7\% pada \texttt{pome-be} dan 8,7\% pada \texttt{flow-service}, sehingga coverage belum dapat diklaim mencapai target tinggi dan perlu menjadi fokus peningkatan berikutnya.
 
 \end{enumerate}
 
 \section{Saran}
 \label{chap:saran}
 
-Untuk pengembangan lebih lanjut pada \lipsum[1][1-3] antara lain:
+Untuk pengembangan lebih lanjut, terdapat beberapa saran yang dapat dilakukan:
 
 \begin{enumerate}[nolistsep]
 
-  \item Memperbaiki \lipsum[2][1-3]
+  \item Meningkatkan coverage pengujian unit dan integrasi pada layanan utama, khususnya modul yang belum banyak tercakup oleh test. File generated proto, helper, dan mock sebaiknya dikecualikan dari profil coverage agar nilai cakupan lebih representatif terhadap kode aplikasi.
 
-  \item \lipsum[2][4-6]
+  \item Melengkapi pengukuran DORA dengan data \textit{Change Failure Rate} dan \textit{Mean Time to Restore}. Hal ini memerlukan pencatatan insiden, status rollback, waktu deteksi gangguan, waktu mitigasi, dan waktu pemulihan layanan secara terstruktur pada pipeline dan sistem observability.
 
-  \item \lipsum[2][7-10]
+  \item Menindaklanjuti temuan keamanan yang masih aktif dengan membatasi konfigurasi CORS, menerapkan \textit{rate limiting} pada endpoint autentikasi, memperbarui dependensi, memperkuat konfigurasi container image, dan menjalankan pemindaian keamanan otomatis pada setiap perubahan kode.
+
+  \item Mengoptimalkan protokol akuisisi data yang masih berada pada kategori \textit{Failing} atau \textit{Not Recommended}. MQTT perlu dievaluasi dari sisi konfigurasi broker dan mekanisme \textit{acknowledgement}, sedangkan Webserver, WebSocket, dan FCP perlu dianalisis dari sisi koneksi, latensi, retry, dan timeout.
+
+  \item Menguji deployment Kubernetes pada klaster multi-node dengan beban nyata agar fitur \textit{rolling update}, \textit{rollback}, \textit{NetworkPolicy}, \textit{PodDisruptionBudget}, dan HPA dapat dievaluasi tidak hanya dari sisi konfigurasi, tetapi juga dari sisi perilaku operasional saat terjadi gangguan.
+
+  \item Mengembangkan integrasi data SPARING atau format pelaporan regulator agar sistem tidak hanya memantau parameter kualitas air secara internal, tetapi juga dapat mendukung kebutuhan pelaporan eksternal sesuai kebijakan lingkungan yang berlaku.
 
 \end{enumerate}

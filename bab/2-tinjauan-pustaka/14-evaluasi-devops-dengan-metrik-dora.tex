@@ -1,0 +1,55 @@
+\section{Evaluasi DevOps dengan Metrik DORA}
+
+Evaluasi DevOps diperlukan agar penerapan CI/CD tidak hanya dijelaskan sebagai praktik teknis, tetapi juga dapat diukur. Salah satu kerangka pengukuran yang banyak digunakan adalah metrik DORA (\textit{DevOps Research and Assessment}) yang mengukur performa delivery perangkat lunak melalui empat indikator utama \parencite{dora_metrics,devops_edge_cicd}.
+
+\subsection{Deployment Frequency}
+
+\textit{Deployment Frequency} (DF) mengukur seberapa sering organisasi berhasil merilis perubahan perangkat lunak ke lingkungan produksi atau lingkungan target yang didefinisikan secara konsisten. Metrik ini menunjukkan kemampuan tim untuk mengirim perubahan secara rutin dan terkontrol. Secara matematis, DF dapat dirumuskan sebagai:
+
+\begin{equation}
+    DF = \frac{\text{Total deployment berhasil}}{\text{Periode observasi}}
+    \label{eq:df}
+\end{equation}
+
+Dalam penelitian berbasis pipeline, DF dapat dihitung dari jumlah job deployment yang berhasil pada periode tertentu. Agar interpretasinya valid, lingkungan target dan jenis job yang dihitung harus dijelaskan secara eksplisit.
+
+\subsection{Lead Time for Changes}
+
+\textit{Lead Time for Changes} (LTC) mengukur waktu rata-rata dari perubahan kode dibuat hingga perubahan tersebut berhasil masuk ke lingkungan target. Metrik ini menggambarkan kecepatan alur delivery dari commit hingga deployment. Secara matematis, LTC dapat dirumuskan sebagai:
+
+\begin{equation}
+    LTC = \frac{\sum_{i=1}^{n} (t_{\text{deploy}_i} - t_{\text{commit}_i})}{n}
+    \label{eq:ltc}
+\end{equation}
+
+di mana $t_{\text{deploy}_i}$ adalah waktu deployment ke-$i$, $t_{\text{commit}_i}$ adalah waktu commit ke-$i$, dan $n$ adalah jumlah deployment yang diamati. Pada sistem POME, data commit dan deployment dari pipeline CI/CD dapat digunakan untuk menghitung metrik ini.
+
+\subsection{Change Failure Rate}
+
+\textit{Change Failure Rate} (CFR) mengukur persentase perubahan yang menyebabkan kegagalan pada layanan produksi, misalnya insiden layanan, rollback, hotfix, atau degradasi setelah deployment berhasil. Secara matematis, CFR dapat dirumuskan sebagai:
+
+\begin{equation}
+    CFR = \left( \frac{\text{Total perubahan yang menyebabkan gangguan produksi}}{\text{Total perubahan yang dirilis}} \right) \times 100\%
+    \label{eq:cfr}
+\end{equation}
+
+Dalam interpretasi DORA, CFR idealnya dihitung dari data insiden produksi, rollback, hotfix, atau degradasi layanan. Jika data tersebut belum tersedia secara terstruktur, kegagalan job deployment dapat digunakan sebagai indikator proxy kegagalan rollout, tetapi tidak boleh diklaim sebagai CFR produksi penuh. Pembatasan ini penting agar hasil evaluasi tidak melebihi cakupan data yang tersedia.
+
+\subsection{Mean Time to Restore}
+
+\textit{Mean Time to Restore} (MTTR) mengukur waktu rata-rata yang dibutuhkan untuk memulihkan layanan setelah terjadi insiden produksi. Secara matematis, MTTR dapat dirumuskan sebagai:
+
+\begin{equation}
+    MTTR = \frac{\sum_{j=1}^{m} (t_{\text{pulih}_j} - t_{\text{insiden}_j})}{m}
+    \label{eq:mttr}
+\end{equation}
+
+di mana $t_{\text{insiden}_j}$ adalah waktu mulai insiden ke-$j$, $t_{\text{pulih}_j}$ adalah waktu pemulihan insiden ke-$j$, dan $m$ adalah jumlah insiden. MTTR memerlukan pencatatan insiden yang memiliki timestamp mulai dan selesai secara konsisten. Jika data insiden belum dicatat secara durable dari sistem observability, MTTR sebaiknya dinyatakan belum representatif atau tidak tersedia, bukan bernilai nol.
+
+\subsection{Relevansi DORA pada Penelitian}
+
+Dalam penelitian ini, metrik DORA digunakan untuk mengevaluasi efektivitas pendekatan DevOps berdasarkan data yang dihasilkan oleh pipeline CI/CD. \textit{Deployment Frequency} dan \textit{Lead Time for Changes} dapat dihitung langsung dari data pipeline. Sementara itu, CFR dan MTTR perlu dijelaskan sesuai ketersediaan data: CFR dapat disajikan sebagai proxy berbasis failed deployment job jika didefinisikan secara eksplisit, sedangkan MTTR tidak diklaim sebagai metrik produksi jangka panjang apabila data insiden dengan timestamp pemulihan belum tersedia.
+
+Dengan pendekatan tersebut, evaluasi DevOps tetap kuantitatif tetapi tidak membuat klaim yang melampaui bukti. Hal ini penting untuk menjaga validitas laporan, terutama ketika data yang tersedia berasal dari pipeline GitLab dan belum sepenuhnya mencakup incident management produksi.
+
+% ============================================================================

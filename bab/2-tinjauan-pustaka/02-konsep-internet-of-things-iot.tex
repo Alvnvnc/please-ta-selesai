@@ -1,0 +1,67 @@
+\section{IoT dan Sensor untuk Monitoring POME}
+
+Bagian ini menjelaskan konsep teknologi IoT sebagai fondasi akuisisi data pada sistem monitoring POME, mencakup definisi, arsitektur referensi, paradigma \textit{edge computing}, protokol komunikasi, dan keterkaitannya dengan sensor kualitas air.
+
+\subsection{Definisi dan Paradigma IoT}
+
+\textit{Internet of Things} (IoT) adalah paradigma teknologi yang memungkinkan objek fisik dilengkapi dengan sensor, aktuator, dan konektivitas jaringan untuk mengumpulkan dan bertukar data secara otomatis \parencite{edge_computing_iot}. Dalam konteks pemantauan lingkungan, IoT menjembatani dunia fisik (parameter kualitas air) dengan dunia digital (sistem informasi dan pengambilan keputusan).
+
+Konsep fundamental IoT dibangun atas prinsip \textit{ubiquitous computing}, di mana komputasi menyatu dengan lingkungan sehari-hari tanpa memerlukan interaksi eksplisit dari pengguna \parencite{ali_comprehensive_2022}. Evolusi teknologi sensor, mikroprosesor, dan jaringan nirkabel telah memungkinkan realisasi visi ini dalam berbagai domain aplikasi.
+
+\subsection{Arsitektur Referensi IoT}
+
+Arsitektur IoT secara konseptual terdiri dari beberapa lapisan fungsional yang saling terintegrasi \parencite{edge_computing_iot}. Lapisan terbawah adalah \textit{Perception Layer} (Lapisan Persepsi) yang bertanggung jawab atas interaksi langsung dengan lingkungan fisik melalui sensor dan aktuator, di mana sensor mengkonversi besaran fisik seperti suhu, pH, dan konduktivitas menjadi sinyal elektrik yang dapat diproses secara digital. Di atasnya terdapat \textit{Network Layer} (Lapisan Jaringan) yang menangani transmisi data dari perangkat sensor ke sistem pemrosesan dengan protokol komunikasi yang dapat bervariasi dari jaringan area lokal seperti WiFi dan Ethernet hingga jaringan area luas berdaya rendah seperti LoRaWAN dan NB-IoT. Selanjutnya, \textit{Processing Layer} (Lapisan Pemrosesan) melakukan agregasi, transformasi, dan analisis data yang dapat dilakukan di tepi jaringan (\textit{edge computing}) atau di pusat data (\textit{cloud computing}). Lapisan teratas adalah \textit{Application Layer} (Lapisan Aplikasi) yang menyediakan antarmuka bagi pengguna akhir untuk memvisualisasikan data, mengonfigurasi sistem, dan menerima notifikasi.
+
+\subsection{Paradigma Edge Computing}
+
+\textit{Edge Computing} merupakan paradigma pemrosesan data yang mendistribusikan komputasi dari pusat data terpusat ke tepi jaringan, lebih dekat dengan sumber data \parencite{edge_computing_iot}. Paradigma ini muncul sebagai respons terhadap keterbatasan arsitektur \textit{cloud-centric} dalam menangani aplikasi IoT yang sensitif terhadap latensi.
+
+Keuntungan teoretis dari \textit{edge computing} mencakup beberapa aspek penting. Pertama, terdapat pengurangan latensi karena pemrosesan lokal menghilangkan \textit{round-trip time} ke \textit{cloud}, memungkinkan respons dalam skala milidetik untuk aplikasi kritis. Kedua, efisiensi \textit{bandwidth} tercapai karena hanya data yang telah diagregasi atau anomali yang dikirim ke \textit{cloud}, sehingga mengurangi beban jaringan. Ketiga, operasi \textit{offline} memungkinkan sistem tetap berfungsi meskipun koneksi ke \textit{cloud} terputus sementara. Keempat, privasi data terjaga karena data sensitif dapat diproses secara lokal tanpa perlu ditransmisikan ke pihak ketiga \parencite{edge_computing_iot,iot_architecture}.
+
+Riset menunjukkan bahwa model \textit{Machine Learning} ringan kini dapat dijalankan langsung di perangkat \textit{edge} untuk mengklasifikasikan kualitas air secara \textit{real-time} \parencite{edge_ml}. Dalam konteks sistem monitoring lingkungan industri, perangkat \textit{edge} seperti Raspberry Pi dapat berperan sebagai \textit{node edge computing} yang menjalankan fungsi pemrosesan data dan pengendalian aktuator secara lokal. Pendekatan ini memindahkan sebagian beban komputasi dari server ke sisi tepi jaringan sehingga keputusan terkait monitoring dan kontrol proses dapat diambil secara cepat tanpa sepenuhnya bergantung pada koneksi jaringan \parencite{edge_preprocessing,flolive_iot_layers}.
+
+\textbf{Fungsi Pemrosesan Data di Sisi Edge}
+
+Perangkat \textit{edge} dalam sistem monitoring berperan mengelola arus data sensor yang dikirim oleh node-node sensor. Fungsi utama \textit{edge processing} meliputi beberapa aspek penting \parencite{edge_preprocessing,synchronized_sensor_data}. Aspek pertama adalah \textit{filtering} dan validasi data, di mana data yang diterima diparsing dan diperiksa untuk mendeteksi nilai tidak valid seperti \textit{NaN}, format yang tidak sesuai, atau nilai di luar rentang fisik sensor. Data yang tidak lolos validasi dapat dibuang atau ditandai sebagai error sehingga tidak mengganggu proses analisis di lapisan pemrosesan berikutnya. Aspek kedua adalah kalibrasi dan penyesuaian \textit{real-time}, di mana perangkat \textit{edge} menerapkan \textit{offset} dan faktor kalibrasi tertentu untuk mengoreksi pembacaan sensor sehingga nilai yang tersimpan sudah dalam bentuk yang terkompensasi dan lebih mendekati kondisi sebenarnya di lapangan \parencite{sensor_calibration,water_quality_sampling}. Aspek ketiga adalah agregasi multi-sumber, di mana data dari beberapa node sensor digabungkan menjadi satu \textit{frame} terstruktur berdasarkan \textit{timestamp} sehingga setiap rekaman berisi satu set lengkap parameter dari seluruh sensor yang aktif \parencite{wsn_iot_sensor}. Aspek keempat adalah pencatatan terstruktur di sisi \textit{edge} dengan mekanisme \textit{local buffering} sehingga sistem tetap memiliki jejak data lengkap meskipun koneksi ke server mengalami gangguan sementara \parencite{edge_device_wq}.
+
+Dengan demikian, perangkat \textit{edge} tidak hanya berfungsi sebagai jembatan komunikasi, tetapi juga sebagai \textit{preprocessing node} yang memastikan kualitas dan konsistensi data sebelum dikirim ke \textit{backend} \parencite{iot_architecture,edge_computing_iot}.
+
+\textbf{Fungsi Pengendalian Aktuator di Sisi Edge}
+
+Selain pemrosesan data, perangkat \textit{edge} juga dapat mengimplementasikan fungsi kontrol aktuator secara \textit{real-time}. Dalam sistem pengolahan limbah, fungsi ini mencakup pengoperasian pompa dan aerator pada beberapa kanal proses melalui \textit{local decision making} berdasarkan jadwal dan parameter proses \parencite{edge_computing_iot,plc_scada_wastewater}. Fungsi utama \textit{edge control} meliputi beberapa kapabilitas krusial. Kapabilitas pertama adalah pengambilan keputusan lokal berbasis jadwal, di mana perangkat \textit{edge} menyimpan jadwal distribusi dan skenario operasi kemudian mengeksekusinya secara mandiri berdasarkan waktu sistem, sehingga mengurangi latensi dan ketergantungan pada koneksi jaringan untuk operasi rutin. Kapabilitas kedua adalah \textit{control loop multi-channel} yang memungkinkan pengendalian beberapa kanal aktuator secara otomatis dengan logika kontrol yang telah ditentukan \parencite{scada_wastewater}. Kapabilitas ketiga adalah perhitungan distribusi yang optimal di sisi lokal sehingga penjadwalan dapat disesuaikan secara dinamis tanpa melibatkan server \parencite{rockwell_edge_preprocessing}. Kapabilitas keempat adalah kontrol \textit{real-time} dengan \textit{timing} presisi dalam skala detik untuk menjaga kondisi proses tetap stabil.
+
+\textbf{Posisi Edge Computing dalam Arsitektur Sistem IoT}
+
+Dalam arsitektur sistem IoT industri, perangkat \textit{edge} berperan sebagai \textit{node} yang menggabungkan fungsi \textit{data preprocessing} dan \textit{local control}, sementara server terpusat tetap menangani penyimpanan jangka panjang, analitik lanjut, dan \textit{training} model ML. Pendekatan ini sejalan dengan praktik \textit{edge computing} pada sistem IoT industri, di mana pemrosesan yang berkaitan dengan kualitas data dan kontrol \textit{real-time} dilakukan di tepi jaringan, sedangkan komputasi yang lebih berat dan analitik historis dijalankan di \textit{cloud} atau server terpusat \parencite{iot_architecture,flolive_iot_layers}. Dengan demikian, sebagian fungsi pemrosesan dan pengambilan keputusan dipindahkan ke sisi \textit{edge} sehingga sistem mampu merespons dinamika proses secara cepat dan tetap beroperasi meskipun koneksi ke server tidak selalu stabil.
+
+\subsection{Protokol Komunikasi IoT}
+
+Pemilihan protokol komunikasi sangat mempengaruhi efisiensi dan keandalan sistem IoT \parencite{iot_architecture}. Sistem monitoring berbasis sensor tidak selalu cukup dilayani oleh satu protokol, karena karakteristik perangkat lapangan dapat berbeda dari sisi kemampuan komputasi, pola pengiriman data, stabilitas jaringan, dan kebutuhan latensi. Oleh karena itu, pendekatan \textit{multi-protocol} digunakan untuk memungkinkan \textit{backend} mengambil atau menerima data sensor melalui beberapa jalur komunikasi yang disesuaikan dengan kondisi perangkat. Tabel \ref{tab:protokol_iot} merangkum karakteristik protokol yang umum digunakan pada sistem monitoring dan relevan dengan rancangan sistem POME.
+
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Protokol Komunikasi IoT}
+\label{tab:protokol_iot}
+\small
+\begin{tabular}{|l|c|c|c|p{4cm}|}
+\hline
+\textbf{Protokol} & \textbf{Transport} & \textbf{Overhead} & \textbf{QoS} & \textbf{Use Case} \\
+\hline
+HTTP/Webserver & TCP & Tinggi & -- & Request-response, API standar, polling sensor \\
+\hline
+MQTT & TCP & Rendah & 0,1,2 & Publish-subscribe, sensor telemetry \\
+\hline
+CoAP & UDP & Sangat Rendah & -- & Perangkat constraint, low-power \\
+\hline
+WebSocket & TCP & Rendah & -- & Real-time bidirectional, dashboard \\
+\hline
+FCP & TCP & Sangat Rendah & -- & Protokol biner low-latency untuk baca/tulis data sensor dan kontrol \\
+\hline
+\end{tabular}
+\end{table}
+
+Dalam konteks sistem monitoring POME, istilah HTTP/Webserver merujuk pada Raspberry Pi atau perangkat \textit{edge} yang menyediakan \textit{endpoint} HTTP untuk dibaca oleh \textit{backend}. Protokol ini sesuai untuk perangkat yang sudah memiliki \textit{web server} internal dan membutuhkan pola \textit{request-response}. MQTT digunakan untuk skenario \textit{publish-subscribe}, yaitu ketika perangkat sensor mengirim data ke \textit{broker} dan \textit{backend} berlangganan pada \textit{topic} tertentu. WebSocket digunakan untuk koneksi dua arah yang persisten, baik untuk mode \textit{subscribe} maupun \textit{request-response}. CoAP digunakan pada perangkat IoT terbatas sumber daya karena memanfaatkan UDP dan memiliki overhead rendah. FCP (\textit{Fast Control Protocol}) digunakan sebagai protokol biner berbasis TCP untuk komunikasi berlatensi rendah, terutama pada kebutuhan baca/tulis data sensor atau kontrol yang membutuhkan format pesan ringkas.
+
+Pendekatan \textit{multi-protocol} mengabstraksikan perbedaan teknis setiap protokol melalui lapisan adaptor. Dengan cara ini, proses bisnis di \textit{backend} tidak bergantung langsung pada detail transport seperti HTTP, MQTT, WebSocket, FCP, atau CoAP. Semua hasil komunikasi dinormalisasi menjadi struktur data sensor yang sama sebelum divalidasi dan disimpan ke basis data deret waktu. Model ini meningkatkan fleksibilitas integrasi perangkat, karena perangkat baru dapat menggunakan protokol yang paling sesuai tanpa mengubah alur penyimpanan dan analisis data di lapisan aplikasi.
+
+% ============================================================================

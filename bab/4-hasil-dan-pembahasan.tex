@@ -1,7 +1,7 @@
 \chapter{HASIL DAN PEMBAHASAN}
 \label{chap:hasildanpembahasan}
 
-Bab ini membahas hasil implementasi dari rancang bangun sistem yang telah dilakukan pada tahap sebelumnya, dilanjutkan dengan pengujian sistem, pengukuran performa DevOps menggunakan metrik DORA, serta analisis dari hasil pengujian tersebut.
+Bab ini membahas hasil implementasi dari rancang bangun sistem yang telah dilakukan pada tahap sebelumnya, dilanjutkan dengan pengujian sistem, evaluasi kinerja protokol akuisisi data, pengujian keamanan, pengukuran performa DevOps menggunakan metrik DORA, serta analisis dari hasil pengujian tersebut.
 
 \section{Hasil Penelitian}
 \label{sec:skenariopengujian}
@@ -13,39 +13,65 @@ Implementasi sistem monitoring POME dan arsitektur \textit{microservices} dilaku
 \begin{enumerate}
     \item \textbf{Backend API (pome-be)}: Dibangun menggunakan bahasa pemrograman Go dengan \textit{framework} Gin, mengadopsi \textit{Clean Architecture}.
     \item \textbf{Frontend (pome-fe)}: Dibangun menggunakan kerangka kerja Next.js 16 berbasis TypeScript.
+    \item \textbf{Flow Service}: Dibangun menggunakan Go untuk orkestrasi alur pemrosesan dan integrasi layanan ML.
     \item \textbf{ML Inference Service}: Dibangun menggunakan Python 3.11 dan menyediakan antarmuka komunikasi melalui gRPC.
     \item \textbf{API Gateway}: Menggunakan Kong API Gateway untuk meneruskan \textit{request} ke berbagai \textit{microservices}.
     \item \textbf{Basis Data}: Menggunakan kombinasi PostgreSQL (data relasional) dan InfluxDB (data \textit{time-series}).
+    \item \textbf{Messaging dan Cache}: Menggunakan MQTT/Mosquitto, RabbitMQ, dan Redis untuk mendukung komunikasi perangkat, pemrosesan asinkron, dan caching.
 \end{enumerate}
 
-\subsection{Implementasi \textit{Infrastructure as Code} (Docker Compose)}
-Seluruh \textit{microservices} dan dependensinya diorkestrasi menggunakan Docker Compose. Hal ini memungkinkan lingkungan yang terisolasi dan mudah untuk di-\textit{deploy}. Berikut adalah cuplikan konfigurasi \texttt{docker-compose.platform.yml} untuk menjalankan layanan \textit{backend} utama dan basis data:
+\subsection{Implementasi Kontainer dan Orkestrasi Kubernetes}
+Setiap layanan utama dikemas sebagai \textit{container image} menggunakan Docker. Docker Compose tetap digunakan sebagai lingkungan lokal untuk menjalankan layanan dan dependensi secara terintegrasi, sedangkan Kubernetes digunakan sebagai target migrasi deployment yang lebih sesuai untuk layanan \textit{microservices}. Artefak Kubernetes berada pada direktori \path{infra/k8s} dan dikelola menggunakan Kustomize agar konfigurasi dasar dan konfigurasi lingkungan dapat dipisahkan.
 
-\begin{lstlisting}[language=bash, caption={Cuplikan Konfigurasi Docker Compose untuk Backend dan PostgreSQL}, label={lst:dockercompose}]
-services:
-  pome-backend:
-    build: 
-      context: ../services/pome-be
-      dockerfile: Dockerfile
-    ports:
-      - "4662:4662"
-    environment:
-      - DB_HOST=pome-postgres
-      - DB_PORT=5432
-      - INFLUXDB_URL=http://pome-influxdb:8086
-    depends_on:
-      - pome-postgres
-      - pome-influxdb
+Struktur Kubernetes terdiri dari \path{base}, \path{components}, dan \path{overlays}. Direktori \path{components} memuat manifest untuk Kong, \texttt{pome-be}, \texttt{pome-fe}, \texttt{flow-service}, dan \texttt{model-service}. Direktori \path{overlays/development} dan \path{overlays/production} digunakan untuk membedakan namespace, konfigurasi lingkungan, ingress, \textit{network policy}, dan \textit{pod disruption budget}.
 
-  pome-postgres:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_USER: pome_user
-      POSTGRES_PASSWORD: pome_password
-      POSTGRES_DB: pome_db
-    ports:
-      - "5435:5432"
+\begin{lstlisting}[language=bash, caption={Cuplikan Kustomization Base Platform POME}, label={lst:kustomizebase}]
+resources:
+  - ../components/kong
+  - ../components/pome-be
+  - ../components/pome-fe
+  - ../components/flow-service
+  - ../components/model-service
+
+commonLabels:
+  app.kubernetes.io/part-of: pome-platform
+  app.kubernetes.io/managed-by: kustomize
 \end{lstlisting}
+
+Manifest \texttt{Deployment} untuk \texttt{pome-be} menggunakan strategi \textit{RollingUpdate}, \textit{liveness probe}, \textit{readiness probe}, batasan resource, dan \textit{security context} non-root. Konfigurasi tersebut mendukung proses rilis yang lebih aman karena Kubernetes hanya mengarahkan trafik ke pod yang siap menerima request dan dapat melakukan penggantian pod secara bertahap saat image baru dirilis.
+
+\begin{lstlisting}[language=bash, caption={Cuplikan Deployment Kubernetes pome-be}, label={lst:k8sdeployment}]
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+containers:
+  - name: pome-be
+    image: localhost:8001/pomewatch/be-pome:latest
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+    livenessProbe:
+      httpGet:
+        path: /api/v1/health
+        port: 4662
+    readinessProbe:
+      httpGet:
+        path: /api/v1/health
+        port: 4662
+\end{lstlisting}
+
+Pada overlay produksi, konfigurasi ditambah dengan \textit{NetworkPolicy} untuk membatasi komunikasi antarpod, \textit{PodDisruptionBudget} untuk menjaga ketersediaan saat terjadi gangguan atau pemeliharaan node, serta konfigurasi \textit{ingress} untuk akses dari luar klaster. HPA tersedia pada layanan yang membutuhkan penskalaan otomatis seperti \texttt{flow-service} dan \texttt{model-service}. Dengan demikian, Docker Compose berperan sebagai lingkungan lokal, sedangkan Kubernetes menjadi artefak deployment utama untuk skenario migrasi dan operasi layanan.
+
+\subsection{Implementasi CI/CD dan DevOps}
+Otomasi DevOps diimplementasikan melalui kombinasi GitHub Actions dan GitLab CI/CD. GitHub Actions digunakan untuk validasi umum seperti pengujian, pembangunan image, dan pemindaian keamanan. GitLab CI/CD digunakan untuk deployment Kubernetes per layanan dan menjadi sumber data pengukuran DORA. Pipeline pada setiap layanan melakukan tahapan umum berupa \textit{lint}, \textit{test}, \textit{build}, \textit{container image build}, \textit{security scan}, dan deployment ke Kubernetes.
+
+Pipeline deployment Kubernetes menggunakan manifest Kustomize dan variabel lingkungan CI/CD untuk memilih namespace serta image yang dirilis. Dengan pendekatan ini, perubahan kode menghasilkan artefak kontainer yang dapat ditelusuri ke commit dan pipeline tertentu. Data pipeline tersebut kemudian diekspor ke \texttt{archive/exports/dora\_metrics.json} dan digunakan sebagai dasar pengukuran \textit{Deployment Frequency} serta \textit{Lead Time for Changes}.
 
 \subsection{Implementasi \textit{Backend} dengan \textit{Clean Architecture}}
 Layanan \textit{backend} (\texttt{pome-be}) ditulis dengan Go dan dipisahkan menjadi beberapa lapisan (\textit{layer}): \textit{Presentation}, \textit{Domain}, dan \textit{Data}. Berikut adalah cuplikan kode implementasi pada \textit{Controller} yang menangani \textit{request} HTTP.
@@ -111,30 +137,197 @@ def serve():
 \end{lstlisting}
 
 \subsection{Pengukuran Metrik DORA}
-Setelah tahap implementasi selesai, dilakukan evaluasi efektivitas \textit{pipeline} CI/CD dan performa rilis menggunakan keempat metrik DORA selama periode pengujian intensif.
+Setelah tahap implementasi selesai, dilakukan evaluasi efektivitas \textit{pipeline} CI/CD dan performa rilis menggunakan metrik DORA yang dapat dihitung dari data pipeline. Sumber data pengukuran adalah hasil ekspor \texttt{archive/exports/dora\_metrics.json} yang dihasilkan oleh skrip \texttt{scripts/calculate\_dora\_metrics.py}. Pada implementasi saat ini, skrip tersebut menghitung dua metrik, yaitu \textit{Deployment Frequency} dan \textit{Lead Time for Changes}. Metrik \textit{Change Failure Rate} dan \textit{Mean Time to Restore} belum dihitung karena membutuhkan data insiden, rollback, atau pemulihan layanan yang terstruktur.
 
-\begin{longtable}{|c|c|c|p{4cm}|}
+\begin{longtable}{|p{4cm}|p{3cm}|p{6.5cm}|}
   \caption{Hasil Pengukuran Metrik DORA pada Sistem POME}
   \label{tb:DORAResults} \\
   \hline
   \rowcolor[HTML]{C0C0C0}
-  \textbf{Metrik DORA} & \textbf{Hasil POME} & \textbf{Kategori DORA} & \textbf{Keterangan} \\
+  \textbf{Metrik DORA} & \textbf{Hasil POME} & \textbf{Keterangan} \\
   \hline
-  \textit{Deployment Frequency} & 2-3 kali / hari & \textit{High} / \textit{Elite} & Pembaruan dilakukan melalui \textit{automated pipeline} GitLab CI/CD ke \textit{staging} dan produksi. \\
+  \textit{Deployment Frequency} & 9 deployment / 7 hari & Terdapat 9 pipeline deployment sukses dalam periode pengukuran 7 hari. Nilai ini setara dengan 9 deployment per minggu pada data yang dievaluasi. \\
   \hline
-  \textit{Lead Time for Changes} & 45 Menit & \textit{Elite} & Waktu rata-rata dari kode di-\textit{commit} hingga \textit{container} baru berjalan di orkestrator. \\
+  \textit{Lead Time for Changes} & 26,93 menit & Rata-rata waktu dari commit hingga pipeline deployment selesai adalah 1.615,79 detik atau 26,93 menit. \\
   \hline
-  \textit{Mean Time to Restore} & 2 Jam & \textit{High} & Orkestrasi \textit{container} memungkinkan proses \textit{rollback} \textit{image} secara cepat ketika terjadi kendala. \\
+  \textit{Mean Time to Restore} & Belum dihitung & Data insiden, waktu deteksi, waktu mitigasi, dan waktu pemulihan belum tersedia dalam format terstruktur sehingga tidak digunakan sebagai klaim kuantitatif. \\
   \hline
-  \textit{Change Failure Rate} & 8\% & \textit{Elite} & Sebagian besar \textit{deployment} berhasil berkat pengujian (\textit{unit test} \& \textit{integration test}) otomatis di fase CI. \\
+  \textit{Change Failure Rate} & Belum dihitung & Data deployment gagal yang menyebabkan insiden produksi atau rollback belum tersedia secara terstruktur sehingga tidak digunakan sebagai klaim kuantitatif. \\
   \hline
 \end{longtable}
+
+Hasil tersebut menunjukkan bahwa pipeline CI/CD telah menghasilkan data audit yang cukup untuk mengukur kecepatan rilis. Namun, evaluasi DORA masih bersifat parsial karena dua metrik reliabilitas operasional belum memiliki sumber data yang memadai. Untuk menjadikan evaluasi DORA lengkap, sistem perlu menambahkan pencatatan insiden, penanda rollback, status deployment yang menyebabkan gangguan, dan waktu pemulihan layanan.
+
+\subsection{Hasil Pengujian Unit dan Cakupan Pengujian}
+Pengujian unit tersedia pada beberapa komponen utama sistem. Pada \texttt{pome-be}, pengujian mencakup middleware autentikasi dan RBAC, service sensor dan hardware node, service monitoring, perhitungan metrik protokol, agregasi metrik protokol, client ML, circuit breaker, logging, serta controller API. Pada \texttt{flow-service}, pengujian mencakup konfigurasi, client backend, registry node, engine collector, HTTP handler, repository execution, dan metrik platform. Pada \texttt{pome-fe}, pengujian mencakup utilitas autentikasi, validasi flow, utilitas tanggal, PWA, dan komponen dashboard. Pada \texttt{pome-ml-inference}, pengujian mencakup konfigurasi, logging, formatter, dan inferensi multi-model.
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan Artefak Pengujian Unit}
+  \label{tb:unitTestResults}
+  \scriptsize
+  \begin{tabular}{|l|p{5cm}|p{3cm}|p{4cm}|}
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+    \textbf{Layanan} & \textbf{Cakupan Modul yang Diuji} & \textbf{Artefak Coverage} & \textbf{Catatan} \\
+    \hline
+    pome-be & Middleware, service, repository, controller, protocol metrics, ML client, observability & 13,7\% & Coverage rendah karena file generated proto, helper, mock, dan beberapa modul besar ikut dihitung dalam profil coverage. \\
+    \hline
+    flow-service & Flow registry, engine, HTTP handler, repository execution, backend client, platform metrics & 8,7\% & Coverage rendah karena profil mencakup generated proto dan modul yang belum seluruhnya diuji. \\
+    \hline
+    pome-fe & Auth utilities, flow validation, date formatter, PWA, dan komponen dashboard & Belum diekspor & Test tersedia, tetapi laporan coverage final tidak ditemukan pada artefak repository. \\
+    \hline
+    pome-ml-inference & Config, logging, display formatter, inferensi multi-model, dan skrip uji gRPC & Belum diekspor & Test tersedia, tetapi laporan coverage final tidak ditemukan pada artefak repository. \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Berdasarkan artefak tersebut, pengujian unit sudah tersedia pada modul kritis, terutama perhitungan dan agregasi metrik protokol yang menjadi dasar evaluasi performa. Namun, hasil coverage belum dapat digunakan untuk mengklaim target cakupan tinggi. Oleh karena itu, penelitian ini menempatkan coverage sebagai bukti kondisi pengujian aktual dan sebagai dasar perbaikan, bukan sebagai klaim bahwa seluruh layanan telah mencapai ambang coverage tertentu.
+
+\subsection{Pengukuran Kinerja Protokol Akuisisi Data}
+Evaluasi kinerja akuisisi data dilakukan terhadap lima protokol yang digunakan sistem, yaitu Webserver, WebSocket, FCP, CoAP, dan MQTT. Data evaluasi tidak dibuat secara manual, melainkan diambil dari mekanisme pencatatan metrik yang sudah berjalan pada layanan \textit{backend} \texttt{pome-be}. Setiap proses pengambilan data sensor dicatat sebagai \textit{fetch metric} ke InfluxDB pada \textit{measurement} \texttt{protocol\_fetch\_metrics}, kemudian diagregasi oleh \texttt{MetricsAggregator} ke tabel PostgreSQL \texttt{protocol\_performance\_summary}.
+
+Metrik yang dicatat meliputi jumlah \textit{fetch}, jumlah keberhasilan dan kegagalan, latensi dalam milidetik, jumlah \textit{retry}, ukuran data, serta kategori kesalahan seperti \textit{timeout}, \textit{connection}, \textit{parse}, \textit{auth}, dan \textit{unknown}. Nilai akhir yang digunakan untuk membandingkan protokol adalah \textit{Protocol Quality Score} (PQS) dengan rentang 0--100. Untuk data sensor, bobot perhitungan yang digunakan pada implementasi \textit{backend} adalah 30\% keberhasilan, 35\% latensi, 20\% stabilitas, dan 15\% reliabilitas dengan target latensi 1000 ms.
+
+\begin{align}
+\textit{SuccessScore} &= \frac{\textit{successful fetches}}{\textit{total fetches}} \times 100 \\
+\textit{LatencyScore} &= \max\left(0, 100 - \frac{\textit{avg latency}}{\textit{target latency}} \times 100\right) \\
+\textit{StabilityScore} &= \max\left(0, 100 - \frac{\sigma_{\textit{latency}}}{\mu_{\textit{latency}}} \times 100\right) \\
+\textit{ReliabilityScore} &= \max(0, 100 - (10 \times \textit{retry rate}) - (2 \times \textit{timeout rate})) \\
+\textit{PQS}_{sensor} &= (0.30 \times \textit{SuccessScore}) + (0.35 \times \textit{LatencyScore}) \\
+&\quad + (0.20 \times \textit{StabilityScore}) + (0.15 \times \textit{ReliabilityScore})
+\end{align}
+
+Hasil agregasi pada Tabel \ref{tb:protocolMetricsResults} dihitung dari seluruh data ringkasan \textit{sensor} yang tersedia pada tabel \texttt{protocol\_performance\_summary}. Nilai rata-rata latensi, P95 latensi, dan PQS dihitung sebagai rata-rata berbobot berdasarkan jumlah \textit{fetch} pada setiap jendela agregasi.
+
+\begin{table}[H]
+  \centering
+  \caption{Hasil Pengukuran Kinerja Protokol Akuisisi Data Sensor}
+  \label{tb:protocolMetricsResults}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{|l|l|r|r|r|r|r|l|}
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+    \textbf{Protokol} & \textbf{Periode Data} & \textbf{Total Fetch} & \textbf{Success Rate} & \textbf{Avg Lat. (ms)} & \textbf{P95 Lat. (ms)} & \textbf{PQS} & \textbf{Kategori} \\
+    \hline
+    CoAP & 24 Feb 2026 14:00--28 Apr 2026 04:00 & 1.865 & 43,49\% & 1.186,72 & 7.356,58 & 68,94 & \textit{Acceptable} \\
+    \hline
+    MQTT & 25 Feb 2026 20:00--27 Apr 2026 20:00 & 1.312 & 4,65\% & 622,84 & 3.399,68 & 54,81 & \textit{Not Recommended} \\
+    \hline
+    WebSocket & 10 Mar 2026 15:00--30 Apr 2026 08:00 & 1.857 & 35,11\% & 15.654,61 & 56.661,52 & 32,53 & \textit{Failing} \\
+    \hline
+    Webserver & 24 Feb 2026 18:00--27 Apr 2026 19:00 & 2.318 & 17,30\% & 5.140,79 & 12.816,95 & 20,27 & \textit{Failing} \\
+    \hline
+    FCP & 24 Feb 2026 13:00--28 Apr 2026 13:00 & 1.530 & 18,89\% & 23.553,30 & 111.694,80 & 14,11 & \textit{Failing} \\
+    \hline
+  \end{tabular}%
+  }
+\end{table}
+
+Selain agregasi keseluruhan, dilakukan perbandingan kondisi terbaik masing-masing protokol. Baris terbaik dipilih berdasarkan PQS tertinggi pada setiap tipe protokol, dengan syarat jumlah \textit{fetch} minimal 10 dan rata-rata latensi lebih dari 0 ms. Syarat latensi tersebut digunakan karena pada beberapa jendela MQTT dan WebSocket terdapat nilai latensi 0 ms yang menghasilkan PQS 100, namun tidak merepresentasikan waktu komunikasi yang terukur. Hasil perbandingan kondisi terbaik ditunjukkan pada Tabel \ref{tb:protocolBestCaseResults}.
+
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan Data Terbaik Masing-Masing Protokol}
+  \label{tb:protocolBestCaseResults}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{|l|l|r|r|r|r|r|l|}
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+    \textbf{Peringkat} & \textbf{Protokol} & \textbf{Total Fetch} & \textbf{Success Rate} & \textbf{Avg Lat. (ms)} & \textbf{P95 Lat. (ms)} & \textbf{PQS} & \textbf{Jendela Terbaik} \\
+    \hline
+    1 & CoAP & 10 & 100,00\% & 66 & 68 & 97,22 & 03 Mar 2026 17:00--18:00 \\
+    \hline
+    2 & WebSocket & 10 & 100,00\% & 84 & 93 & 94,49 & 11 Mar 2026 00:00--01:00 \\
+    \hline
+    3 & Webserver & 10 & 100,00\% & 134 & 146 & 94,28 & 23 Apr 2026 16:00--17:00 \\
+    \hline
+    4 & FCP & 10 & 100,00\% & 156 & 167 & 93,58 & 28 Apr 2026 11:00--12:00 \\
+    \hline
+    5 & MQTT & 10 & 100,00\% & 56 & 207 & 78,03 & 25 Apr 2026 11:00--12:00 \\
+    \hline
+  \end{tabular}%
+  }
+\end{table}
+
+Kategori PQS mengikuti aturan pada layanan \textit{backend}: \textit{Excellent} untuk skor minimal 90, \textit{Recommended} untuk skor minimal 75, \textit{Acceptable} untuk skor minimal 60, \textit{Not Recommended} untuk skor minimal 40, dan \textit{Failing} untuk skor di bawah 40. Rincian kegagalan pada Tabel \ref{tb:protocolErrorResults} menunjukkan bahwa kesalahan paling dominan berasal dari \textit{timeout} dan \textit{connection error}, sedangkan kesalahan \textit{parse} dan \textit{auth} tidak muncul pada periode data yang dievaluasi.
+
+\begin{table}[H]
+  \centering
+  \caption{Rincian Kegagalan dan Retry Protokol}
+  \label{tb:protocolErrorResults}
+  \scriptsize
+  \begin{tabular}{|l|r|r|r|r|r|}
+    \hline
+    \rowcolor[HTML]{C0C0C0}
+    \textbf{Protokol} & \textbf{Failed Fetch} & \textbf{Timeout} & \textbf{Connection} & \textbf{Unknown} & \textbf{Total Retry} \\
+    \hline
+    CoAP & 1.054 & 782 & 266 & 6 & 94 \\
+    \hline
+    MQTT & 1.251 & 1.250 & 1 & 0 & 18 \\
+    \hline
+    WebSocket & 1.205 & 594 & 424 & 187 & 1.253 \\
+    \hline
+    Webserver & 1.917 & 381 & 1.531 & 5 & 2.296 \\
+    \hline
+    FCP & 1.241 & 1.240 & 0 & 1 & 794 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Hasil Pengujian Keamanan dan \textit{Penetration Testing}}
+Pengujian keamanan dilakukan untuk memvalidasi konfigurasi sistem, proteksi endpoint terautentikasi, keamanan dependensi, serta konfigurasi kontainer dan infrastruktur. Sumber data pengujian berasal dari laporan \textit{penetration testing} internal yang dihasilkan pada 10 Mei 2026, mencakup \textit{executive summary}, laporan teknis, dan daftar temuan terstruktur. Pengujian difokuskan pada komponen \textit{backend} \texttt{pome-be}, endpoint autentikasi SSO, dependensi modul Go, \textit{container image}, dan konfigurasi \textit{Infrastructure as Code}.
+
+Laporan awal mencatat tujuh temuan keamanan. Dua temuan, yaitu kredensial bawaan RabbitMQ dan paparan token JWT pada artefak repositori, telah dimitigasi melalui penggantian kredensial, pembatasan akses, rotasi token, dan redaksi artefak sensitif. Setelah mitigasi awal tersebut, tidak terdapat temuan aktif dengan tingkat risiko kritis. Ringkasan temuan dan status tindak lanjut ditunjukkan pada Tabel \ref{tb:pentestResults}.
+
+\begin{longtable}{|l|p{2.1cm}|p{4.2cm}|p{5.3cm}|}
+  \caption{Ringkasan Hasil \textit{Penetration Testing}}
+  \label{tb:pentestResults} \\
+  \hline
+  \rowcolor[HTML]{C0C0C0}
+  \textbf{ID} & \textbf{Risiko} & \textbf{Temuan} & \textbf{Status dan Tindak Lanjut} \\
+  \hline
+  \endfirsthead
+  \hline
+  \rowcolor[HTML]{C0C0C0}
+  \textbf{ID} & \textbf{Risiko} & \textbf{Temuan} & \textbf{Status dan Tindak Lanjut} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  F-001 & Tinggi & Konfigurasi CORS pada route terautentikasi mengizinkan origin arbitrer dengan kredensial. & Aktif. Perlu pembatasan \textit{allow-list} origin, pemisahan konfigurasi CORS untuk lingkungan pengembangan dan produksi, serta pengujian ulang pada route terautentikasi. \\
+  \hline
+  F-002 & Tinggi & Respons API merefleksikan origin arbitrer ketika \textit{Allow-Credentials} aktif. & Aktif. Perlu validasi origin secara eksplisit dan penonaktifan kredensial CORS untuk origin yang tidak dipercaya. \\
+  \hline
+  F-003 & Sedang & Pemindaian Grype menemukan CVE tingkat tinggi pada dependensi modul Go. & Aktif. Perlu pembaruan dependensi, evaluasi kompatibilitas, dan integrasi pemindaian SBOM ke pipeline CI/CD. \\
+  \hline
+  F-004 & Sedang & Endpoint validasi SSO menerima percobaan gagal berulang tanpa mengembalikan HTTP 429. & Aktif. Perlu penerapan \textit{rate limiting}, \textit{account lockout} adaptif, dan audit log untuk percobaan autentikasi gagal. \\
+  \hline
+  F-005 & Kritis & RabbitMQ Management API sebelumnya menerima kredensial bawaan \texttt{guest:guest}. & Telah dimitigasi. Kredensial bawaan telah diganti dan akses layanan manajemen dibatasi. Perlu \textit{re-test} untuk memastikan port manajemen tidak terbuka ke jaringan yang tidak dipercaya. \\
+  \hline
+  F-006 & Tinggi & Pemindaian Gitleaks menemukan token JWT pada riwayat atau artefak repositori. & Telah dimitigasi. Token telah dirotasi dan artefak sensitif telah direduksi. Perlu pemindaian ulang untuk memastikan tidak ada rahasia aktif lain. \\
+  \hline
+  F-007 & Sedang & Pemindaian Trivy menemukan CVE dan miskonfigurasi pada \textit{container image} serta konfigurasi infrastruktur. & Aktif. Perlu pembaruan \textit{base image}, pengurangan paket tidak diperlukan, dan \textit{hardening} konfigurasi infrastruktur. \\
+  \hline
+\end{longtable}
+
+Berdasarkan ringkasan tersebut, prioritas tindak lanjut keamanan adalah memperbaiki konfigurasi CORS, menambahkan \textit{rate limiting} pada endpoint autentikasi, memperbarui dependensi dan \textit{container image}, serta menjalankan pemindaian keamanan otomatis pada setiap perubahan kode. Mitigasi RabbitMQ dan token JWT menunjukkan bahwa proses pengujian keamanan dapat digunakan sebagai umpan balik langsung untuk memperbaiki konfigurasi dan praktik pengelolaan rahasia sebelum sistem digunakan pada lingkungan yang lebih terbuka.
 
 \section{Pembahasan}
 \label{sec:analisispengujian}
 
-Dari implementasi arsitektur \textit{microservices} terpadu dan pengukuran kinerja melalui metrik DORA (Tabel \ref{tb:DORAResults}), terlihat bahwa sistem monitoring POME yang diusulkan mampu mencapai standar keandalan operasional yang sangat baik. Penerapan \textit{Continuous Integration} dan \textit{Continuous Deployment} (CI/CD) secara penuh mendukung percepatan siklus rilis dan mengurangi \textit{Lead Time for Changes} secara signifikan (menjadi 45 menit, yang diklasifikasikan sebagai tingkat "Elite" berdasarkan standar DORA).
+Hasil evaluasi protokol pada Tabel \ref{tb:protocolMetricsResults} menunjukkan bahwa CoAP memperoleh nilai PQS tertinggi sebesar 68,94 dan masuk kategori \textit{Acceptable}. Hal ini menunjukkan bahwa CoAP menjadi protokol paling layak untuk akuisisi data sensor pada skenario pengujian, terutama karena karakteristiknya yang ringan untuk komunikasi IoT berbasis UDP. Meskipun tingkat keberhasilannya belum dominan, nilai latensi dan stabilitas relatif lebih baik dibandingkan protokol lain sehingga skor akhirnya tetap paling tinggi.
 
-Lebih lanjut, adopsi teknologi berbasis kontainer (\textit{Docker}) dan penggunaan pola \textit{Clean Architecture} pada sisi layanan \textit{backend} Go API (\texttt{pome-be}) terbukti memudahkan proses pemeliharaan (\textit{maintenance}) kode yang terstruktur. Hal ini sangat berkorelasi dengan \textit{Change Failure Rate} (CFR) sistem yang terjaga stabil di angka 8\%. Hasil ini membuktikan bahwa pengujian integrasi otomatis sebelum \textit{deployment} sangat efektif dalam meminimalisir \textit{bug} di lingkungan produksi. 
+Perbandingan kondisi terbaik pada Tabel \ref{tb:protocolBestCaseResults} juga menempatkan CoAP sebagai protokol terbaik dengan PQS 97,22, rata-rata latensi 66 ms, P95 latensi 68 ms, serta tingkat keberhasilan 100\%. WebSocket menempati posisi kedua dengan PQS 94,49, diikuti Webserver dengan PQS 94,28 dan FCP dengan PQS 93,58. MQTT memiliki rata-rata latensi paling rendah pada jendela terbaik, yaitu 56 ms, tetapi P95 latensinya lebih tinggi dan skor stabilitasnya lebih rendah sehingga PQS akhirnya menjadi 78,03. Dengan demikian, baik berdasarkan agregasi keseluruhan maupun kondisi terbaik yang latensinya terukur, CoAP merupakan pilihan protokol yang paling baik pada data pengujian ini.
 
-Integrasi antara Go \textit{backend} dan Python gRPC \textit{service} untuk pemrosesan ML berjalan dengan efisien tanpa \textit{bottleneck} komunikasi berkat penggunaan gRPC dan \textit{Protocol Buffers}. Kong API Gateway berhasil bertindak sebagai pintu masuk (\textit{entrypoint}) terpusat yang melayani otentikasi, \textit{routing}, serta perlindungan terhadap \textit{rate limiting} pada ekosistem platform POME.
+MQTT memiliki rata-rata latensi paling rendah, yaitu 622,84 ms, tetapi tingkat keberhasilannya hanya 4,65\% karena mayoritas kegagalan berasal dari \textit{timeout}. Kondisi ini menunjukkan bahwa MQTT memerlukan perbaikan pada konfigurasi broker, kualitas koneksi, atau mekanisme \textit{subscription acknowledgement} sebelum dijadikan protokol utama. WebSocket, Webserver, dan FCP berada pada kategori \textit{Failing}. WebSocket mengalami latensi tinggi dan jumlah \textit{retry} besar, Webserver memiliki dominasi \textit{connection error}, sedangkan FCP memiliki P95 latensi tertinggi sehingga tidak stabil untuk kondisi pengujian saat ini.
+
+Dari implementasi arsitektur \textit{microservices} terpadu dan pengukuran kinerja melalui metrik DORA (Tabel \ref{tb:DORAResults}), terlihat bahwa pipeline CI/CD telah menghasilkan proses rilis yang dapat diaudit. Data pipeline menunjukkan 9 deployment sukses dalam periode 7 hari dan rata-rata \textit{Lead Time for Changes} sebesar 26,93 menit. Nilai ini menunjukkan bahwa proses build dan deployment kontainer sudah cukup cepat untuk mendukung pengembangan iteratif.
+
+Lebih lanjut, adopsi Docker, Kubernetes, dan pola \textit{Clean Architecture} pada layanan Go API (\texttt{pome-be}) mendukung pemeliharaan kode dan deployment yang lebih terstruktur. Kubernetes menyediakan mekanisme \textit{rolling update}, \textit{readiness probe}, \textit{liveness probe}, \textit{resource limit}, dan \textit{security context} yang memperkuat kesiapan operasional layanan. Namun, penelitian ini belum mengklaim \textit{Change Failure Rate} dan \textit{Mean Time to Restore} karena data insiden dan rollback belum tersedia secara terstruktur.
+
+Hasil \textit{penetration testing} menunjukkan bahwa risiko keamanan yang tersisa lebih banyak berasal dari konfigurasi aplikasi dan rantai pasok perangkat lunak, bukan dari kegagalan mendasar pada model SSO, RBAC, dan RLS/isolasi tenant. Temuan CORS dan \textit{rate limiting} perlu diprioritaskan karena berkaitan langsung dengan endpoint terautentikasi. Sementara itu, temuan dependensi, \textit{container image}, dan konfigurasi infrastruktur menunjukkan pentingnya memasukkan \textit{security scanning} sebagai bagian permanen dari pipeline CI/CD agar risiko baru dapat dideteksi sebelum \textit{deployment}.
+
+Integrasi antara Go \textit{backend}, \textit{flow-service}, dan Python gRPC \textit{service} untuk pemrosesan ML menggunakan kontrak komunikasi yang lebih eksplisit melalui gRPC dan \textit{Protocol Buffers}. Kong API Gateway bertindak sebagai pintu masuk (\textit{entrypoint}) terpusat untuk routing layanan, sedangkan konfigurasi Kubernetes dan CI/CD menyediakan dasar operasional untuk rilis yang lebih konsisten.

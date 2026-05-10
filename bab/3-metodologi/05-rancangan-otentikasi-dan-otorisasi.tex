@@ -1,0 +1,73 @@
+\section{Rancangan Keamanan dan Isolasi Tenant}
+
+\subsection{Rasional Keamanan Berlapis}
+
+Sistem monitoring POME dirancang untuk digunakan oleh beberapa peran dan tenant, sehingga mekanisme keamanan perlu mencakup autentikasi, otorisasi, dan pembatasan akses data. Rancangan keamanan menggunakan tiga lapisan utama: SSO untuk verifikasi identitas, RBAC untuk pembatasan fitur berdasarkan peran, dan isolasi data berbasis tenant untuk membatasi data yang dapat diakses pengguna.
+
+Pendekatan berlapis ini digunakan untuk mengurangi risiko akses tidak sah dan kebocoran data lintas tenant. Setiap lapisan memiliki tanggung jawab berbeda: SSO memastikan identitas pengguna, RBAC menentukan izin, sedangkan filter tenant memastikan data yang dibaca atau diubah berada dalam ruang lingkup tenant yang sesuai.
+
+\subsection{Rancangan Single Sign-On}
+
+SSO dirancang menggunakan OpenID Connect (OIDC) dengan IoT Portal sebagai \textit{Identity Provider}. Portal bertanggung jawab melakukan autentikasi pengguna dan menerbitkan token yang memuat informasi identitas, tenant, dan peran. POME Backend kemudian memvalidasi atau menukar token tersebut sebelum pengguna dapat mengakses API internal.
+
+Alur autentikasi menggunakan Authorization Code Flow dengan PKCE untuk mengurangi risiko penyalahgunaan authorization code. Setelah autentikasi berhasil, POME Backend memperoleh informasi pengguna seperti \texttt{user\_id}, \texttt{username}, \texttt{tenant\_id}, \texttt{role\_id}, \texttt{role\_type}, dan status \texttt{is\_super\_admin}. Informasi tersebut menjadi dasar pembentukan konteks akses pada sistem.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/Diagram_SSO-OIDC_Authentication_Flow.png}
+    \caption{Alur Otentikasi SSO dengan OpenID Connect}
+    \label{fig:sso-flow}
+\end{figure}
+
+\subsection{Rancangan Role-Based Access Control}
+
+RBAC dirancang untuk membatasi akses berdasarkan peran pengguna. Tiga peran utama yang digunakan adalah Super Admin, Admin, dan User. Super Admin memiliki kewenangan lintas tenant, Admin memiliki kewenangan dalam lingkup tenant, sedangkan User memiliki akses terbatas untuk melihat data monitoring dan laporan.
+
+\begin{longtable}{|l|p{6.5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
+\caption{Rancangan Peran dan Izin dalam Sistem}
+\label{tab:rbac-roles} \\
+\hline
+\textbf{Peran} & \textbf{Deskripsi} & \textbf{Izin Utama} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Peran} & \textbf{Deskripsi} & \textbf{Izin Utama} \\
+\hline
+\endhead
+Super Admin & Pengguna dengan akses administratif lintas tenant. & Mengelola tenant, pengguna global, konfigurasi sistem, dan pemantauan lintas tenant \\
+\hline
+Admin & Pengguna administratif dalam lingkup satu tenant. & Mengelola pengguna tenant, perangkat, konfigurasi protokol, alarm, dan laporan tenant \\
+\hline
+User & Pengguna operasional dalam satu tenant. & Melihat data monitoring, laporan, dan ekspor data sesuai izin \\
+\hline
+\end{longtable}
+
+Setiap endpoint API dikaitkan dengan permission tertentu. Middleware otentikasi memvalidasi token, sedangkan middleware otorisasi memeriksa apakah peran pengguna memiliki permission yang diperlukan. Jika pengguna tidak memiliki izin, sistem mengembalikan respons \textit{HTTP 403 Forbidden}.
+
+\subsection{Rancangan Isolasi Data Berbasis Tenant}
+
+Isolasi data tenant dirancang menggunakan pendekatan \textit{shared table with tenant discriminator}. Setiap data yang bersifat tenant-specific memiliki kolom atau tag \texttt{tenant\_id}. Nilai \texttt{tenant\_id} berasal dari claim token yang diterbitkan oleh Portal dan disimpan sebagai konteks request oleh middleware.
+
+Pada level aplikasi, service dan repository wajib menggunakan \texttt{tenant\_id} sebagai parameter pada operasi data tenant-specific. Contoh filter tenant pada query repository ditunjukkan pada Listing \ref{lst:tenant-query-filter}.
+
+\begin{lstlisting}[language=SQL, caption={Filter Tenant pada Query Repository}, label={lst:tenant-query-filter}]
+SELECT * FROM hardware_nodes
+WHERE tenant_id = $1 AND id = $2;
+\end{lstlisting}
+
+Konteks tenant diekstrak dari claim JWT dan disimpan pada request context sebelum request diproses oleh controller dan service, sebagaimana ditunjukkan pada Listing \ref{lst:tenant-context}.
+
+\begin{lstlisting}[language=Go, caption={Konteks Tenant pada Middleware}, label={lst:tenant-context}]
+tenantID := claims.TenantID
+ctx.Set("tenant_id", tenantID)
+\end{lstlisting}
+
+Dengan rancangan ini, operasi SELECT, UPDATE, dan DELETE membatasi data berdasarkan \texttt{tenant\_id}. Operasi INSERT menyertakan \texttt{tenant\_id} sesuai konteks pengguna. Pengguna non-superadmin yang tidak memiliki \texttt{tenant\_id} valid ditolak oleh middleware, sedangkan Super Admin diperlakukan sebagai pengecualian terkontrol untuk kebutuhan administrasi lintas tenant.
+
+\subsection{Dukungan Validasi Database}
+
+Database mendukung isolasi tenant melalui struktur data dan validasi integritas, bukan melalui klaim policy tingkat baris pada PostgreSQL. Dukungan tersebut mencakup kolom \texttt{tenant\_id}, indeks berbasis tenant, foreign key, constraint, fungsi validasi, dan trigger yang memastikan relasi data tetap berada pada tenant yang sesuai.
+
+Dengan demikian, istilah yang digunakan dalam penelitian ini adalah isolasi data berbasis tenant pada level aplikasi dan repository, dengan dukungan validasi database. Klaim policy tingkat baris pada PostgreSQL hanya dapat digunakan apabila perintah seperti \texttt{ALTER TABLE ... ENABLE ROW LEVEL SECURITY} dan \texttt{CREATE POLICY} benar-benar diterapkan pada migration.
+
+% ============================================================================

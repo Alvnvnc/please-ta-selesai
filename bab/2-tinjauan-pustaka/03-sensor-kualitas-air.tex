@@ -1,0 +1,119 @@
+\subsection{Sensor Kualitas Air untuk Monitoring POME}
+
+Bagian ini membahas teknologi sensor yang digunakan untuk mengukur parameter kualitas air limbah, meliputi prinsip pengukuran untuk setiap parameter dan karakteristik sensor yang sesuai untuk lingkungan industri pengolahan POME.
+
+\subsubsection{Prinsip Pengukuran Parameter Kualitas Air}
+
+Pemantauan kualitas air memerlukan pengukuran berbagai parameter fisikokimia yang masing-masing memiliki prinsip pengukuran berbeda \parencite{water_quality_sensors}. Tabel \ref{tab:spesifikasi_sensor} merangkum parameter kunci, rentang pengukuran, dan prinsip kerja sensor yang umum digunakan dalam sistem monitoring POME.
+
+\begin{table}[htbp]
+\centering
+\caption{Spesifikasi Sensor Parameter Kualitas Air untuk Monitoring POME}
+\label{tab:spesifikasi_sensor}
+\small
+\begin{tabular}{|l|c|c|l|}
+\hline
+\textbf{Parameter} & \textbf{Rentang Tipikal} & \textbf{Akurasi Tipikal} & \textbf{Prinsip Pengukuran} \\
+\hline
+Suhu & 0--100 °C & $\pm$0,5 °C & Termistor NTC \\
+\hline
+pH & 0--14 & $\pm$0,1 & Elektroda kaca \\
+\hline
+TDS & 0--50.000 mg/L & $\pm$2\% & Konduktivitas elektrik \\
+\hline
+TSS/Turbiditas & 0--4.000 NTU & $\pm$5\% & Nefelometri optik \\
+\hline
+DO & 0--20 mg/L & $\pm$0,2 mg/L & Luminescence quenching \\
+\hline
+COD & 0--15.000 mg/L & $\pm$5\% & Spektrofotometri UV \\
+\hline
+\end{tabular}
+\end{table}
+
+Berikut adalah penjelasan prinsip kerja sensor untuk setiap parameter yang relevan dengan sistem monitoring POME.
+
+\paragraph{Sensor Suhu}
+
+Pengukuran suhu pada sistem monitoring kualitas air umumnya menggunakan termistor atau termokopel. Termistor memanfaatkan perubahan resistansi material semikonduktor terhadap suhu, sedangkan termokopel menghasilkan tegangan proporsional terhadap perbedaan suhu antara dua titik sambungan logam berbeda. Untuk aplikasi monitoring POME, termistor jenis NTC (\textit{Negative Temperature Coefficient}) lebih umum digunakan karena sensitivitasnya tinggi pada rentang suhu operasional kolam limbah (25--90°C) dan relatif tahan terhadap kondisi lingkungan yang korosif \parencite{water_quality_sensors,sensor_calibration}.
+
+\paragraph{Sensor pH}
+
+Pengukuran pH menggunakan elektroda kaca yang menghasilkan tegangan proporsional terhadap konsentrasi ion hidrogen (H\textsuperscript{+}) dalam larutan. Elektroda pH terdiri dari elektroda pengukur (membran kaca sensitif H\textsuperscript{+}) dan elektroda referensi yang memberikan potensial stabil. Perbedaan potensial antara kedua elektroda mengikuti persamaan Nernst dan dikalibrasi untuk menghasilkan pembacaan pH. Dalam lingkungan POME yang bersifat asam (pH 4--5 pada influen), elektroda pH harus memiliki ketahanan terhadap kontaminasi protein dan minyak yang dapat melapisi permukaan membran kaca \parencite{sensor_calibration,water_quality_sensors}.
+
+\paragraph{Sensor Konduktivitas dan TDS}
+
+\textit{Total Dissolved Solids} (TDS) adalah ukuran total padatan terlarut dalam air, termasuk garam, mineral, dan ion-ion lainnya. TDS diestimasi secara tidak langsung melalui pengukuran konduktivitas elektrik dengan asumsi hubungan linier antara konsentrasi ion terlarut dan kemampuan larutan menghantarkan listrik. Sensor konduktivitas menggunakan dua atau empat elektroda yang mengukur kemampuan larutan menghantarkan arus listrik, kemudian nilai konduktivitas dikonversi ke TDS menggunakan faktor konversi yang dikalibrasi untuk karakteristik limbah spesifik (umumnya 0,5--0,7 untuk air limbah industri) \parencite{water_quality_sensors}.
+
+Perlu dibedakan antara TDS dan TSS (\textit{Total Suspended Solids}). TDS mengukur padatan yang terlarut sempurna dalam air dan tidak dapat dipisahkan melalui filtrasi konvensional, sedangkan TSS mengukur padatan yang tersuspensi dan dapat dipisahkan melalui filtrasi. Kedua parameter ini memiliki metode pengukuran yang berbeda dan memberikan informasi yang berbeda tentang karakteristik limbah \parencite{tss_measurement}.
+
+\paragraph{Sensor TSS dan Turbiditas}
+
+\textit{Total Suspended Solids} (TSS) adalah parameter penting dalam monitoring POME yang mengukur konsentrasi padatan tersuspensi dalam air limbah. Metode standar pengukuran TSS di laboratorium adalah metode gravimetri, yaitu filtrasi sampel melalui kertas saring kemudian penimbangan residu kering. Namun, metode ini tidak cocok untuk monitoring \textit{real-time}.
+
+Untuk pemantauan \textit{online}, TSS dapat diestimasi melalui pengukuran turbiditas (kekeruhan) menggunakan prinsip nefelometri atau absorpsiometri. Sensor nefelometri mengukur intensitas cahaya yang dihamburkan oleh partikel tersuspensi pada sudut 90° terhadap sumber cahaya, sedangkan absorpsiometri mengukur atenuasi cahaya yang melewati sampel. Nilai turbiditas (dalam NTU atau FNU) kemudian dikorelasikan dengan konsentrasi TSS melalui kurva kalibrasi yang spesifik untuk karakteristik limbah setempat \parencite{tss_measurement,water_quality_sensors}. Korelasi turbiditas-TSS harus dikalibrasi secara periodik karena hubungan keduanya bergantung pada ukuran, bentuk, dan komposisi partikel yang dapat bervariasi.
+
+\paragraph{Sensor Dissolved Oxygen (DO)}
+
+Pengukuran \textit{Dissolved Oxygen} (DO) dapat dilakukan menggunakan dua metode utama: elektrokimia dan optik. Metode elektrokimia menggunakan elektroda Clark yang terdiri dari katoda emas dan anoda perak dalam larutan elektrolit, dipisahkan dari sampel oleh membran permeabel oksigen. Oksigen yang berdifusi melalui membran direduksi di katoda, menghasilkan arus yang proporsional terhadap konsentrasi oksigen terlarut.
+
+Metode optik menggunakan prinsip \textit{luminescence quenching}, di mana molekul oksigen memadamkan fluoresensi dari indikator luminesen yang dilapisi pada ujung sensor. Intensitas dan waktu peluruhan fluoresensi berbanding terbalik dengan konsentrasi oksigen. Sensor optik memiliki keunggulan tidak mengonsumsi oksigen selama pengukuran, tidak memerlukan penggantian membran, dan lebih stabil untuk penggunaan jangka panjang di lingkungan limbah industri \parencite{do_sensor,water_quality_sensors}.
+
+\paragraph{Sensor COD Online}
+
+\textit{Chemical Oxygen Demand} (COD) adalah parameter penting yang mengukur jumlah oksigen yang diperlukan untuk mengoksidasi bahan organik dalam air limbah secara kimiawi. Metode standar laboratorium menggunakan oksidasi dikromat dalam kondisi asam dan suhu tinggi, namun memerlukan waktu 2--3 jam dan tidak cocok untuk monitoring \textit{real-time}.
+
+Untuk pemantauan \textit{online}, sensor COD menggunakan prinsip spektrofotometri UV-VIS. Bahan organik dalam air menyerap cahaya ultraviolet pada panjang gelombang tertentu (umumnya 254 nm untuk ikatan aromatik dan 546 nm untuk kompensasi turbiditas). Absorbansi yang terukur dikorelasikan dengan konsentrasi COD melalui model kalibrasi yang dikembangkan menggunakan sampel dengan nilai COD yang diketahui dari analisis laboratorium. Kelebihan metode UV-VIS adalah tidak memerlukan reagen kimia (\textit{reagent-free}), dapat memberikan pembacaan kontinyu, dan memiliki waktu respons dalam hitungan detik \parencite{online_cod_sensor,abb_uvitec}. Namun, akurasi sensor COD online sangat bergantung pada kualitas kalibrasi dan konsistensi karakteristik limbah, sehingga kalibrasi ulang secara periodik dengan metode dikromat standar sangat diperlukan.
+
+\paragraph{Sensor Amonia}
+
+Amonia (NH\textsubscript{3}) dan amonium (NH\textsubscript{4}\textsuperscript{+}) merupakan parameter nitrogen yang penting dalam monitoring limbah karena dapat bersifat toksik terhadap biota akuatik dan mempengaruhi proses biologis dalam pengolahan limbah. Pengukuran amonia dapat dilakukan menggunakan dua pendekatan utama.
+
+Pendekatan pertama adalah \textit{Ion Selective Electrode} (ISE) yang menggunakan membran selektif amonium untuk menghasilkan potensial elektrokimia yang proporsional terhadap konsentrasi ion amonium dalam larutan. Elektroda ISE amonia umumnya memerlukan penyesuaian pH sampel dan penambahan larutan pengatur kekuatan ionik untuk hasil yang akurat.
+
+Pendekatan kedua adalah metode spektrofotometri yang memanfaatkan reaksi kimia amonia dengan reagen tertentu (misalnya reaksi Nessler atau indofenol biru) untuk menghasilkan perubahan warna yang absorbansinya sebanding dengan konsentrasi amonia. Sensor amonia \textit{online} modern menggunakan sistem mikrofluidik yang mengotomasi pencampuran reagen dan pengukuran absorbansi \parencite{ammonia_sensor,water_quality_sensors}.
+
+\paragraph{Estimasi BOD Real-Time}
+
+\textit{Biochemical Oxygen Demand} (BOD) adalah parameter yang mengukur jumlah oksigen yang dikonsumsi oleh mikroorganisme untuk mendegradasi bahan organik dalam kondisi aerob. Metode standar BOD\textsubscript{5} memerlukan inkubasi sampel selama 5 hari pada suhu 20°C, sehingga tidak cocok untuk kontrol proses \textit{real-time}.
+
+Untuk keperluan monitoring \textit{online}, BOD diestimasi secara tidak langsung melalui beberapa pendekatan. Pendekatan pertama adalah korelasi BOD dengan COD, di mana rasio BOD/COD untuk jenis limbah tertentu relatif konstan sehingga pembacaan COD \textit{online} dapat dikonversi menjadi estimasi BOD. Untuk POME, rasio BOD/COD umumnya berkisar antara 0,5--0,6 \parencite{pome_characteristics}. Pendekatan kedua adalah sensor respirometri atau biosensor yang mengukur laju konsumsi oksigen oleh mikroorganisme terhadap sampel dalam waktu singkat (30 menit hingga beberapa jam), kemudian mengekstrapolasi nilainya untuk memperkirakan BOD\textsubscript{5} \parencite{bod_estimation}.
+
+Penting untuk dicatat bahwa nilai BOD yang diperoleh dari metode \textit{online} merupakan estimasi berdasarkan model atau kalibrasi dan bukan pengukuran BOD\textsubscript{5} konvensional. Oleh karena itu, hasil estimasi BOD \textit{online} harus divalidasi secara periodik dengan pengujian BOD\textsubscript{5} laboratorium untuk memastikan akurasi model kalibrasi \parencite{bod_estimation,online_cod_sensor}.
+
+\subsubsection{Karakteristik Sensor untuk Lingkungan Industri}
+
+Sensor yang digunakan dalam lingkungan pengolahan limbah industri harus memenuhi kriteria khusus yang berbeda dari sensor laboratorium \parencite{sensor_calibration}. Kriteria pertama adalah ketahanan lingkungan, di mana sensor harus mampu beroperasi dalam kondisi suhu ekstrem, kelembaban tinggi, dan paparan bahan kimia korosif. Kriteria kedua adalah stabilitas jangka panjang untuk meminimalkan \textit{drift} atau pergeseran nilai pengukuran seiring waktu sehingga mengurangi frekuensi kalibrasi. Kriteria ketiga adalah rentang pengukuran yang lebar untuk mengakomodasi variasi parameter yang fluktuatif sebagaimana karakteristik POME. Kriteria keempat adalah waktu respons yang cukup cepat untuk mendeteksi perubahan kondisi yang signifikan. Kriteria kelima adalah kemampuan \textit{self-cleaning} atau kemudahan pembersihan untuk mengatasi biofouling dan penumpukan material pada permukaan sensor yang umum terjadi di lingkungan limbah organik.
+
+\subsubsection{Kalibrasi, Perawatan, dan Keterbatasan Sensor}
+
+Pengoperasian sensor kualitas air dalam sistem monitoring \textit{real-time} memerlukan perhatian khusus terhadap aspek kalibrasi, perawatan, dan pemahaman akan keterbatasan masing-masing jenis sensor.
+
+\paragraph{Kalibrasi Sensor}
+
+Sensor pH, konduktivitas/TDS, DO, dan turbiditas membutuhkan kalibrasi rutin karena mengalami \textit{drift} seiring waktu dan \textit{fouling} akibat paparan limbah. Frekuensi kalibrasi bervariasi tergantung kondisi operasional, umumnya berkisar antara mingguan hingga bulanan \parencite{sensor_calibration}.
+
+Sensor pH dikalibrasi menggunakan metode dua atau tiga titik dengan larutan buffer standar pada pH 4, 7, dan 10. Kalibrasi tiga titik lebih disarankan untuk aplikasi limbah yang memiliki variasi pH lebar. Sensor DO dikalibrasi menggunakan metode saturasi udara (\textit{air saturation}) untuk titik 100\% dan larutan \textit{zero-oxygen} (misalnya natrium sulfit) untuk titik 0\%, mengikuti rekomendasi pabrikan. Sensor turbiditas dikalibrasi menggunakan standar formazin atau polimer pengganti pada beberapa titik konsentrasi yang mencakup rentang pengukuran yang diharapkan. Sensor konduktivitas dikalibrasi menggunakan larutan standar KCl dengan konduktivitas yang diketahui \parencite{water_quality_sensors}.
+
+Untuk sensor COD \textit{online} berbasis UV-VIS, kalibrasi dilakukan dengan membandingkan pembacaan sensor terhadap hasil analisis COD laboratorium menggunakan metode dikromat standar. Kurva kalibrasi harus diperbarui secara periodik karena korelasi absorbansi-COD dapat berubah seiring perubahan karakteristik limbah.
+
+\paragraph{Perawatan Sensor}
+
+Sensor yang dioperasikan dalam air limbah sangat rentan terhadap \textit{fouling} dan \textit{biofouling}, yaitu penumpukan material organik, minyak, atau biofilm pada permukaan sensor yang dapat mengganggu akurasi pengukuran. Pembersihan berkala sangat diperlukan, meliputi penyikatan mekanis atau \textit{flushing} dengan air bersih, serta perendaman dalam larutan pembersih khusus (misalnya asam encer atau deterjen non-ionik) untuk menghilangkan deposit yang membandel \parencite{sensor_calibration}.
+
+Elektroda pH memerlukan penyimpanan dalam larutan penyimpan khusus (\textit{storage solution}) berbasis KCl untuk menjaga kelembaban membran kaca dan referensi internal. Penyimpanan dalam kondisi kering dapat menyebabkan kerusakan permanen pada elektroda. Sensor DO dan turbiditas dilaporkan membutuhkan kalibrasi dan perawatan lebih sering dalam \textit{deployment} jangka panjang di instalasi pengolahan air limbah (\textit{Wastewater Treatment Plant}/WWTP) karena sensitivitasnya terhadap \textit{biofouling} dan perubahan optik akibat deposit pada permukaan sensor \parencite{do_sensor}.
+
+\paragraph{Lifetime Sensor}
+
+\textit{Lifetime} praktis sensor bervariasi tergantung pada jenis sensor, kondisi operasional, suhu, karakteristik kimia limbah, dan pola perawatan. Sensor pH umumnya memiliki \textit{lifetime} 12--24 bulan dalam kondisi normal, namun dapat lebih pendek pada lingkungan yang sangat asam, bersuhu tinggi, atau mengandung kontaminan yang agresif seperti minyak dan protein. Sensor DO optik cenderung memiliki \textit{lifetime} lebih panjang dan \textit{low maintenance} dibandingkan DO elektrokimia karena tidak memerlukan penggantian membran dan elektrolit secara berkala \parencite{do_sensor,water_quality_sensors}.
+
+Dalam konteks sistem monitoring POME, \textit{lifetime} sensor yang panjang menjadi pertimbangan penting untuk mengurangi \textit{downtime} dan biaya penggantian, mengingat karakteristik POME yang agresif dengan suhu tinggi (80--90°C pada \textit{outlet} pabrik), pH rendah (4--5), dan kandungan organik serta minyak yang tinggi. Pemilihan sensor dengan material yang tahan korosi dan fitur \textit{self-cleaning} dapat memperpanjang \textit{lifetime} operasional.
+
+\paragraph{Interferensi dan Keterbatasan Pengukuran}
+
+Setiap jenis sensor memiliki potensi interferensi yang dapat mempengaruhi akurasi pengukuran. Interferensi antar-parameter yang paling signifikan adalah pengaruh suhu terhadap pembacaan pH dan konduktivitas/TDS. Perubahan suhu mempengaruhi potensial elektroda pH (faktor Nernst) dan mobilitas ion dalam larutan yang mempengaruhi konduktivitas. Oleh karena itu, kompensasi suhu sangat diperlukan, baik melalui sensor suhu terintegrasi pada level sensor maupun melalui algoritma koreksi pada level pemrosesan di perangkat \textit{edge}. Sensor turbiditas juga dapat terganggu oleh warna sampel yang tinggi, terutama pada sensor yang menggunakan sumber cahaya putih, sehingga sensor dengan LED inframerah lebih direkomendasikan untuk limbah berwarna seperti POME \parencite{tss_measurement,water_quality_sensors}.
+
+Sensor pH dapat terganggu oleh ion natrium pada pH tinggi (\textit{alkaline error}) dan kontaminasi protein pada permukaan membran. Ion-ion tertentu seperti sulfida (S\textsuperscript{2-}) dapat meracuni elektroda referensi Ag/AgCl jika tidak menggunakan desain \textit{double junction} yang memberikan perlindungan tambahan. Sensor konduktivitas dapat memberikan pembacaan yang tidak representatif untuk TDS jika komposisi ion dalam sampel berbeda signifikan dari asumsi faktor konversi. Sensor turbiditas dapat terpengaruh oleh ukuran partikel yang tidak homogen, sehingga korelasi turbiditas-TSS harus dikalibrasi secara spesifik untuk karakteristik limbah setempat \parencite{tss_measurement}.
+
+Sensor COD \textit{online} berbasis UV-VIS memiliki keterbatasan pada limbah dengan matriks kompleks, di mana senyawa anorganik tertentu (misalnya nitrat) dapat menyerap pada panjang gelombang yang sama dengan bahan organik. Demikian pula, estimasi BOD dari korelasi COD hanya valid jika rasio BOD/COD konsisten, yang mungkin tidak berlaku pada kondisi proses yang berubah-ubah atau pada limbah dengan komposisi yang sangat bervariasi \parencite{bod_estimation,online_cod_sensor}.
+
+% ============================================================================

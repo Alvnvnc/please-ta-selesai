@@ -1,0 +1,73 @@
+\section{Palm Oil Mill Effluent (POME)}
+
+Bagian ini membahas karakteristik limbah POME yang menjadi objek pemantauan dalam penelitian, meliputi komposisi kimiawi, dampak lingkungan, serta metode pengolahannya.
+
+\subsection{Karakteristik dan Komposisi POME}
+
+\textit{Palm Oil Mill Effluent} (POME) merupakan limbah cair yang dihasilkan dari proses pengolahan buah kelapa sawit menjadi minyak sawit mentah (\textit{Crude Palm Oil}/CPO). POME berasal dari tiga sumber utama di pabrik kelapa sawit, yaitu kondensat dari proses sterilisasi buah, air pemisahan dari stasiun klarifikasi, dan air dari proses hidrosiklon \parencite{pome_characteristics}. Secara fisik, POME berbentuk cairan koloidal kental berwarna kecoklatan dengan suhu tinggi (80--90°C) saat dikeluarkan dari pabrik.
+
+Literatur mengklasifikasikan POME sebagai limbah organik berkekuatan tinggi (\textit{high-strength organic waste}) yang memiliki potensi pencemaran signifikan terhadap lingkungan jika tidak dikelola dengan tepat \parencite{pome_environmental}. Parameter kualitas POME sangat bervariasi tergantung pada kondisi operasional pabrik, musim panen, dan kualitas buah yang diolah. Karakteristik utama POME ditandai dengan nilai \textit{Chemical Oxygen Demand} (COD) yang sangat tinggi yakni 40.000--70.000 mg/L, serta \textit{Biochemical Oxygen Demand} (BOD) mencapai 25.000--35.000 mg/L. Kandungan \textit{Total Suspended Solids} (TSS) berkisar antara 15.000--40.000 mg/L dengan tingkat keasaman (pH) antara 4,0--5,0 yang menunjukkan sifat asam, serta mengandung minyak dan lemak dalam konsentrasi tinggi.
+
+\subsection{Dampak Lingkungan dan Urgensi Pemantauan}
+
+Tingginya beban organik dalam POME memiliki implikasi ekologis yang serius. Ketika POME dilepaskan ke badan air tanpa pengolahan yang memadai, proses degradasi mikrobial akan mengonsumsi oksigen terlarut (\textit{Dissolved Oxygen}) secara cepat, menciptakan kondisi anaerobik yang mematikan bagi biota air \parencite{pome_environmental}. Selain itu, proses degradasi anaerobik yang tidak terkendali melepaskan gas metana (CH\textsubscript{4}), sebuah gas rumah kaca dengan potensi pemanasan global 25 kali lipat lebih tinggi dibandingkan karbon dioksida \parencite{biogas_energy}.
+
+Studi terbaru juga menyoroti keberadaan logam berat seperti Besi (Fe) dan Seng (Zn) dalam konsentrasi tertentu yang memerlukan pemantauan \parencite{pome_heavy_metals}. Variabilitas karakteristik POME yang dinamis mendasari urgensi penerapan sistem monitoring yang mampu melakukan deteksi parameter kualitas air secara kontinu dan \textit{real-time} \parencite{pome_iot_monitoring}.
+
+\textbf{Kerangka Regulasi Pengelolaan Limbah POME di Indonesia}
+
+Pemerintah Indonesia menetapkan standar baku mutu air limbah industri minyak kelapa sawit melalui Peraturan Menteri Lingkungan Hidup Nomor 5 Tahun 2014 tentang Baku Mutu Air Limbah \parencite{permenlh_5_2014}. Berdasarkan peraturan tersebut, batas maksimum parameter yang diizinkan untuk pembuangan air limbah POME adalah: BOD maksimal 100 mg/L, COD maksimal 350 mg/L, TSS maksimal 250 mg/L, pH antara 6--9, dan minyak/lemak maksimal 25 mg/L. Peraturan ini diperkuat oleh Peraturan Pemerintah Nomor 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup yang mewajibkan setiap usaha yang menghasilkan dampak lingkungan untuk memiliki Persetujuan Lingkungan, melakukan pemantauan berkala minimal satu kali per bulan, serta melaporkan hasil pemantauan setiap tiga bulan kepada otoritas terkait \parencite{pp_22_2021}.
+
+Pelanggaran terhadap baku mutu air limbah dapat dikenai sanksi administratif berupa teguran tertulis, paksaan pemerintah, pembekuan izin lingkungan, hingga pencabutan izin lingkungan sesuai Pasal 76 Undang-Undang Nomor 32 Tahun 2009 tentang Perlindungan dan Pengelolaan Lingkungan Hidup \parencite{uu_32_2009_sanksi}. Sanksi pidana juga dapat dijatuhkan dengan pidana penjara paling singkat 3 tahun dan paling lama 10 tahun serta denda paling sedikit Rp 3 miliar dan paling banyak Rp 10 miliar bagi pihak yang dengan sengaja melakukan pencemaran hingga melampaui baku mutu.
+
+\textbf{Kasus Pencemaran POME di Indonesia}
+
+Urgensi sistem pemantauan \textit{real-time} diperkuat oleh sejumlah kasus pencemaran lingkungan akibat pembuangan limbah POME yang tidak terkontrol. Pada Februari 2021, kolam Instalasi Pengolahan Air Limbah (IPAL) milik PT Surya Inti Perkasa Plantation di Kabupaten Bengkalis, Riau, jebol dan mencemari lahan warga serta anak sungai \parencite{kasus_bengkalis_2021}. Kasus serupa terjadi di Kabupaten Gunung Mas, Kalimantan Tengah, pada Mei 2023, di mana PT Berkala Maju Bersama membuang limbah janjang kosong dan air limbah ke Sungai Masien, menyebabkan kematian ikan massal \parencite{kasus_gumas_2023}. Hasil uji laboratorium oleh Dinas Lingkungan Hidup setempat menunjukkan bahwa parameter air limbah melampaui baku mutu yang ditetapkan, dan kasus ini dilimpahkan ke Kejaksaan Tinggi Kalimantan Tengah untuk proses hukum lebih lanjut. Di Kabupaten Kubu Raya, Kalimantan Barat, pada Juni 2025, PT Bumi Perkasa Gemilang diduga membuang limbah cair tanpa pengolahan IPAL yang memadai, mengakibatkan warga terpaksa menggunakan air tercemar serta mengalami keluhan gatal dan gangguan pernapasan \parencite{kasus_kuburaya_2025}.
+
+Kasus-kasus tersebut menunjukkan bahwa kegagalan sistem pengolahan dan pemantauan limbah POME secara konvensional tidak hanya berdampak pada degradasi ekosistem air, tetapi juga mengancam kesehatan masyarakat dan dapat menimbulkan kerugian ekonomi serta sanksi hukum bagi perusahaan pelaku. Oleh karena itu, penerapan sistem monitoring berbasis IoT dengan kemampuan deteksi \textit{real-time} dan notifikasi otomatis menjadi solusi strategis untuk memastikan kepatuhan terhadap regulasi, mencegah pencemaran, serta melindungi keberlanjutan lingkungan dan kesejahteraan masyarakat.
+
+\subsection{Metode Pengolahan POME}
+
+Pengolahan POME secara konvensional menggunakan sistem kolam terbuka (\textit{open ponding system}) yang terdiri dari kolam anaerobik, fakultatif, dan aerobik. Meskipun sistem ini memiliki biaya operasional rendah, kelemahannya meliputi kebutuhan lahan yang luas, waktu retensi yang panjang (60--90 hari), dan emisi gas metana yang tidak terkendali \parencite{pome_ponding}.
+
+Teknologi pengolahan modern seperti Bioreaktor Anaerobik-Aerobik Terintegrasi (\textit{Integrated Anaerobic-Aerobic Bioreactor}) menawarkan efisiensi yang lebih tinggi dengan kontrol proses yang lebih presisi \parencite{iaab_technology}. Sistem bioreaktor memungkinkan pemanenan biogas untuk menghasilkan energi listrik, menjadikan pengolahan limbah sebagai bagian dari konsep ekonomi sirkular \parencite{biogas_energy}. Bioreaktor anaerobik mampu mencapai tingkat penyisihan COD hingga 99\%, BOD 94--99\%, dan TSS 95--99\% melalui kombinasi sinergis antara proses anaerobik dan aerobik \parencite{pome_biofilm_reactor,pome_pilot_anaerobic}. Meskipun efisiensi tinggi, sistem bioreaktor memerlukan pemantauan parameter kualitas air yang lebih ketat untuk memastikan kondisi operasional tetap optimal dan mencegah kegagalan sistem akibat variabilitas karakteristik influen.
+
+\subsection{Kebutuhan Pemantauan dalam Sistem Pengolahan POME}
+
+Efektivitas pengolahan POME sangat bergantung pada pemantauan parameter kualitas air di berbagai titik strategis dalam alur pengolahan. Studi menunjukkan bahwa pemantauan harus dilakukan pada titik-titik kritis untuk mengevaluasi kinerja setiap tahap pengolahan dan memastikan kepatuhan terhadap baku mutu \textit{effluent} \parencite{pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\subsubsection{Titik-Titik Pemantauan Kritis}
+
+\textbf{Inlet IPAL} merupakan titik pengukuran karakteristik influen sebelum masuk ke sistem pengolahan, yang berfungsi sebagai \textit{baseline} untuk mengevaluasi efisiensi keseluruhan sistem. Parameter yang dipantau di titik ini meliputi COD (45.000--100.000 mg/L), BOD (25.000--65.000 mg/L), TSS (15.000--40.000 mg/L), pH (4,0--5,0), suhu (80--90°C), serta minyak dan lemak (5.000--10.000 mg/L) \parencite{pome_pilot_anaerobic,pome_pond_treatment}.
+
+\textbf{Antar Kolam/Reaktor} merupakan titik pemantauan pada \textit{outlet} setiap tahap pengolahan (kolam pendingin, anaerobik, fakultatif, aerobik) untuk mengevaluasi kinerja per-tahap dan mendeteksi kegagalan proses secara dini. Pada \textit{outlet} kolam anaerobik, parameter yang dipantau mencakup COD (10.000--15.000 mg/L), BOD (3.000--5.000 mg/L), pH (7,0--7,5), \textit{Dissolved Oxygen} (DO) rendah (<1 mg/L), dan \textit{Volatile Fatty Acids} (VFA) untuk memantau stabilitas proses anaerobik. Pada \textit{outlet} kolam fakultatif, parameter mencakup COD (1.500--3.000 mg/L), BOD (500--1.000 mg/L), pH (7,5--8,0), DO (1--3 mg/L), serta kekeruhan untuk mengevaluasi pengendapan partikel tersuspensi. Pada \textit{outlet} kolam aerobik, parameter meliputi COD (300--800 mg/L), BOD (50--150 mg/L), TSS (100--400 mg/L), DO (4--7 mg/L), serta pH (7,0--8,5) \parencite{pome_biofilm_reactor,pome_pond_treatment,pome_bio_processing,pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\textbf{Outlet IPAL (\textit{Final Effluent})} merupakan titik pengukuran kualitas air limbah sebelum dibuang ke badan air atau dialirkan ke lahan aplikasi. Parameter di titik ini harus memenuhi baku mutu PermenLH 5/2014: COD $\leq$350 mg/L, BOD $\leq$100 mg/L, TSS $\leq$250 mg/L, pH 6--9, minyak/lemak $\leq$25 mg/L \parencite{permenlh_5_2014}.
+
+Pemantauan pada \textit{multiple} titik ini memungkinkan identifikasi tahap pengolahan mana yang mengalami penurunan kinerja, sehingga operator dapat mengambil tindakan korektif secara tepat sasaran \parencite{pome_mbbr_utm,pome_pilot_anaerobic}.
+
+\subsubsection{Frekuensi Pemantauan}
+
+Frekuensi pemantauan parameter kualitas air dalam sistem pengolahan limbah bervariasi tergantung pada tujuan pemantauan, kapasitas instalasi, dan persyaratan regulasi. Berdasarkan panduan internasional dan studi pada sistem pengolahan POME, frekuensi pemantauan dapat dikategorikan ke dalam dua pendekatan utama \parencite{uk_wastewater_monitoring,water_quality_sampling,icpdr_monitoring}.
+
+\textbf{Pemantauan Reguler (\textit{Manual Sampling})} mencakup pemantauan bulanan yang dilakukan minimal satu kali per bulan di \textit{inlet} dan \textit{outlet} IPAL untuk memenuhi persyaratan PP 22/2021, serta pemantauan dua mingguan (\textit{biweekly}) yang dilakukan untuk parameter COD, BOD, TSS, dan VSS pada setiap tahap pengolahan guna evaluasi kinerja sistem \parencite{pome_biofilm_reactor,pome_pilot_anaerobic,pp_22_2021}.
+
+\textbf{Pemantauan Kontinyu (\textit{Real-Time Monitoring})} mencakup pengukuran dengan frekuensi tinggi untuk parameter kritis seperti pH, suhu, DO, dan konduktivitas/TDS yang dilakukan setiap 1--15 menit guna mendeteksi fluktuasi mendadak yang dapat mengganggu proses biologis. Pemantauan harian untuk parameter organik (COD, BOD, TOC) dilakukan menggunakan sensor UV-spektrofotometri yang dapat mengukur secara kontinyu tanpa menggunakan reagen kimia \parencite{water_quality_sampling,iot_realtime_wq,online_cod_sensor,abb_uvitec}.
+
+Studi menunjukkan bahwa frekuensi \textit{sampling} yang lebih tinggi (misalnya setiap 4 menit dibandingkan 4 kali per tahun) secara signifikan meningkatkan kemampuan deteksi kejadian kritis seperti penyumbatan, \textit{overload} organik, atau fluktuasi pH yang dapat menyebabkan kegagalan sistem. Sistem pemantauan \textit{real-time} berbasis IoT memungkinkan pengambilan data dengan interval waktu pendek (detik hingga menit) dan transmisi data secara otomatis ke platform terpusat, sehingga operator dapat merespons kondisi abnormal dengan cepat \parencite{iot_realtime_wq,scada_wastewater,water_quality_sampling}.
+
+\subsubsection{Integrasi Monitoring dengan Kontrol Proses}
+
+Sistem pemantauan \textit{real-time} tidak hanya berfungsi sebagai alat monitoring pasif, tetapi juga terintegrasi dengan sistem kontrol otomatis melalui platform SCADA (\textit{Supervisory Control and Data Acquisition}) dan PLC (\textit{Programmable Logic Controller}). Integrasi ini memungkinkan beberapa fungsi otomatis yang meningkatkan efisiensi dan keamanan operasional \parencite{scada_wastewater,plc_scada_wastewater}.
+
+\textbf{Kontrol Otomatis} memungkinkan sistem untuk menyesuaikan laju alir limbah antar kolam berdasarkan data DO dan pH \textit{real-time}, mengatur dosis koagulan atau \textit{pH adjuster} berdasarkan karakteristik influen, serta mengaktifkan aerator atau pompa resirkulasi saat DO turun di bawah ambang batas \parencite{automation_pome,scada_wastewater}.
+
+\textbf{Deteksi Anomali dan Alarming} memungkinkan sistem untuk mengirimkan notifikasi otomatis (SMS, email, \textit{push notification}) kepada operator saat parameter melampaui batas aman, mengaktifkan alarm visual/audio di ruang kontrol, serta merekam log kejadian untuk analisis forensik dan audit kepatuhan \parencite{scada_integraxor,iot_realtime_wq,scada_wastewater}.
+
+\textbf{Optimasi Energi} memungkinkan sistem untuk mengatur operasi pompa dan aerator hanya saat diperlukan berdasarkan data \textit{real-time}, sehingga mengurangi konsumsi energi hingga 20--30\% dibandingkan operasi kontinu \parencite{scada_wastewater,automation_pome}.
+
+\textbf{Pelaporan Otomatis} memungkinkan sistem untuk menghasilkan laporan harian, bulanan, dan triwulanan secara otomatis sesuai persyaratan PP 22/2021, menyimpan data historis untuk analisis tren jangka panjang dan perencanaan pemeliharaan prediktif, serta memfasilitasi audit regulasi dengan menyediakan data terstruktur dan \textit{traceability} penuh \parencite{scada_integraxor,automation_pome,pp_22_2021}.
+
+Penerapan sistem monitoring berbasis IoT dengan integrasi SCADA/PLC telah terbukti meningkatkan efisiensi pengolahan, mengurangi \textit{downtime} akibat kegagalan proses, serta memastikan kepatuhan terhadap regulasi lingkungan secara konsisten \parencite{automation_palm_oil,automation_pome,scada_wastewater}. Dalam konteks penelitian ini, sistem monitoring POME yang dikembangkan tidak hanya mencatat data, tetapi juga menyediakan infrastruktur untuk kontrol proses lanjutan dan pengambilan keputusan berbasis data.
+
+% ============================================================================

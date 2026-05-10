@@ -1,0 +1,41 @@
+\section{Kontainerisasi dan Docker}
+
+Kontainerisasi merupakan pilar utama dalam penelitian ini karena sistem monitoring POME yang dikembangkan terdiri dari beberapa layanan dengan kebutuhan dependensi dan konfigurasi yang berbeda. Bagian ini membahas konsep container, Docker, Docker Compose, isolasi layanan, dan alasan kontainerisasi sesuai untuk platform POME berbasis multi-service.
+
+\subsection{Konsep Kontainerisasi}
+
+Kontainerisasi adalah teknologi virtualisasi tingkat sistem operasi yang memungkinkan aplikasi dikemas bersama dependensinya ke dalam unit terisolasi yang disebut \textit{container} \parencite{docker_iot_monitoring}. Berbeda dengan mesin virtual, container tidak membawa sistem operasi lengkap untuk setiap instans, melainkan berbagi kernel host sambil mempertahankan isolasi proses, sistem berkas, jaringan, dan resource.
+
+Perbedaan mendasar antara container dan mesin virtual terletak pada tingkat virtualisasinya. Mesin virtual melakukan virtualisasi pada level perangkat keras sehingga setiap mesin virtual menjalankan sistem operasi sendiri. Container melakukan virtualisasi pada level sistem operasi sehingga lebih ringan, lebih cepat dibuat, dan memiliki overhead lebih rendah. Karakteristik ini menjadikan container cocok untuk sistem yang terdiri dari banyak layanan kecil dan membutuhkan proses deployment yang cepat.
+
+\subsection{Mekanisme Isolasi Container}
+
+Isolasi container dibangun melalui mekanisme kernel Linux seperti \textit{namespaces}, \textit{control groups} (cgroups), dan \textit{union file system}. \textit{Namespaces} memberikan isolasi proses, jaringan, mount, dan pengguna sehingga setiap container memiliki ruang eksekusi sendiri. Cgroups membatasi penggunaan CPU, memori, dan I/O agar satu container tidak menghabiskan seluruh resource host. \textit{Union file system} memungkinkan image container dibangun dalam lapisan-lapisan yang dapat digunakan ulang sehingga distribusi image menjadi lebih efisien.
+
+Pada sistem POME, isolasi ini penting karena layanan seperti backend API, frontend dashboard, database, message broker, dan layanan ML memiliki dependensi berbeda. Dengan container, setiap layanan dapat berjalan pada lingkungan yang konsisten tanpa saling mengganggu dependensi layanan lain.
+
+\subsection{Docker sebagai Platform Kontainerisasi}
+
+Docker merupakan platform kontainerisasi yang menyediakan ekosistem untuk membangun, mendistribusikan, dan menjalankan aplikasi berbasis container \parencite{docker_iot_monitoring}. Komponen utama Docker meliputi Docker Engine sebagai runtime, Docker Image sebagai artefak aplikasi, Dockerfile sebagai instruksi pembangunan image, dan Docker Registry sebagai tempat penyimpanan serta distribusi image.
+
+Dockerfile memungkinkan proses pembangunan aplikasi didefinisikan secara deklaratif. Dengan demikian, proses instalasi dependensi, kompilasi aplikasi, penyalinan konfigurasi, dan penentuan perintah eksekusi dapat direproduksi pada lingkungan yang berbeda. Hal ini mengurangi masalah klasik \textit{``it works on my machine''} karena aplikasi dijalankan dari image yang sama pada lingkungan pengembangan, pengujian, maupun deployment.
+
+\subsection{Docker Compose untuk Sistem Multi-Service}
+
+Docker Compose digunakan untuk mendefinisikan dan menjalankan beberapa container secara bersama melalui satu file konfigurasi. Dalam konteks sistem monitoring POME, Docker Compose relevan untuk lingkungan lokal dan integrasi awal karena dapat menjalankan beberapa layanan sekaligus, seperti backend API, frontend, PostgreSQL, InfluxDB, Redis, MQTT broker, dan layanan pendukung lain.
+
+Melalui Docker Compose, relasi antar layanan dapat didefinisikan secara eksplisit, termasuk jaringan internal, volume, variabel lingkungan, port, dan urutan ketergantungan. Pendekatan ini memudahkan pengembang menjalankan platform secara konsisten sebelum layanan dipindahkan ke lingkungan orkestrasi seperti Kubernetes.
+
+\subsection{Reproducible Deployment}
+
+Salah satu manfaat utama kontainerisasi adalah \textit{reproducible deployment}. Aplikasi yang sudah dikemas menjadi image dapat dijalankan pada host berbeda selama tersedia runtime container yang kompatibel. Untuk sistem POME yang dapat ditempatkan pada server pusat, lingkungan staging, atau lokasi pabrik, kemampuan ini penting karena mengurangi perbedaan konfigurasi antar lingkungan.
+
+Kontainerisasi juga mendukung praktik DevOps karena image container dapat menjadi artefak standar dalam pipeline CI/CD. Pipeline dapat membangun image, menjalankan pengujian, melakukan pemindaian keamanan, memberi tag berdasarkan commit, lalu mendistribusikan image ke registry. Dengan demikian, proses deployment menjadi lebih terukur dan mudah diaudit.
+
+\subsection{Relevansi Container untuk Sistem POME}
+
+Sistem monitoring POME berbasis IoT memiliki karakteristik multi-service, membutuhkan integrasi dengan beberapa jenis database, dan perlu dijalankan secara konsisten di berbagai lingkungan. Container cocok untuk karakteristik tersebut karena menyediakan isolasi layanan, portabilitas, konsistensi dependensi, dan kemudahan distribusi artefak.
+
+Dalam penelitian ini, Docker digunakan sebagai dasar pengemasan layanan. Docker Compose digunakan untuk menjalankan layanan secara lokal dan integrasi awal, sedangkan Kubernetes digunakan sebagai pendekatan orkestrasi untuk deployment yang lebih terstruktur.
+
+% ============================================================================

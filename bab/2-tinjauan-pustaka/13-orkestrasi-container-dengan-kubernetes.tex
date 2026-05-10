@@ -1,0 +1,33 @@
+\section{Orkestrasi Container dengan Kubernetes}
+
+Ketika sistem terdiri dari banyak container, pengelolaan manual menjadi tidak efisien. Orkestrasi container diperlukan untuk mengatur deployment, jaringan, konfigurasi, pemulihan layanan, dan penskalaan aplikasi. Kubernetes merupakan platform orkestrasi container yang banyak digunakan untuk menjalankan aplikasi terdistribusi pada lingkungan produksi \parencite{container_orchestration}.
+
+\subsection{Konsep Dasar Kubernetes}
+
+Kubernetes menyediakan model deklaratif untuk mendeskripsikan keadaan sistem yang diinginkan. Pengembang atau operator mendefinisikan jumlah replika, image container, konfigurasi, service, dan resource yang dibutuhkan, kemudian Kubernetes berusaha menjaga keadaan aktual agar sesuai dengan definisi tersebut.
+
+Unit terkecil yang dijalankan Kubernetes adalah \textit{Pod}, yaitu satu atau lebih container yang berbagi jaringan dan storage sementara. Di atas Pod, objek \textit{Deployment} digunakan untuk mengelola replika aplikasi, melakukan pembaruan bertahap, dan menjaga ketersediaan layanan. Objek \textit{Service} menyediakan alamat jaringan stabil untuk mengakses sekumpulan Pod yang dapat berubah akibat scaling atau rolling update.
+
+\subsection{Deployment, Service, dan Konfigurasi}
+
+Pada sistem berbasis microservices, setiap layanan dapat didefinisikan sebagai Deployment tersendiri. Deployment menentukan image yang digunakan, jumlah replika, variabel lingkungan, port, dan strategi update. Service kemudian digunakan untuk mengekspos layanan tersebut di dalam klaster atau ke luar klaster melalui mekanisme ingress.
+
+Kubernetes juga menyediakan ConfigMap dan Secret untuk memisahkan konfigurasi dari image container. ConfigMap digunakan untuk konfigurasi non-sensitif, sedangkan Secret digunakan untuk data sensitif seperti password, token, atau credential. Pemisahan ini mendukung prinsip \textit{twelve-factor app}, yaitu aplikasi dikemas secara konsisten sementara konfigurasi dapat disesuaikan berdasarkan lingkungan.
+
+\subsection{Health Check dan Self-Healing}
+
+Salah satu keunggulan Kubernetes adalah kemampuan \textit{self-healing}. Kubernetes dapat memantau kesehatan aplikasi melalui \textit{liveness probe} dan \textit{readiness probe}. \textit{Liveness probe} menentukan apakah container perlu direstart, sedangkan \textit{readiness probe} menentukan apakah Pod siap menerima trafik.
+
+Untuk sistem monitoring POME, health check penting karena layanan backend, flow-service, dan layanan pendukung harus tersedia agar data sensor dapat diterima dan diproses. Jika salah satu container gagal, Kubernetes dapat melakukan restart otomatis atau mengganti Pod yang bermasalah.
+
+\subsection{Scaling dan Rolling Update}
+
+Kubernetes mendukung penskalaan horizontal dengan menambah atau mengurangi jumlah replika aplikasi. Penskalaan dapat dilakukan secara manual atau otomatis melalui Horizontal Pod Autoscaler berdasarkan metrik seperti penggunaan CPU, memori, atau metrik kustom.
+
+Kubernetes juga mendukung \textit{rolling update}, yaitu pembaruan aplikasi secara bertahap tanpa menghentikan seluruh layanan. Jika pembaruan bermasalah, Kubernetes dapat melakukan \textit{rollback} ke versi sebelumnya. Mekanisme ini relevan dengan pendekatan DevOps karena membantu mengurangi risiko deployment dan mempercepat pemulihan jika terjadi kegagalan.
+
+\subsection{Relevansi Kubernetes pada Penelitian}
+
+Dalam penelitian ini, Kubernetes diposisikan sebagai artefak deployment untuk mengelola layanan POME yang sudah dikemas dalam container. Manifest Kubernetes memberikan dasar untuk deployment yang konsisten, terukur, dan siap dikembangkan ke lingkungan staging atau produksi. Dengan demikian, Kubernetes melengkapi Docker: Docker menyediakan artefak container, sedangkan Kubernetes mengatur bagaimana container tersebut dijalankan dan dipelihara.
+
+% ============================================================================

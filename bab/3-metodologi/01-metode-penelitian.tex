@@ -1,0 +1,80 @@
+\section{Metode Penelitian}
+
+\subsection{Jenis dan Pendekatan Penelitian}
+
+Penelitian ini menggunakan metode \textit{Research and Development} (R\&D) karena tujuan utamanya adalah merancang, mengimplementasikan, dan mengevaluasi produk perangkat lunak berupa platform monitoring POME berbasis container dengan pendekatan DevOps. Metode R\&D digunakan untuk menghasilkan artefak teknologi melalui tahapan analisis kebutuhan, perancangan, implementasi, pengujian, dan evaluasi \parencite{rnd_methodology}.
+
+Pendekatan pengembangan perangkat lunak yang digunakan adalah \textit{Iterative and Incremental Development} (IID). Pendekatan ini dipilih karena sistem yang dikembangkan terdiri dari beberapa komponen yang saling bergantung, seperti akuisisi data sensor, \textit{backend} API, basis data relasional dan time-series, integrasi keamanan, layanan pendukung, container, Kubernetes, dan pipeline CI/CD. Dengan IID, sistem dibangun secara bertahap melalui beberapa \textit{increment} yang dapat diuji sebelum ditambahkan kompleksitas baru.
+
+DevOps pada penelitian ini tidak diposisikan sebagai pengganti metodologi pengembangan, melainkan sebagai pendekatan operasional untuk mendukung setiap iterasi. Praktik DevOps digunakan untuk mengotomatisasi proses \textit{build}, pengujian, pembuatan image container, deployment Kubernetes, observability, dan evaluasi rilis menggunakan data pipeline CI/CD.
+
+\subsection{Kedudukan R\&D, IID, dan DevOps}
+
+Kedudukan metode dan pendekatan dalam penelitian ini dibedakan sebagai berikut:
+
+\begin{enumerate}
+    \item \textbf{Research and Development} digunakan sebagai metode penelitian utama karena penelitian menghasilkan artefak sistem yang dirancang dan dievaluasi.
+    \item \textbf{Iterative and Incremental Development} digunakan sebagai strategi pengembangan produk karena sistem dibangun melalui beberapa increment yang dapat diuji.
+    \item \textbf{DevOps} digunakan sebagai pendekatan operasional untuk mengemas, merilis, memantau, dan mengukur hasil pengembangan melalui pipeline dan artefak deployment.
+\end{enumerate}
+
+Dengan pembagian tersebut, evaluasi penelitian juga memiliki dua sisi. Evaluasi pengembangan dilakukan dengan melihat ketercapaian increment pada setiap iterasi, sedangkan evaluasi operasional dilakukan dengan melihat artefak container, deployment Kubernetes, hasil pipeline CI/CD, dan metrik DevOps yang dapat dihitung dari data pipeline.
+
+\subsection{Rancangan Iterasi Pengembangan}
+
+Pengembangan sistem dilakukan dalam lima iterasi utama. Setiap iterasi menghasilkan artefak yang dapat ditelusuri dan menjadi dasar bagi iterasi berikutnya. Tabel \ref{tab:iterasi-pengembangan} merangkum fokus dan keluaran utama setiap iterasi.
+
+\begin{table}[H]
+\centering
+\caption{Iterasi Pengembangan Sistem}
+\label{tab:iterasi-pengembangan}
+\small
+\begin{tabular}{|c|p{4cm}|p{7.2cm}|}
+\hline
+\textbf{Iterasi} & \textbf{Fokus} & \textbf{Keluaran Utama} \\
+\hline
+1 & Fondasi sistem dan basis data & Struktur backend, koneksi PostgreSQL dan InfluxDB, migration awal, REST API dasar, dan konfigurasi lingkungan pengembangan \\
+\hline
+2 & Akuisisi data sensor & Implementasi multi-protokol, protocol registry, normalisasi data sensor, penyimpanan time-series, dan pencatatan metrik protokol \\
+\hline
+3 & Keamanan dan multi-tenant & Integrasi SSO, validasi JWT, RBAC, middleware tenant isolation, dan query berbasis \texttt{tenant\_id} \\
+\hline
+4 & Integrasi layanan dan observability & Integrasi flow-service, ML inference berbasis gRPC, Kong API Gateway, logging, monitoring, Prometheus, dan Grafana \\
+\hline
+5 & Container, Kubernetes, dan DevOps & Dockerfile, Docker Compose, image container, GitLab CI/CD, manifest Kubernetes, Kustomize, deployment pipeline, dan ekspor data metrik DORA \\
+\hline
+\end{tabular}
+\end{table}
+
+Tabel \ref{tab:rekam-increment} menunjukkan rekam increment yang digunakan untuk menelusuri hubungan antara iterasi, implementasi, dan bukti artefak. Tabel ini membantu memastikan bahwa pendekatan IID tidak hanya dijelaskan secara konseptual, tetapi juga tercermin pada hasil pengembangan.
+
+\begin{table}[H]
+\centering
+\caption{Rekam Increment Pengembangan Sistem}
+\label{tab:rekam-increment}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{4.5cm}|}
+\hline
+\textbf{Iterasi} & \textbf{Increment} & \textbf{Hasil Implementasi} & \textbf{Bukti Artefak} \\
+\hline
+1 & Fondasi backend & Struktur \textit{data-layer}, \textit{domain-layer}, \textit{presentation-layer}, konfigurasi database, migration, dan API dasar & \path{services/pome-be/}, \path{data-layer/migration/} \\
+\hline
+2 & Akuisisi multi-protokol & Fetcher HTTP/Webserver, MQTT, WebSocket, CoAP, FCP, Modbus/Serial, agregasi metrik protokol, dan PQS & \path{pkg/protocol/}, \path{domain-layer/service/protocol/} \\
+\hline
+3 & Keamanan dan tenant & Middleware autentikasi, RBAC, validasi tenant, tabel peran dan izin, serta isolasi data berbasis \texttt{tenant\_id} & \path{domain-layer/middleware/}, migration \texttt{116--117} \\
+\hline
+4 & Integrasi layanan & Flow-service, layanan ML berbasis gRPC, Kong API Gateway, Prometheus, Grafana, dan routing antar layanan & \path{services/flow-service/}, \path{services/pome-ml-inference/}, \path{infra/} \\
+\hline
+5 & DevOps dan Kubernetes & Dockerfile, pipeline CI/CD, deployment Kubernetes berbasis Kustomize, HPA, NetworkPolicy, PDB, dan ekspor metrik DORA & \path{infra/k8s/}, \path{.gitlab-ci.yml}, \path{archive/exports/dora_metrics.json} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Kriteria Transisi Antar Iterasi}
+
+Setiap iterasi dievaluasi sebelum pengembangan dilanjutkan ke iterasi berikutnya. Kriteria transisi yang digunakan meliputi ketercapaian fungsi utama, ketersediaan bukti pengujian untuk modul yang dikembangkan, dokumentasi teknis yang memadai, dan tidak adanya temuan kritis yang menghambat iterasi berikutnya.
+
+Jika kriteria tersebut belum terpenuhi, dilakukan perbaikan pada iterasi yang sama atau penyesuaian ruang lingkup pada iterasi berikutnya. Pendekatan ini digunakan agar penambahan fitur tidak dilakukan di atas fondasi yang belum stabil.
+
+% ============================================================================

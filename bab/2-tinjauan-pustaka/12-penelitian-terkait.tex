@@ -1,0 +1,66 @@
+\section{Penelitian Terkait}
+
+Bagian ini membahas penelitian-penelitian sebelumnya yang relevan dengan rancang bangun platform monitoring POME berbasis IoT, container, dan pendekatan DevOps. Pembahasan diarahkan untuk menunjukkan posisi penelitian ini terhadap penelitian sebelumnya, terutama dari sisi objek penelitian, metode, teknologi, hasil, keterbatasan, dan gap yang belum banyak dibahas.
+
+\subsection{Monitoring Kualitas Air Berbasis IoT}
+
+Penelitian mengenai pemantauan kualitas air berbasis IoT telah banyak dilakukan untuk mendukung pengukuran parameter lingkungan secara real-time. Qadri dan Bhat mengembangkan sistem monitoring kualitas air berbasis sensor dan platform IoT yang mampu membaca parameter kualitas air dan memberikan peringatan dini \parencite{ref3}. Penelitian lain oleh Damayanti dkk. menekankan akurasi pengukuran dan kalibrasi sensor pada lingkungan industri \parencite{water_quality_sensors}.
+
+Dalam konteks kelapa sawit, penelitian terkait monitoring berbasis IoT menunjukkan bahwa data sensor dapat digunakan untuk meningkatkan observabilitas proses dan mendukung pengambilan keputusan \parencite{pome_iot_monitoring}. Namun, sebagian besar penelitian monitoring kualitas air masih berfokus pada akuisisi data, pembacaan sensor, dan visualisasi. Pembahasan mengenai deployment, containerization, CI/CD, dan evaluasi proses rilis belum menjadi fokus utama.
+
+\subsection{Kontainerisasi dan DevOps pada Sistem IoT}
+
+Kontainerisasi telah digunakan pada berbagai sistem IoT untuk meningkatkan portabilitas dan konsistensi lingkungan eksekusi. Okafor dkk. menunjukkan bahwa Docker dapat membantu deployment sistem monitoring IoT dengan lingkungan yang lebih konsisten \parencite{docker_iot_monitoring}. Rodriguez dan Buyya membahas orkestrasi container dan mekanisme auto-scaling untuk lingkungan cloud, sedangkan Yousefpour dkk. mengulas peran fog dan edge computing dalam mengelola aplikasi terdistribusi \parencite{container_orchestration,kubernetes_iot}.
+
+Pada sisi DevOps, Casale dkk. mengusulkan framework DevOps untuk arsitektur IoT-edge-cloud dan menunjukkan bahwa otomatisasi pipeline dapat mengurangi waktu deployment serta meningkatkan keandalan rilis \parencite{devops_edge_cicd}. Moreno-Vozmediano dkk. membahas GitOps untuk deployment perangkat edge, sedangkan Bijwe dan Shankar mengidentifikasi tantangan adopsi DevOps pada aplikasi IoT, seperti heterogenitas perangkat, keterbatasan resource, dan integrasi dengan sistem legacy \parencite{gitops_iot,devops_iot_challenges}.
+
+Penelitian-penelitian tersebut menunjukkan relevansi container dan DevOps untuk sistem IoT. Namun, penerapannya pada sistem monitoring POME dengan kebutuhan data sensor, basis data time-series, layanan multi-service, dan evaluasi pipeline berbasis metrik DevOps masih belum banyak dibahas secara spesifik.
+
+\subsection{Microservices dan Hybrid Database}
+
+Zhou dkk. membahas arsitektur microservices dan menunjukkan bahwa pemisahan sistem menjadi layanan independen dapat meningkatkan skalabilitas dan ketahanan terhadap kegagalan \parencite{microservices_monitoring}. Dalam sistem monitoring IoT, microservices relevan karena fungsi seperti akuisisi data, manajemen perangkat, dashboard, dan analitik dapat dipisahkan menjadi layanan yang lebih modular.
+
+Dari sisi data, Shah dkk. membandingkan basis data deret waktu seperti InfluxDB, TimescaleDB, dan PostgreSQL untuk beban telemetri sensor \parencite{tsdb_benchmark}. Kulkarni dkk. menjelaskan penggunaan TimescaleDB untuk aplikasi IoT yang membutuhkan penyimpanan deret waktu dan agregasi historis \parencite{timescaledb_iot}. Literatur ini menunjukkan bahwa data telemetri sensor memiliki karakteristik berbeda dari data relasional biasa, sehingga pemilihan database perlu disesuaikan dengan pola akses datanya.
+
+Meskipun demikian, integrasi microservices, Clean Architecture, PostgreSQL untuk data konfigurasi, InfluxDB untuk telemetri, containerization, dan DevOps pada satu platform monitoring POME masih menjadi ruang kontribusi yang dapat diperkuat.
+
+\subsection{Analisis Komparatif Penelitian Terkait}
+
+Tabel \ref{tab:perbandingan_penelitian_terkait} menyajikan perbandingan penelitian terkait berdasarkan objek, metode, teknologi, hasil utama, dan keterbatasannya.
+
+\begin{longtable}{|p{2.8cm}|p{2.4cm}|p{2.4cm}|p{3cm}|p{3.2cm}|}
+\caption{Analisis Komparatif Penelitian Terkait}
+\label{tab:perbandingan_penelitian_terkait} \\
+\hline
+\textbf{Penelitian} & \textbf{Objek dan Metode} & \textbf{Teknologi} & \textbf{Hasil Utama} & \textbf{Keterbatasan terhadap Penelitian Ini} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Penelitian} & \textbf{Objek dan Metode} & \textbf{Teknologi} & \textbf{Hasil Utama} & \textbf{Keterbatasan terhadap Penelitian Ini} \\
+\hline
+\endhead
+Qadri dan Bhat \parencite{ref3} & Monitoring kualitas air berbasis sensor IoT & Sensor kualitas air, platform IoT & Sistem mampu membaca parameter air dan mendukung peringatan dini & Fokus pada akuisisi dan visualisasi data, belum membahas container, CI/CD, dan evaluasi DevOps \\
+\hline
+Okafor dkk. \parencite{docker_iot_monitoring} & Sistem monitoring IoT dengan deployment berbasis container & Docker, aplikasi IoT & Container meningkatkan konsistensi lingkungan dan kemudahan deployment & Tidak spesifik pada POME dan belum mengintegrasikan pipeline DevOps serta metrik evaluasi rilis \\
+\hline
+Casale dkk. \parencite{devops_edge_cicd} & Framework DevOps untuk IoT-edge-cloud & CI/CD, edge-cloud architecture & Otomatisasi pipeline mendukung proses deployment yang lebih cepat dan andal & Tidak membahas domain POME, database telemetri, dan arsitektur monitoring multi-service secara spesifik \\
+\hline
+Zhou dkk. \parencite{microservices_monitoring} & Kajian arsitektur microservices & Microservices, service communication & Microservices meningkatkan modularitas dan skalabilitas sistem & Tidak berfokus pada sistem monitoring POME, container deployment, dan evaluasi DevOps berbasis data pipeline \\
+\hline
+Shah dkk. \parencite{tsdb_benchmark} & Evaluasi database time-series untuk data sensor & InfluxDB, TimescaleDB, PostgreSQL & TSDB lebih sesuai untuk data telemetri yang bersifat time-series & Tidak membahas integrasi dengan sistem POME, CI/CD, containerization, dan multi-service platform \\
+\hline
+Penelitian ini & Rancang bangun platform monitoring POME berbasis IoT, container, dan DevOps & Docker, Docker Compose, Kubernetes, CI/CD, PostgreSQL, InfluxDB, microservices & Platform tidak hanya melakukan monitoring parameter POME, tetapi juga mendukung deployment yang konsisten, modular, mudah direplikasi, dan dapat dievaluasi dari data pipeline & Lingkup evaluasi DevOps mengikuti ketersediaan data pipeline; metrik insiden produksi seperti MTTR membutuhkan pencatatan insiden yang lebih matang \\
+\hline
+\end{longtable}
+
+\subsection{Kesenjangan Penelitian}
+
+Berdasarkan kajian penelitian terkait, terdapat beberapa kesenjangan yang menjadi dasar penelitian ini. Pertama, penelitian monitoring kualitas air berbasis IoT umumnya berfokus pada sensor, akuisisi data, dan visualisasi, tetapi belum banyak membahas bagaimana platform tersebut dikemas dan dikelola secara konsisten menggunakan container dan DevOps.
+
+Kedua, penelitian kontainerisasi dan DevOps pada IoT masih banyak bersifat umum dan belum secara spesifik membahas konteks POME yang memiliki kebutuhan monitoring parameter limbah, kepatuhan regulasi, data time-series, serta integrasi beberapa layanan perangkat lunak.
+
+Ketiga, evaluasi DevOps pada sistem monitoring POME masih jarang dilakukan secara kuantitatif. Metrik seperti \textit{deployment frequency} dan \textit{lead time for changes} dapat dihitung dari data pipeline CI/CD, sedangkan \textit{change failure rate} dan \textit{mean time to restore} membutuhkan data insiden produksi yang lebih lengkap. Oleh karena itu, penelitian perlu membedakan antara metrik DORA penuh dan indikator proxy yang berasal dari pipeline.
+
+Dengan demikian, penelitian ini berkontribusi pada perancangan platform monitoring POME berbasis IoT yang dikemas menggunakan container dan dikelola dengan pendekatan DevOps. Sistem tidak hanya diarahkan untuk memantau parameter limbah, tetapi juga mendukung deployment yang lebih konsisten, modular, mudah direplikasi, dan siap dikembangkan pada lingkungan produksi.
+
+% ============================================================================

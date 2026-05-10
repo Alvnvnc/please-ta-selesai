@@ -1,0 +1,150 @@
+\section{Use Case Sistem}
+
+Sistem monitoring POME melibatkan beberapa aktor dengan peran dan interaksi yang berbeda terhadap sistem. Bagian ini mendeskripsikan aktor-aktor sistem dan use case utama yang menggambarkan interaksi mereka dengan sistem.
+
+\subsection{Aktor Sistem}
+
+Sistem monitoring POME memiliki lima aktor utama:
+
+\begin{enumerate}
+    \item \textbf{Edge Device} -- Perangkat Raspberry Pi yang berfungsi sebagai \textit{edge server} untuk mengumpulkan data dari sensor-sensor kualitas air dan menyediakan data ke \textit{backend} melalui HTTP/Webserver, WebSocket, MQTT, FCP, atau CoAP. Aktor ini berperan sebagai \textit{data producer} yang secara periodik menyediakan pembacaan sensor, baik melalui pola \textit{polling} maupun \textit{push/subscribe}.
+    
+    \item \textbf{Super Admin} -- Administrator global yang memiliki akses penuh ke seluruh sistem dan semua \textit{tenant}. Super Admin bertanggung jawab untuk mengelola \textit{tenant}, mengonfigurasi sistem secara global, mengelola pengguna lintas-\textit{tenant}, serta memantau kesehatan sistem secara keseluruhan.
+    
+    \item \textbf{Admin (Tenant Admin)} -- Administrator tingkat \textit{tenant} yang memiliki akses penuh dalam lingkup satu \textit{tenant} untuk mengelola pengguna, mendaftarkan dan mengonfigurasi perangkat sensor, membuat aturan alarm, serta mengakses laporan analitik untuk \textit{tenant} yang dikelolanya.
+    
+    \item \textbf{User (Operator)} -- Pengguna operasional yang bertugas memantau data kualitas air secara \textit{real-time}, melihat laporan, dan mengekspor data untuk keperluan analisis atau dokumentasi. User memiliki akses terbatas hanya untuk melihat data tanpa kemampuan mengubah konfigurasi sistem.
+    
+    \item \textbf{External System (SPARING)} -- Sistem eksternal seperti platform SPARING (Sistem Pemantauan Kualitas Air Limbah Secara Terus Menerus dan Dalam Jaringan) dari Kementerian Lingkungan Hidup dan Kehutanan. Dalam penelitian ini, SPARING diposisikan sebagai kebutuhan integrasi pelaporan atau pengembangan lanjutan apabila akses dan spesifikasi integrasi tersedia.
+\end{enumerate}
+
+\subsection{Use Case Utama}
+
+Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor dengan sistem:
+
+\subsubsection{UC-01: Autentikasi Pengguna}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna melakukan login ke sistem menggunakan SSO melalui IoT Portal sebagai \textit{Identity Provider}. Sistem memvalidasi kredensial dan mengeluarkan \textit{access token} dan \textit{refresh token} yang digunakan untuk mengakses \textit{endpoint} yang dilindungi.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna mengakses aplikasi dan diarahkan ke halaman login IoT Portal
+    \item Pengguna memasukkan kredensial (username/password atau \textit{social login})
+    \item IdP memvalidasi kredensial dan mengeluarkan \textit{authorization code}
+    \item Aplikasi menukar \textit{authorization code} dengan \textit{access token} dan \textit{ID token}
+    \item Sistem menyimpan \textit{token} dan membuka sesi pengguna
+\end{enumerate}
+
+\subsubsection{UC-02: Manajemen Tenant}
+
+\textbf{Aktor}: Super Admin
+
+\textbf{Deskripsi}: Super Admin membuat, melihat, mengubah, atau menghapus \textit{tenant} (organisasi) dalam sistem. Setiap \textit{tenant} merepresentasikan satu pabrik kelapa sawit atau organisasi yang menggunakan sistem monitoring.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Super Admin login dan mengakses menu manajemen \textit{tenant}
+    \item Super Admin membuat \textit{tenant} baru dengan informasi nama, alamat, dan konfigurasi
+    \item Sistem membuat entri \textit{tenant} di PostgreSQL dan mengatur isolasi data
+    \item Sistem mengirimkan konfirmasi pembuatan \textit{tenant} dan kredensial Admin awal
+\end{enumerate}
+
+\subsubsection{UC-03: Pendaftaran Perangkat Sensor}
+
+\textbf{Aktor}: Super Admin, Admin
+
+\textbf{Deskripsi}: Admin mendaftarkan perangkat sensor baru (Edge Device) ke dalam sistem dan mengonfigurasi parameter yang akan dimonitor serta lokasi pemasangan sensor.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Admin login dan mengakses menu manajemen perangkat
+    \item Admin memasukkan informasi perangkat (ID, nama, lokasi, jenis sensor)
+    \item Sistem menyimpan metadata perangkat ke PostgreSQL dengan \texttt{tenant\_id}
+    \item Sistem menghasilkan \textit{API key} untuk autentikasi Edge Device
+    \item Admin mengonfigurasi Edge Device dengan \textit{API key} yang diperoleh
+\end{enumerate}
+
+\subsubsection{UC-04: Akuisisi Data Sensor Multi-Protokol}
+
+\textbf{Aktor}: Edge Device
+
+\textbf{Deskripsi}: Edge Device secara periodik mengumpulkan pembacaan dari sensor kualitas air dan menyediakan data ke \textit{backend} melalui protokol yang dikonfigurasi, yaitu HTTP/Webserver, WebSocket, MQTT, FCP, atau CoAP. Data yang diperoleh kemudian dinormalisasi dan disimpan di InfluxDB.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Edge Device membaca nilai dari sensor (pH, suhu, TDS, DO, kekeruhan, amonia)
+    \item Edge Device melakukan validasi dan normalisasi data
+    \item \textit{Backend} membaca konfigurasi protokol aktif untuk \textit{hardware node}
+    \item Jika mode \textit{polling} digunakan, \textit{backend} mengambil data melalui HTTP/Webserver, WebSocket request, FCP read, atau CoAP
+    \item Jika mode \textit{push/subscribe} digunakan, \textit{backend} menerima data melalui MQTT topic, WebSocket subscribe, atau FCP subscribe
+    \item \textit{Backend} memvalidasi identitas perangkat, format data, dan kepemilikan \textit{tenant}
+    \item \textit{Backend} menyimpan data ke InfluxDB dengan \textit{tag} \texttt{tenant\_id}
+    \item \textit{Backend} mengevaluasi aturan alarm jika parameter melampaui batas
+\end{enumerate}
+
+\subsubsection{UC-05: Monitoring Real-Time}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna memantau data kualitas air secara \textit{real-time} melalui \textit{dashboard} yang menampilkan pembacaan sensor terkini, grafik tren, dan status alarm.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna login dan mengakses \textit{dashboard} monitoring
+    \item Sistem mengambil data terbaru dari InfluxDB untuk \textit{tenant} pengguna
+    \item Sistem menampilkan nilai parameter, grafik tren, dan indikator status
+    \item Sistem memperbarui data secara periodik (setiap 10-30 detik) melalui WebSocket atau polling
+    \item Jika terdapat alarm aktif, sistem menampilkan notifikasi visual
+\end{enumerate}
+
+\subsubsection{UC-06: Konfigurasi Alarm}
+
+\textbf{Aktor}: Super Admin, Admin
+
+\textbf{Deskripsi}: Admin membuat aturan alarm untuk memberikan notifikasi otomatis ketika parameter kualitas air melampaui batas yang ditentukan (misalnya, pH \textless 6 atau COD \textgreater 350 mg/L).
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Admin login dan mengakses menu konfigurasi alarm
+    \item Admin menentukan parameter, kondisi (\textgreater, \textless, =), nilai ambang, dan metode notifikasi
+    \item Sistem menyimpan aturan alarm ke PostgreSQL
+    \item Sistem secara otomatis mengevaluasi aturan setiap kali data baru masuk
+    \item Jika kondisi terpenuhi, sistem mengirim notifikasi (email, SMS, atau \textit{push notification})
+\end{enumerate}
+
+\subsubsection{UC-07: Pembuatan Laporan}
+
+\textbf{Aktor}: Super Admin, Admin, User
+
+\textbf{Deskripsi}: Pengguna membuat laporan analitik berdasarkan data historis dengan rentang waktu tertentu untuk evaluasi kinerja pengolahan limbah atau kepatuhan regulasi.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Pengguna login dan mengakses menu laporan
+    \item Pengguna memilih rentang waktu (harian, mingguan, bulanan) dan parameter
+    \item Sistem melakukan \textit{query} agregat ke InfluxDB untuk data historis
+    \item Sistem menghitung statistik (rata-rata, maksimum, minimum, persentil)
+    \item Sistem menghasilkan laporan dalam format PDF atau Excel
+    \item User dapat mengunduh atau mengirim laporan melalui email
+\end{enumerate}
+
+\subsubsection{UC-08: Kebutuhan Integrasi Pelaporan Eksternal}
+
+\textbf{Aktor}: External System (SPARING)
+
+\textbf{Deskripsi}: Sistem menyediakan rancangan kebutuhan integrasi pelaporan kualitas air limbah ke sistem eksternal seperti SPARING. Use case ini tidak diklaim sebagai integrasi produksi aktif apabila kredensial, endpoint, atau format resmi belum tersedia pada lingkungan pengujian.
+
+\textbf{Alur Utama}:
+\begin{enumerate}
+    \item Sistem menyiapkan data kualitas air yang relevan dari InfluxDB
+    \item Sistem memformat data sesuai kebutuhan pelaporan eksternal
+    \item Sistem menyiapkan mekanisme pengiriman HTTP POST apabila endpoint dan kredensial tersedia
+    \item Sistem menyimpan status percobaan pelaporan untuk audit trail
+    \item Jika pengiriman gagal, sistem mencatat kegagalan dan menyiapkan mekanisme retry sesuai konfigurasi
+\end{enumerate}
+
+Deskripsi use case di atas memberikan gambaran umum mengenai interaksi utama antara aktor dan sistem, yang dapat divisualisasikan dalam diagram use case untuk memperjelas alur fungsionalitas sistem monitoring POME.
+
+% ============================================================================

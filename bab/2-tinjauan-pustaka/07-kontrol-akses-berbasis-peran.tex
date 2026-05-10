@@ -1,0 +1,14 @@
+\section{Kontrol Akses Berbasis Peran}
+
+\textit{Role-Based Access Control} (RBAC) merupakan model kontrol akses yang memberikan izin kepada peran (\textit{role}), bukan langsung kepada pengguna \parencite{rbac}. Pengguna kemudian diasosiasikan dengan satu atau lebih peran untuk memperoleh izin yang sesuai. Komponen fundamental RBAC menurut model NIST terdiri dari empat elemen. Elemen pertama adalah \textit{Users} (Pengguna), yaitu entitas yang berinteraksi dengan sistem. Elemen kedua adalah \textit{Roles} (Peran), yaitu fungsi kerja dalam organisasi yang merepresentasikan sekumpulan tanggung jawab. Elemen ketiga adalah \textit{Permissions} (Izin), yaitu persetujuan untuk melakukan operasi tertentu pada objek tertentu. Elemen keempat adalah \textit{Sessions} (Sesi), yaitu pemetaan satu pengguna ke banyak peran dalam satu periode aktivasi.
+
+RBAC mendukung konsep hirarki peran di mana peran yang lebih tinggi mewarisi izin dari peran yang lebih rendah \parencite{rbac}. Hirarki ini merefleksikan struktur organisasi dan menyederhanakan administrasi izin. Dalam konteks sistem monitoring POME, hirarki peran terdiri dari tiga tingkatan sebagaimana diilustrasikan pada Gambar \ref{fig:rbac_hierarchy}: \textit{Super Admin} yang memiliki akses penuh ke seluruh sistem dan semua tenant termasuk konfigurasi global, \textit{Admin} yang memiliki akses penuh dalam lingkup satu tenant untuk mengelola pengguna dan perangkat, serta \textit{User} yang memiliki akses untuk melihat data monitoring dan laporan sesuai izin yang diberikan.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{gambar/Diagram_RBAC_Hierarchy.png}
+\caption{Hirarki Peran RBAC pada Sistem Monitoring POME}
+\label{fig:rbac_hierarchy}
+\end{figure}
+
+% ============================================================================
