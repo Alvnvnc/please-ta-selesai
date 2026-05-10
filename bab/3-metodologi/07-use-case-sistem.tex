@@ -55,15 +55,15 @@ Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor denga
 
 \textbf{Aktor}: Super Admin, Admin
 
-\textbf{Deskripsi}: Admin mendaftarkan perangkat sensor baru (Edge Device) ke dalam sistem dan mengonfigurasi parameter yang akan dimonitor serta lokasi pemasangan sensor.
+\textbf{Deskripsi}: Admin mendaftarkan \textit{hardware node} atau perangkat sensor baru ke dalam sistem, mengonfigurasi sensor yang terhubung, serta menentukan protokol komunikasi yang akan digunakan untuk akuisisi data.
 
 \textbf{Alur Utama}:
 \begin{enumerate}
     \item Admin login dan mengakses menu manajemen perangkat
-    \item Admin memasukkan informasi perangkat (ID, nama, lokasi, jenis sensor)
-    \item Sistem menyimpan metadata perangkat ke PostgreSQL dengan \texttt{tenant\_id}
-    \item Sistem menghasilkan \textit{API key} untuk autentikasi Edge Device
-    \item Admin mengonfigurasi Edge Device dengan \textit{API key} yang diperoleh
+    \item Admin memasukkan informasi perangkat seperti kode node, nama, tipe perangkat, lokasi, dan status operasional
+    \item Sistem menyimpan metadata perangkat ke PostgreSQL dengan konteks \texttt{tenant\_id}
+    \item Admin menambahkan sensor dan atribut pengukuran yang terhubung ke perangkat
+    \item Admin mengatur konfigurasi protokol seperti endpoint, topic, timeout, retry, dan prioritas fallback
 \end{enumerate}
 
 \subsubsection{UC-04: Akuisisi Data Sensor Multi-Protokol}
@@ -80,7 +80,7 @@ Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor denga
     \item Jika mode \textit{polling} digunakan, \textit{backend} mengambil data melalui HTTP/Webserver, WebSocket request, FCP read, atau CoAP
     \item Jika mode \textit{push/subscribe} digunakan, \textit{backend} menerima data melalui MQTT topic, WebSocket subscribe, atau FCP subscribe
     \item \textit{Backend} memvalidasi identitas perangkat, format data, dan kepemilikan \textit{tenant}
-    \item \textit{Backend} menyimpan data ke InfluxDB dengan \textit{tag} \texttt{tenant\_id}
+    \item \textit{Backend} menyimpan data pembacaan sensor ke InfluxDB dan mencatat metrik protokol dengan konteks \texttt{tenant\_id}
     \item \textit{Backend} mengevaluasi aturan alarm jika parameter melampaui batas
 \end{enumerate}
 
@@ -95,7 +95,7 @@ Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor denga
     \item Pengguna login dan mengakses \textit{dashboard} monitoring
     \item Sistem mengambil data terbaru dari InfluxDB untuk \textit{tenant} pengguna
     \item Sistem menampilkan nilai parameter, grafik tren, dan indikator status
-    \item Sistem memperbarui data secara periodik (setiap 10-30 detik) melalui WebSocket atau polling
+    \item Sistem memperbarui data secara periodik melalui polling atau kanal \textit{real-time} yang tersedia
     \item Jika terdapat alarm aktif, sistem menampilkan notifikasi visual
 \end{enumerate}
 
@@ -118,7 +118,7 @@ Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor denga
 
 \textbf{Aktor}: Super Admin, Admin, User
 
-\textbf{Deskripsi}: Pengguna membuat laporan analitik berdasarkan data historis dengan rentang waktu tertentu untuk evaluasi kinerja pengolahan limbah atau kepatuhan regulasi.
+\textbf{Deskripsi}: Pengguna mengakses data historis dan ringkasan analitik berdasarkan rentang waktu tertentu untuk evaluasi kinerja pengolahan limbah atau kebutuhan dokumentasi operasional.
 
 \textbf{Alur Utama}:
 \begin{enumerate}
@@ -126,8 +126,8 @@ Berikut adalah deskripsi use case utama yang menggambarkan interaksi aktor denga
     \item Pengguna memilih rentang waktu (harian, mingguan, bulanan) dan parameter
     \item Sistem melakukan \textit{query} agregat ke InfluxDB untuk data historis
     \item Sistem menghitung statistik (rata-rata, maksimum, minimum, persentil)
-    \item Sistem menghasilkan laporan dalam format PDF atau Excel
-    \item User dapat mengunduh atau mengirim laporan melalui email
+    \item Sistem menampilkan hasil ringkasan dan menyediakan data untuk kebutuhan ekspor atau dokumentasi
+    \item User dapat menggunakan hasil tersebut sebagai bahan analisis lanjutan atau laporan operasional
 \end{enumerate}
 
 \subsubsection{UC-08: Kebutuhan Integrasi Pelaporan Eksternal}

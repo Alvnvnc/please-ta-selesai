@@ -4,7 +4,8 @@ Sistem monitoring POME yang dikembangkan didasarkan pada kerangka konseptual yan
 
 Dimensi kedua adalah pemrosesan dan penyimpanan yang terdiri dari backend service, basis data relasional, dan basis data time-series. Dimensi ini menangani validasi, normalisasi, penyimpanan, query, dan agregasi data sensor.
 
-Dimensi ketiga adalah akses, keamanan, dan operasi sistem. Dimensi ini mencakup SSO, RBAC, isolasi data berbasis tenant, dashboard, containerization, CI/CD, Kubernetes, serta observability. Ketiga dimensi tersebut membentuk kerangka sistem yang tidak hanya berfokus pada pemantauan parameter limbah, tetapi juga pada pengelolaan deployment dan evaluasi operasional secara lebih terukur.
+Dimensi ketiga adalah akses, keamanan, dan operasi sistem. Dimensi ini mencakup SSO, RBAC, isolasi data berbasis tenant, dashboard, containerization, CI/CD, Kubernetes, serta observability. Pada dimensi ini, Portal berperan sebagai sumber identitas dan konteks akses, sedangkan POME Backend berperan sebagai \textit{resource server} yang menerapkan kebijakan akses pada data monitoring. Flow Service dan ML Inference Service melengkapi kerangka konseptual sebagai lapisan pemrosesan lanjutan untuk otomasi alur dan inferensi model.
+
+Ketiga dimensi tersebut membentuk kerangka sistem yang tidak hanya berfokus pada pemantauan parameter limbah, tetapi juga pada pengelolaan deployment, keamanan akses, orkestrasi pemrosesan, dan evaluasi operasional secara lebih terukur.
 
 % ============================================================================
-

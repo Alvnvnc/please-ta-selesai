@@ -41,15 +41,15 @@ FR-01 & Autentikasi SSO & Sistem mendukung login melalui Identity Provider mengg
 \hline
 FR-02 & Role-Based Access Control & Sistem membatasi akses berdasarkan peran Super Admin, Admin, dan User \\
 \hline
-FR-03 & Manajemen Tenant & Super Admin dapat mengelola tenant atau organisasi yang menggunakan sistem \\
+FR-03 & Manajemen Tenant & Super Admin dapat melihat dan menyinkronkan data tenant yang berasal dari Portal ke POME \\
 \hline
-FR-04 & Registrasi Perangkat & Admin dapat mendaftarkan dan mengonfigurasi perangkat sensor \\
+FR-04 & Registrasi Perangkat & Admin dapat mendaftarkan dan mengonfigurasi \textit{hardware node} serta sensor yang terhubung \\
 \hline
 FR-05 & Akuisisi Data Sensor Multi-Protokol & Sistem menerima atau mengambil data sensor melalui HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP \\
 \hline
 FR-06 & Penyimpanan Time-Series & Sistem menyimpan pembacaan sensor ke basis data time-series dengan timestamp dan konteks tenant \\
 \hline
-FR-07 & Query Data Historis & Pengguna dapat mengakses data historis berdasarkan rentang waktu dan parameter \\
+FR-07 & Query Data Historis & Pengguna dapat mengakses data historis berdasarkan rentang waktu, sensor, dan parameter \\
 \hline
 FR-08 & Agregasi Data & Sistem menyediakan agregasi data seperti rata-rata, minimum, maksimum, dan jumlah data per interval waktu \\
 \hline
@@ -57,7 +57,7 @@ FR-09 & Konfigurasi Alarm & Admin dapat mengelola aturan alarm berdasarkan amban
 \hline
 FR-10 & Notifikasi Alarm & Sistem menyediakan mekanisme notifikasi ketika alarm terpicu sesuai konfigurasi \\
 \hline
-FR-11 & Manajemen Pengguna & Admin dapat mengelola pengguna dalam lingkup tenant yang sama \\
+FR-11 & Integrasi Role Pengguna & Sistem menggunakan informasi pengguna, tenant, dan role dari Portal sebagai dasar akses POME \\
 \hline
 FR-12 & Ekspor Data & Pengguna dapat mengekspor data monitoring untuk analisis atau dokumentasi \\
 \hline
@@ -68,6 +68,10 @@ FR-14 & Isolasi Data Tenant & Data tenant dibatasi melalui claim \texttt{tenant\
 FR-15 & Dokumentasi API & Sistem menyediakan dokumentasi API untuk endpoint utama \\
 \hline
 FR-16 & Konfigurasi Protokol Perangkat & Admin dapat mengelola definisi, konfigurasi, prioritas, dan pengujian koneksi protokol per hardware node \\
+\hline
+FR-17 & Orkestrasi Flow & Pengguna berizin dapat membuat, menjalankan, dan memantau flow pemrosesan data serta integrasi ML \\
+\hline
+FR-18 & Manajemen Model ML & Sistem menyediakan integrasi untuk metadata model, inferensi, dan pengelolaan model melalui Flow Service dan ML Inference Service \\
 \hline
 \end{longtable}
 
@@ -95,7 +99,7 @@ NFR-04 & Keamanan & Proteksi akses pengguna & Token tervalidasi, RBAC aktif, dan
 \hline
 NFR-05 & Isolasi Tenant & Pembatasan data tenant & Query tenant-specific menyertakan \texttt{tenant\_id} \\
 \hline
-NFR-06 & Containerization & Konsistensi lingkungan runtime & Layanan utama memiliki Dockerfile dan dapat dijalankan sebagai container \\
+NFR-06 & Kontainerisasi & Konsistensi lingkungan runtime & Layanan utama memiliki Dockerfile dan dapat dijalankan sebagai container \\
 \hline
 NFR-07 & Deployment & Reproducible deployment & Docker Compose dan manifest Kubernetes tersedia \\
 \hline
@@ -142,5 +146,42 @@ Reporting Module & Laporan, ekspor data, dan kebutuhan integrasi pelaporan ekste
 Evaluasi sistem dilakukan melalui beberapa jenis pengujian. Pengujian fungsional digunakan untuk memastikan fitur utama berjalan sesuai kebutuhan. Pengujian protokol digunakan untuk membandingkan kualitas akuisisi data sensor melalui metrik keberhasilan, latensi, retry, dan kategori kegagalan. Pengujian keamanan digunakan untuk memvalidasi autentikasi, RBAC, dan isolasi data tenant. Evaluasi DevOps digunakan untuk mengukur proses rilis berdasarkan data pipeline CI/CD.
 
 Metrik DORA yang digunakan mengikuti ketersediaan data. \textit{Deployment Frequency} dan \textit{Lead Time for Changes} dihitung dari data pipeline. \textit{Change Failure Rate} hanya digunakan sebagai proxy apabila didasarkan pada failed deployment job, sedangkan \textit{Mean Time to Restore} tidak diklaim sebagai metrik produksi jangka panjang apabila data insiden dengan timestamp pemulihan belum tersedia.
+
+\subsection{Keterlacakan Kebutuhan dan Artefak Evaluasi}
+
+Keterlacakan kebutuhan digunakan untuk memastikan bahwa kebutuhan yang didefinisikan pada tahap analisis memiliki artefak implementasi dan dasar pengujian yang jelas. Tabel \ref{tab:traceability-req} merangkum hubungan antara kelompok kebutuhan, artefak implementasi, dan pendekatan evaluasi yang digunakan.
+
+\begin{longtable}{|p{3.5cm}|p{5.2cm}|p{5.2cm}|}
+\caption{Keterlacakan Kebutuhan, Artefak, dan Evaluasi}
+\label{tab:traceability-req} \\
+\hline
+\textbf{Kelompok Kebutuhan} & \textbf{Artefak Implementasi} & \textbf{Dasar Evaluasi} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Kelompok Kebutuhan} & \textbf{Artefak Implementasi} & \textbf{Dasar Evaluasi} \\
+\hline
+\endhead
+Autentikasi, RBAC, dan tenant & Middleware autentikasi POME, tabel permission dan role, endpoint SSO, serta integrasi Portal & Pengujian login SSO, validasi token, permission endpoint, dan pembatasan akses lintas tenant \\
+\hline
+Manajemen perangkat dan sensor & Tabel \texttt{hardware\_nodes}, \texttt{sensors}, atribut sensor, serta endpoint manajemen perangkat & Pengujian CRUD perangkat, konfigurasi sensor, dan validasi relasi perangkat terhadap tenant \\
+\hline
+Akuisisi data multi-protokol & Protocol registry, protocol fetcher, \texttt{protocol\_definitions}, \texttt{protocol\_configurations}, dan job monitoring & Pengujian koneksi protokol, eksekusi job monitoring, pencatatan metrik fetch, dan evaluasi PQS \\
+\hline
+Penyimpanan dan query data & PostgreSQL untuk metadata, InfluxDB untuk \textit{sensor\_readings} dan \textit{protocol\_fetch\_metrics} & Pengujian penyimpanan batch, query historis, statistik sensor, dan validasi cakupan tenant \\
+\hline
+Flow dan ML inference & Flow Service, tabel flow, gRPC client, ML Inference Service, dan kontrak protobuf & Pengujian pembuatan flow, eksekusi flow, pengambilan metadata model, dan inferensi model \\
+\hline
+Container, Kubernetes, dan DevOps & Dockerfile, Docker Compose, GitLab CI/CD, Kustomize, Deployment, Service, HPA, NetworkPolicy, dan PDB & Validasi build image, deployment Kubernetes, health check, rollout, dan perhitungan metrik DORA dari data pipeline \\
+\hline
+\end{longtable}
+
+\subsection{Rancangan Evaluasi Protokol Akuisisi Data}
+
+\begin{sloppypar}
+Evaluasi protokol dilakukan menggunakan data metrik yang dicatat oleh backend setiap kali sistem mengambil data dari perangkat. Setiap proses \textit{fetch} menghasilkan catatan pada InfluxDB dengan \textit{measurement} \texttt{protocol\_fetch\_metrics}. Catatan tersebut memuat \texttt{tenant\_id}, \texttt{hardware\_node\_id}, \texttt{protocol\_config\_id}, \texttt{protocol\_code}, \texttt{protocol\_type}, \texttt{data\_type}, latensi, status keberhasilan, jumlah retry, ukuran data, dan kategori kesalahan.
+
+Data mentah dari InfluxDB kemudian diagregasi ke tabel PostgreSQL \texttt{protocol\_performance\_summary}. Ringkasan tersebut digunakan untuk menghitung \textit{success rate}, rata-rata latensi, P95 latensi, \textit{stability score}, \textit{reliability score}, dan \textit{Protocol Quality Score} (PQS). Dengan pendekatan ini, perbandingan protokol tidak hanya didasarkan pada keberhasilan sesaat, tetapi pada data operasional yang tercatat selama periode pengujian.
+\end{sloppypar}
 
 % ============================================================================

@@ -8,9 +8,11 @@ Pendekatan berlapis ini digunakan untuk mengurangi risiko akses tidak sah dan ke
 
 \subsection{Rancangan Single Sign-On}
 
-SSO dirancang menggunakan OpenID Connect (OIDC) dengan IoT Portal sebagai \textit{Identity Provider}. Portal bertanggung jawab melakukan autentikasi pengguna dan menerbitkan token yang memuat informasi identitas, tenant, dan peran. POME Backend kemudian memvalidasi atau menukar token tersebut sebelum pengguna dapat mengakses API internal.
+SSO dirancang dengan IoT Portal sebagai penyedia identitas terpusat. Portal memiliki kapabilitas OAuth 2.0/OpenID Connect, termasuk endpoint otorisasi, token, \textit{userinfo}, dan dukungan PKCE. Namun, integrasi yang digunakan oleh POME tidak bergantung sepenuhnya pada alur OIDC murni dari sisi aplikasi POME. Integrasi operasional dilakukan melalui mekanisme pengalihan SSO yang menghasilkan \textit{authorization code} dan \textit{state} singkat untuk layanan POME.
 
-Alur autentikasi menggunakan Authorization Code Flow dengan PKCE untuk mengurangi risiko penyalahgunaan authorization code. Setelah autentikasi berhasil, POME Backend memperoleh informasi pengguna seperti \texttt{user\_id}, \texttt{username}, \texttt{tenant\_id}, \texttt{role\_id}, \texttt{role\_type}, dan status \texttt{is\_super\_admin}. Informasi tersebut menjadi dasar pembentukan konteks akses pada sistem.
+Alur autentikasi dimulai ketika pengguna melakukan login pada Portal. Setelah pengguna berhasil diautentikasi dan memiliki akses ke layanan POME, Portal membuat URL pengalihan ke halaman callback POME dengan parameter \texttt{code} dan \texttt{state}. Frontend POME kemudian mengirimkan kedua parameter tersebut ke endpoint \texttt{/api/v1/sso/exchange-code}. POME Backend menukar kode tersebut ke SSO Service Portal untuk memperoleh informasi pengguna, lalu menerbitkan token aplikasi POME yang digunakan pada request API berikutnya.
+
+Informasi pengguna yang diterima dari Portal mencakup \texttt{user\_id}, \texttt{username}, \texttt{tenant\_id}, \texttt{role\_id}, dan \texttt{role\_type}. Status Super Admin tidak diasumsikan selalu hadir sebagai claim langsung dari Portal, tetapi dapat diturunkan dari nilai \texttt{role\_type}. Setelah token POME diterbitkan, token tersebut memuat konteks akses yang dibutuhkan oleh middleware POME, termasuk \texttt{tenant\_id}, \texttt{role\_id}, \texttt{role\_type}, dan status \texttt{is\_super\_admin} turunan. Informasi tersebut menjadi dasar pembentukan konteks akses pada sistem.
 
 \begin{figure}[H]
     \centering
@@ -22,6 +24,8 @@ Alur autentikasi menggunakan Authorization Code Flow dengan PKCE untuk mengurang
 \subsection{Rancangan Role-Based Access Control}
 
 RBAC dirancang untuk membatasi akses berdasarkan peran pengguna. Tiga peran utama yang digunakan adalah Super Admin, Admin, dan User. Super Admin memiliki kewenangan lintas tenant, Admin memiliki kewenangan dalam lingkup tenant, sedangkan User memiliki akses terbatas untuk melihat data monitoring dan laporan.
+
+Pada implementasi Portal, model role dapat mendukung peran tambahan sesuai kebutuhan ekosistem. Namun, penelitian ini membatasi pembahasan pada tiga peran utama yang relevan dengan sistem monitoring POME, yaitu Super Admin, Admin, dan User. Role pengguna berasal dari Portal melalui claim \texttt{role\_type}, sedangkan POME Backend menggunakan tabel permission lokal untuk menentukan hak akses yang berlaku pada endpoint POME.
 
 \begin{longtable}{|l|p{6.5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
 \caption{Rancangan Peran dan Izin dalam Sistem}
@@ -42,11 +46,11 @@ User & Pengguna operasional dalam satu tenant. & Melihat data monitoring, lapora
 \hline
 \end{longtable}
 
-Setiap endpoint API dikaitkan dengan permission tertentu. Middleware otentikasi memvalidasi token, sedangkan middleware otorisasi memeriksa apakah peran pengguna memiliki permission yang diperlukan. Jika pengguna tidak memiliki izin, sistem mengembalikan respons \textit{HTTP 403 Forbidden}.
+Setiap endpoint API dikaitkan dengan permission tertentu. Middleware otentikasi memvalidasi token POME, middleware tenant memastikan konteks tenant valid, sedangkan middleware otorisasi memeriksa apakah role pengguna memiliki permission yang diperlukan. Jika pengguna tidak memiliki izin, sistem mengembalikan respons \textit{HTTP 403 Forbidden}. Dengan demikian, Portal berperan sebagai sumber identitas dan role, sementara POME Backend berperan sebagai \textit{resource server} yang menerapkan permission spesifik aplikasi.
 
 \subsection{Rancangan Isolasi Data Berbasis Tenant}
 
-Isolasi data tenant dirancang menggunakan pendekatan \textit{shared table with tenant discriminator}. Setiap data yang bersifat tenant-specific memiliki kolom atau tag \texttt{tenant\_id}. Nilai \texttt{tenant\_id} berasal dari claim token yang diterbitkan oleh Portal dan disimpan sebagai konteks request oleh middleware.
+Isolasi data tenant dirancang menggunakan pendekatan \textit{shared table with tenant discriminator}. Setiap data relasional yang bersifat tenant-specific memiliki kolom \texttt{tenant\_id} atau relasi ke entitas yang memiliki \texttt{tenant\_id}. Nilai \texttt{tenant\_id} berasal dari informasi pengguna yang diterima dari Portal dan dimasukkan ke token aplikasi POME, kemudian disimpan sebagai konteks request oleh middleware.
 
 Pada level aplikasi, service dan repository wajib menggunakan \texttt{tenant\_id} sebagai parameter pada operasi data tenant-specific. Contoh filter tenant pada query repository ditunjukkan pada Listing \ref{lst:tenant-query-filter}.
 
@@ -62,7 +66,7 @@ tenantID := claims.TenantID
 ctx.Set("tenant_id", tenantID)
 \end{lstlisting}
 
-Dengan rancangan ini, operasi SELECT, UPDATE, dan DELETE membatasi data berdasarkan \texttt{tenant\_id}. Operasi INSERT menyertakan \texttt{tenant\_id} sesuai konteks pengguna. Pengguna non-superadmin yang tidak memiliki \texttt{tenant\_id} valid ditolak oleh middleware, sedangkan Super Admin diperlakukan sebagai pengecualian terkontrol untuk kebutuhan administrasi lintas tenant.
+Dengan rancangan ini, operasi SELECT, UPDATE, dan DELETE membatasi data berdasarkan \texttt{tenant\_id} atau relasi kepemilikan perangkat. Operasi INSERT menyertakan \texttt{tenant\_id} sesuai konteks pengguna atau mengambilnya dari entitas induk seperti \textit{hardware node}. Pengguna non-superadmin yang tidak memiliki \texttt{tenant\_id} valid ditolak oleh middleware, sedangkan Super Admin diperlakukan sebagai pengecualian terkontrol untuk kebutuhan administrasi lintas tenant.
 
 \subsection{Dukungan Validasi Database}
 

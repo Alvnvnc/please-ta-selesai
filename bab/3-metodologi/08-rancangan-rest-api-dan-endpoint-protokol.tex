@@ -4,94 +4,122 @@ API dirancang mengikuti prinsip RESTful dengan konvensi penamaan yang konsisten 
 
 \subsection{Prinsip Desain API}
 
-Desain API mengikuti empat prinsip utama untuk memastikan konsistensi dan kemudahan penggunaan. Prinsip pertama adalah \textit{Resource-Oriented} di mana API diorganisir berdasarkan \textit{resource} seperti \textit{devices}, \textit{readings}, dan \textit{users}, bukan berdasarkan aksi atau operasi. Prinsip kedua adalah \textit{Stateless} yang mengharuskan setiap \textit{request} bersifat independen dan tidak bergantung pada \textit{state} dari \textit{request} sebelumnya.
+Desain API mengikuti empat prinsip utama untuk memastikan konsistensi dan kemudahan penggunaan. Prinsip pertama adalah \textit{Resource-Oriented} di mana API diorganisir berdasarkan \textit{resource} seperti \textit{hardware-nodes}, \textit{sensors}, \textit{sensor-readings}, \textit{protocols}, dan \textit{flows}, bukan berdasarkan aksi yang tidak memiliki konteks sumber daya. Prinsip kedua adalah \textit{Stateless} yang mengharuskan setiap \textit{request} bersifat independen dan tidak bergantung pada \textit{state} dari \textit{request} sebelumnya.
 
 Prinsip ketiga adalah \textit{Versioning} di mana API menggunakan sistem \textit{versioning} (misalnya \texttt{/api/v1/}) untuk memastikan \textit{backward compatibility} ketika terjadi perubahan pada \textit{endpoint}. Prinsip keempat adalah \textit{Consistent Response Format} yang mengharuskan semua respons menggunakan format JSON yang konsisten dengan struktur yang terdefinisi dengan jelas, termasuk penanganan kesalahan yang terstandar.
 
 \subsection{Daftar Endpoint Utama}
 
-Tabel \ref{tab:api-endpoints} menyajikan daftar \textit{endpoint} utama yang digunakan sebagai acuan rancangan API sistem.
+Tabel \ref{tab:api-endpoints} menyajikan daftar \textit{endpoint} utama yang digunakan sebagai acuan rancangan API sistem. Daftar ini mengikuti struktur route aktual pada POME Backend dan Flow Service, sehingga istilah perangkat menggunakan \textit{hardware node} dan pembacaan sensor menggunakan \textit{sensor readings}.
 
-\begin{table}[H]
-\centering
-\caption{Daftar Endpoint REST API}
-\label{tab:api-endpoints}
-\small
-\begin{tabular}{|l|p{5.4cm}|p{5.3cm}|}
+{\scriptsize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{5.1cm}|>{\raggedright\arraybackslash}p{5.9cm}|}
+\caption{Daftar Endpoint REST API Utama}
+\label{tab:api-endpoints} \\
 \hline
 \textbf{Method} & \textbf{Endpoint} & \textbf{Deskripsi} \\
 \hline
-\multicolumn{3}{|c|}{\textbf{Autentikasi}} \\
+\endfirsthead
 \hline
-POST & /api/v1/auth/login & Login via SSO, mengembalikan JWT token \\
+\textbf{Method} & \textbf{Endpoint} & \textbf{Deskripsi} \\
 \hline
-POST & /api/v1/auth/refresh & Refresh access token menggunakan refresh token \\
+\endhead
+\multicolumn{3}{|c|}{\textbf{Autentikasi dan SSO}} \\
 \hline
-POST & /api/v1/auth/logout & Logout dan invalidasi token \\
+POST & \texttt{/api/v1/sso/exchange-code} & Menukar \textit{authorization code} dan \textit{state} dari Portal menjadi token aplikasi POME. \\
 \hline
-\multicolumn{3}{|c|}{\textbf{Manajemen Perangkat}} \\
+POST & \texttt{/api/v1/sso/validate} & Validasi token SSO lama untuk kompatibilitas alur integrasi sebelumnya. \\
 \hline
-GET & /api/v1/devices & Mengambil daftar semua perangkat dalam tenant \\
+GET & \texttt{/api/v1/health} & Pemeriksaan kesehatan layanan backend. \\
 \hline
-POST & /api/v1/devices & Mendaftarkan perangkat baru \\
+\multicolumn{3}{|c|}{\textbf{Tenant dan RBAC}} \\
 \hline
-GET & /api/v1/devices/\{id\} & Mengambil detail perangkat berdasarkan ID \\
+GET & \texttt{/api/v1/tenants} & Mengambil daftar tenant; hanya dapat diakses Super Admin. \\
 \hline
-PUT & /api/v1/devices/\{id\} & Memperbarui konfigurasi perangkat \\
+GET & \texttt{/api/v1/tenants/\{tenant\_id\}} & Mengambil detail tenant dengan validasi cakupan tenant. \\
 \hline
-DELETE & /api/v1/devices/\{id\} & Menghapus perangkat dari sistem \\
+POST & \texttt{/api/v1/tenants/sync/}\newline\texttt{\{tenant\_id\}} & Sinkronisasi data tenant dari Portal ke POME. \\
 \hline
-\multicolumn{3}{|c|}{\textbf{Data Sensor}} \\
+GET & \texttt{/api/v1/rbac/me/permissions} & Mengambil permission pengguna saat ini berdasarkan role pada token. \\
 \hline
-POST & /api/v1/readings & Menerima data sensor dari edge device melalui REST API apabila mode HTTP POST digunakan \\
+GET & \texttt{/api/v1/rbac/roles} & Mengambil daftar role yang tersedia pada POME. \\
 \hline
-GET & /api/v1/readings/latest & Mengambil pembacaan sensor terbaru \\
+PUT & \texttt{/api/v1/rbac/roles/}\newline\texttt{\{id\}/permissions} & Mengatur permission yang melekat pada role tertentu. \\
 \hline
-GET & /api/v1/readings/history & Mengambil data historis dengan filter waktu \\
+\multicolumn{3}{|c|}{\textbf{Perangkat dan Sensor}} \\
 \hline
-GET & /api/v1/readings/aggregate & Mengambil data agregasi (avg, min, max) \\
+GET/POST & \texttt{/api/v1/hardware-nodes} & Mengambil daftar atau membuat \textit{hardware node}. \\
+\hline
+GET/PUT/\newline DELETE & \texttt{/api/v1/hardware-nodes/}\newline\texttt{\{id\}} & Mengambil, memperbarui, atau menghapus \textit{hardware node}. \\
+\hline
+GET & \texttt{/api/v1/hardware-nodes/active} & Mengambil daftar \textit{hardware node} aktif. \\
+\hline
+GET/POST & \texttt{/api/v1/sensors} & Mengambil daftar atau membuat metadata sensor. \\
+\hline
+GET/PUT/\newline DELETE & \texttt{/api/v1/sensors/}\newline\texttt{\{id\}} & Mengambil, memperbarui, atau menghapus sensor. \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Monitoring dan Data Sensor}} \\
+\hline
+POST & \texttt{/api/v1/sensor-readings} & Menyimpan satu data pembacaan sensor. \\
+\hline
+POST & \texttt{/api/v1/sensor-readings/batch} & Menyimpan data pembacaan sensor secara batch. \\
+\hline
+GET & \texttt{/api/v1/sensor-readings} & Mengambil data historis sensor dengan filter waktu, sensor, dan agregasi. \\
+\hline
+GET & \texttt{/api/v1/sensors/}\newline\texttt{\{id\}/readings/latest} & Mengambil pembacaan terbaru untuk sensor tertentu. \\
+\hline
+GET & \texttt{/api/v1/sensors/\{id\}/statistics} & Mengambil statistik pembacaan sensor pada rentang waktu tertentu. \\
+\hline
+GET/POST & \texttt{/api/v1/sensor-monitoring/jobs} & Mengambil daftar atau membuat pekerjaan monitoring sensor. \\
+\hline
+POST & \texttt{/api/v1/sensor-monitoring/}\newline\texttt{jobs/\{id\}/run} & Menjalankan pekerjaan monitoring secara manual. \\
 \hline
 \multicolumn{3}{|c|}{\textbf{Manajemen Protokol Sensor}} \\
 \hline
-GET & /api/v1/protocols/registered & Mengambil daftar protokol yang terdaftar pada \textit{runtime backend} \\
+GET & \texttt{/api/v1/protocols/registered} & Mengambil daftar protokol yang terdaftar pada \textit{runtime backend}. \\
 \hline
-GET & /api/v1/protocols/definitions & Mengambil definisi protokol bawaan dan status aktifnya \\
+GET & \texttt{/api/v1/protocols/definitions} & Mengambil definisi protokol bawaan dan status aktifnya. \\
 \hline
-GET/POST & /api/v1/protocols/configs & Mengambil atau membuat konfigurasi protokol per \textit{hardware node} \\
+GET/POST & \texttt{/api/v1/protocols/configs} & Mengambil atau membuat konfigurasi protokol per \textit{hardware node}. \\
 \hline
-POST & /api/v1/protocols/configs/\newline \{id\}/test & Menguji koneksi protokol yang dikonfigurasi \\
+POST & \texttt{/api/v1/protocols/configs/}\newline\texttt{\{id\}/test} & Menguji koneksi protokol yang dikonfigurasi. \\
 \hline
-\multicolumn{3}{|c|}{\textbf{Manajemen Pengguna}} \\
+GET & \texttt{/api/v1/protocols/}\newline\texttt{metrics/compare} & Membandingkan performa protokol berdasarkan metrik agregat. \\
 \hline
-GET & /api/v1/users & Mengambil daftar pengguna dalam tenant \\
+POST & \texttt{/api/v1/protocols/}\newline\texttt{metrics/recalculate} & Menjalankan ulang agregasi metrik protokol. \\
 \hline
-POST & /api/v1/users & Membuat pengguna baru \\
+\multicolumn{3}{|c|}{\textbf{Flow dan ML}} \\
 \hline
-PUT & /api/v1/users/\{id\}/role & Mengubah peran pengguna \\
+GET/POST & \texttt{/api/v1/flows} & Mengambil daftar atau membuat flow pemrosesan. \\
 \hline
-\end{tabular}
-\end{table}
+GET/PUT/\newline DELETE & \texttt{/api/v1/flows/}\newline\texttt{\{id\}} & Mengambil, memperbarui, atau menghapus flow. \\
+\hline
+POST & \texttt{/api/v1/flows/\{id\}/run} & Menjalankan flow dengan input tertentu. \\
+\hline
+GET & \texttt{/api/v1/flows/}\newline\texttt{\{id\}/executions} & Mengambil riwayat eksekusi flow. \\
+\hline
+GET/POST & \texttt{/api/v1/models} dan\newline\texttt{/api/v1/models/upload} & Mengambil metadata model atau mengunggah model ke layanan inferensi. \\
+\hline
+\end{longtable}
+}
 
 \subsection{Format Response}
 
-Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \textit{parsing} di sisi klien. Berikut adalah format standar untuk respons sukses dan error:
+Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \textit{parsing} di sisi klien. Secara umum, respons sukses memuat penanda \texttt{success}, pesan, dan data; sedangkan respons error memuat pesan dan rincian kesalahan. Untuk endpoint daftar data, respons dapat menambahkan objek \texttt{pagination}.
 
 \textbf{Format Response Sukses:}
 \begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Sukses API}, label={lst:api-success}]
 {
   "success": true,
+  "message": "Data retrieved successfully",
   "data": {
-    "id": "device-001",
-    "name": "Sensor pH Kolam 1",
+    "id": 1,
+    "name": "Raspberry Pi Water Quality Monitor",
     "status": "active",
     "last_reading": {
       "value": 7.2,
       "timestamp": "2026-01-15T10:30:00Z"
     }
-  },
-  "meta": {
-    "request_id": "req-abc123",
-    "timestamp": "2026-01-15T10:30:05Z"
   }
 }
 \end{lstlisting}
@@ -100,17 +128,8 @@ Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \tex
 \begin{lstlisting}[basicstyle=\ttfamily\small, caption={Format Response Error API}, label={lst:api-error}]
 {
   "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid device ID format",
-    "details": [
-      {"field": "device_id", "message": "must be UUID format"}
-    ]
-  },
-  "meta": {
-    "request_id": "req-xyz789",
-    "timestamp": "2026-01-15T10:30:05Z"
-  }
+  "message": "Invalid hardware node ID",
+  "error": "id must be a numeric value"
 }
 \end{lstlisting}
 
@@ -119,20 +138,22 @@ Semua respons API menggunakan struktur JSON yang konsisten untuk memudahkan \tex
 Algoritma \ref{alg:data-ingestion} menunjukkan pseudocode untuk proses akuisisi dan penyimpanan data sensor dari \textit{edge device} melalui protokol yang dikonfigurasi pada setiap \textit{hardware node}.
 
 \begin{figure}[H]
-\begin{lstlisting}[language=Python, caption={Proses Akuisisi Data Sensor Multi-Protokol}, label={alg:data-ingestion}]
-# Input: hardware_node_id dan data_type dari scheduler atau API
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, caption={Proses Akuisisi Data Sensor Multi-Protokol}, label={alg:data-ingestion}]
+# Input: hardware_node_id, data_type, dan konteks tenant dari scheduler/API
 # Output: status penyimpanan data sensor
 
-# Ambil konfigurasi protokol default berdasarkan perangkat
-config = ProtocolConfigRepository.GetDefault(hardware_node_id, data_type)
-if config is empty:
-    return Response(404, "Protocol config not found")
-
-# Validasi perangkat dan tenant
+# Validasi perangkat dan cakupan tenant
 device = PostgreSQL.GetHardwareNode(hardware_node_id)
 if device is inactive:
     return Response(400, "Hardware node is inactive")
-tenantID = device.tenantID
+tenantID = ResolveTenantFromContextOrDevice(request_context, device)
+if not TenantCanAccessNode(tenantID, hardware_node_id):
+    return Response(403, "Tenant cannot access hardware node")
+
+# Ambil konfigurasi protokol default berdasarkan perangkat dan tipe data
+config = ProtocolConfigRepository.GetDefault(hardware_node_id, data_type)
+if config is empty:
+    return Response(404, "Protocol config not found")
 
 # Buat fetcher berdasarkan protocol_code
 definition = ProtocolDefinitionRepository.Get(config.protocolCode)
@@ -155,19 +176,28 @@ if not fetchResult.success:
 
 # Normalisasi semua protokol ke format data sensor yang sama
 sensorData = NormalizeProtocolResult(fetchResult)
-sensorData.tenantID = tenantID
 sensorData.protocolCode = config.protocolCode
 
-# Validasi dan penandaan kualitas data
+# Validasi sensor, relasi perangkat, dan kualitas data
 for reading in sensorData.readings:
+    sensor = PostgreSQL.GetSensor(reading.sensorID)
+    if not SensorBelongsToNodeOrTenant(sensor, hardware_node_id, tenantID):
+        return Response(403, "Sensor is outside tenant scope")
     if not ValidateRange(reading):
         reading.qualityFlag = "SUSPECT"
     else:
         reading.qualityFlag = "OK"
 
-# Simpan ke InfluxDB dan catat metrik protokol
+# Simpan pembacaan ke InfluxDB dan catat metrik protokol
 result = InfluxDB.WriteBatch(sensorData.readings)
-ProtocolMetrics.Record(config.id, fetchResult.latency, fetchResult.success)
+ProtocolMetrics.Record(
+    tenantID,
+    hardware_node_id,
+    config.id,
+    fetchResult.latency,
+    fetchResult.success,
+    fetchResult.errorType
+)
 CheckAndTriggerAlarms(sensorData.readings)
 
 return Response(201, "Data stored successfully", result.count)

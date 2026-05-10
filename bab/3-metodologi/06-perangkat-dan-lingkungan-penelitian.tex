@@ -58,6 +58,69 @@ Beberapa catatan teknis terkait spesifikasi sensor di atas perlu diperhatikan da
     \item \textbf{Sensor Amonia}: Sistem menggunakan sensor ISE (Chemins NHN-206) untuk pengukuran amonia terlarut dalam air limbah, sedangkan sensor MEMS (Winsen GM-802B) digunakan untuk monitoring emisi amonia di udara sekitar kolam anaerobik.
 \end{itemize}
 
+\subsubsection{Parameter Monitoring Aktual}
+
+Pada implementasi akuisisi data, sistem memantau 21 parameter utama yang berasal dari dua unit sensor. Selain parameter pengukuran, payload juga memuat metadata waktu, sumber data, dan status koneksi perangkat. Contoh nilai terbaru yang digunakan sebagai acuan rancangan payload berasal dari \textit{timestamp} sensor \texttt{2026-05-07 00:48:55} dengan sumber \texttt{serial\_broker}. Status koneksi menunjukkan \texttt{u1\_connected = true} dan \texttt{u2\_connected = true}. Kedua status koneksi tersebut digunakan sebagai indikator kesehatan perangkat, tetapi tidak dihitung sebagai parameter kualitas yang dievaluasi.
+
+Tabel \ref{tab:actual-monitoring-parameters} merangkum 21 parameter yang dipantau. Nilai \texttt{-999.0} diperlakukan sebagai nilai penanda ketika pembacaan sensor belum tersedia atau tidak valid, sehingga tidak ditafsirkan sebagai nilai kualitas lingkungan yang sebenarnya.
+
+{\scriptsize
+\begin{longtable}{|c|p{3.7cm}|p{5.2cm}|p{3.2cm}|}
+\caption{Parameter Aktual yang Dipantau Sistem}
+\label{tab:actual-monitoring-parameters} \\
+\hline
+\textbf{No.} & \textbf{Kode Parameter} & \textbf{Deskripsi} & \textbf{Nilai Terbaru} \\
+\hline
+\endfirsthead
+\hline
+\textbf{No.} & \textbf{Kode Parameter} & \textbf{Deskripsi} & \textbf{Nilai Terbaru} \\
+\hline
+\endhead
+1 & \texttt{u1\_temperature} & Suhu air limbah pada unit sensor pertama & 35.21154022216797 \\
+\hline
+2 & \texttt{u1\_tds} & Total Dissolved Solids (TDS) & 11341.40673828125 \\
+\hline
+3 & \texttt{u1\_do} & Dissolved Oxygen (DO) & 0.45342132449150085 \\
+\hline
+4 & \texttt{u1\_ph} & Derajat keasaman (pH) & 12.250779151916504 \\
+\hline
+5 & \texttt{u1\_cod} & Estimasi Chemical Oxygen Demand (COD) & 2531.66357421875 \\
+\hline
+6 & \texttt{u1\_bod} & Estimasi Biological Oxygen Demand (BOD) & 1265.831787109375 \\
+\hline
+7 & \texttt{u1\_toc} & Total Organic Carbon (TOC) & 0.0 \\
+\hline
+8 & \texttt{u1\_turbidity} & Kekeruhan air limbah & 0.10000000149011612 \\
+\hline
+9 & \texttt{u1\_tss\_est} & Estimasi Total Suspended Solids (TSS) & 500.6683349609375 \\
+\hline
+10 & \texttt{u1\_bga} & Blue Green Algae (BGA) & -999.0 \\
+\hline
+11 & \texttt{u1\_nh3} & Amonia terlarut pada air limbah & -999.0 \\
+\hline
+12 & \texttt{u1\_irradiance} & Irradiance pada area pengukuran & -999.0 \\
+\hline
+13 & \texttt{u1\_illuminance} & Illuminance pada area pengukuran & -999.0 \\
+\hline
+14 & \texttt{u2\_light} & Intensitas cahaya pada unit sensor kedua & 1963.33 \\
+\hline
+15 & \texttt{u2\_o2\_udara} & Oksigen udara & 269379.0 \\
+\hline
+16 & \texttt{u2\_temperature\_udara} & Suhu udara & 65.0 \\
+\hline
+17 & \texttt{u2\_pressure\_udara} & Tekanan udara & 52.0 \\
+\hline
+18 & \texttt{u2\_altitude\_udara} & Estimasi ketinggian berdasarkan sensor udara & 68.0 \\
+\hline
+19 & \texttt{u2\_humidity\_udara} & Kelembapan udara & 82.0 \\
+\hline
+20 & \texttt{u2\_nh3\_udara} & Konsentrasi amonia di udara & 40.0 \\
+\hline
+21 & \texttt{u2\_co2} & Konsentrasi karbon dioksida (CO2) & 6.8 \\
+\hline
+\end{longtable}
+}
+
 \subsubsection{Computing Platform}
 
 Platform komputasi yang digunakan mencakup tiga tingkatan. Pada tingkat akuisisi data, ESP32 digunakan sebagai mikrokontroler untuk mengakuisisi sinyal dari sensor dan melakukan pemrosesan awal (\textit{preprocessing}) sebelum data dikirim ke tingkat selanjutnya. ESP32 dipilih karena memiliki konektivitas WiFi dan Bluetooth terintegrasi, konsumsi daya rendah, serta kemampuan pemrosesan ganda (\textit{dual-core}) yang memadai untuk aplikasi IoT. Pada tingkat \textit{edge}, Raspberry Pi 4 dengan kapasitas RAM 4GB dan prosesor 64-bit digunakan untuk menjalankan \textit{edge server} dan melakukan pemrosesan data lokal sebelum transmisi ke \textit{cloud}. Pada tingkat \textit{cloud}, server dengan spesifikasi minimal 4 \textit{CPU cores} dan RAM 8GB digunakan untuk menjalankan aplikasi \textit{backend} dan server basis data.
@@ -66,7 +129,7 @@ Platform komputasi yang digunakan mencakup tiga tingkatan. Pada tingkat akuisisi
 
 \subsubsection{Development Environment}
 
-Lingkungan pengembangan menggunakan beberapa teknologi utama. Bahasa pemrograman Go versi 1.24 digunakan untuk pengembangan layanan Go. PostgreSQL versi 14 atau lebih baru digunakan sebagai basis data relasional, sementara InfluxDB versi 2.0 atau lebih baru digunakan sebagai basis data \textit{time-series}. Git digunakan untuk manajemen \textit{version control} dan kolaborasi pengembangan.
+Lingkungan pengembangan menggunakan beberapa teknologi utama. Bahasa pemrograman Go versi 1.24 digunakan untuk pengembangan POME Backend dan Flow Service. Python 3.11 digunakan untuk ML Inference Service, sedangkan TypeScript dan Next.js digunakan untuk Frontend POME. PostgreSQL digunakan sebagai basis data relasional, sementara InfluxDB versi 2.0 atau lebih baru digunakan sebagai basis data \textit{time-series}. Redis digunakan untuk cache, Mosquitto digunakan sebagai broker MQTT, dan RabbitMQ digunakan untuk komunikasi asinkron. Git digunakan untuk manajemen \textit{version control} dan kolaborasi pengembangan.
 
 \subsubsection{Testing dan Monitoring Tools}
 
@@ -78,6 +141,6 @@ Lingkungan pengujian dikonfigurasi untuk mendukung berbagai jenis pengujian sist
 
 \subsubsection{Production Environment (Target)}
 
-Lingkungan deployment yang ditargetkan menggunakan server Linux dengan sistem operasi Ubuntu 20.04 LTS atau versi yang lebih baru. Docker Compose digunakan untuk integrasi lokal, sedangkan Kubernetes digunakan sebagai target orkestrasi kontainer melalui manifest Kustomize pada lingkungan pengembangan dan produksi. Prometheus digunakan untuk pengumpulan metrik dan monitoring, sementara Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting} pada lingkungan deployment.
+Lingkungan deployment yang ditargetkan menggunakan server Linux dengan sistem operasi Ubuntu 20.04 LTS atau versi yang lebih baru. Docker Compose digunakan untuk integrasi lokal, sedangkan Kubernetes digunakan sebagai target orkestrasi kontainer melalui manifest Kustomize pada lingkungan pengembangan dan produksi. Kong digunakan sebagai API Gateway untuk mengarahkan trafik ke layanan internal. Prometheus digunakan untuk pengumpulan metrik dan monitoring, sementara Grafana digunakan untuk visualisasi data dan konfigurasi \textit{alerting} pada lingkungan deployment.
 
 % ============================================================================

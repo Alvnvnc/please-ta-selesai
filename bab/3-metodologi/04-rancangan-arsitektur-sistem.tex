@@ -6,13 +6,13 @@ Pemilihan komponen utama sistem didasarkan pada kesesuaian dengan kebutuhan moni
 
 PostgreSQL digunakan sebagai basis data relasional untuk menyimpan data konfigurasi, pengguna, tenant, perangkat, dan aturan akses. InfluxDB digunakan untuk menyimpan data sensor yang bersifat time-series. Pemisahan ini dilakukan karena kedua jenis data memiliki pola akses yang berbeda.
 
-Untuk aspek keamanan, OpenID Connect (OIDC) digunakan sebagai mekanisme SSO, sedangkan RBAC dan isolasi data berbasis tenant digunakan untuk membatasi akses berdasarkan peran dan konteks tenant.
+Untuk aspek keamanan, IoT Portal digunakan sebagai penyedia identitas terpusat. Portal menyediakan kapabilitas OAuth 2.0/OpenID Connect, sedangkan integrasi operasional dengan POME dilakukan melalui mekanisme SSO berbasis 	extit{authorization code} singkat yang kemudian ditukar menjadi token aplikasi POME. RBAC dan isolasi data berbasis tenant digunakan untuk membatasi akses berdasarkan peran dan konteks tenant yang diterima dari Portal.
 
 \subsection{Gambaran Umum Arsitektur}
 
 Sistem monitoring POME yang dikembangkan mengadopsi arsitektur berlapis yang memisahkan komponen berdasarkan fungsinya. Gambar \ref{fig:arsitektur-sistem} mengilustrasikan rancangan arsitektur keseluruhan sistem.
 
-\textbf{Catatan}: IoT Portal digunakan sebagai \textit{Identity Provider} terpusat pada ekosistem POME. Portal berada sebagai layanan terpisah yang menangani autentikasi, tenant, role, dan penerbitan token. POME Backend bertindak sebagai \textit{resource server} yang memvalidasi atau menukar token dari Portal, kemudian menggunakan claim \texttt{tenant\_id}, \texttt{role\_id}, dan \texttt{role\_type} sebagai dasar RBAC dan isolasi data berbasis tenant.
+\textbf{Catatan}: IoT Portal digunakan sebagai \textit{Identity Provider} terpusat pada ekosistem POME. Portal berada sebagai layanan terpisah yang menangani autentikasi, tenant, role, dan penerbitan kredensial akses. POME Backend tidak menyimpan identitas pengguna sebagai sumber utama, melainkan menerima informasi pengguna dari Portal melalui alur SSO. Setelah kode SSO berhasil ditukar, POME Backend menerbitkan token aplikasi POME yang memuat \texttt{tenant\_id}, \texttt{role\_id}, \texttt{role\_type}, dan status Super Admin turunan sebagai dasar RBAC dan isolasi data berbasis tenant.
 
 \begin{figure}[H]
     \centering
@@ -25,7 +25,7 @@ Arsitektur sistem terdiri dari empat komponen utama yang saling terintegrasi. Ko
 
 Komponen kedua adalah Raspberry Pi yang berfungsi sebagai \textit{edge device} untuk menjalankan layanan akuisisi data sensor. Raspberry Pi mengumpulkan data dari sensor, melakukan pra-pemrosesan untuk validasi dan normalisasi data, serta menyediakan atau mengirim data melalui beberapa protokol komunikasi, yaitu HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP. Dengan pendekatan ini, \textit{cloud backend} dapat mengakses sensor menggunakan mekanisme yang sesuai dengan kemampuan perangkat dan karakteristik jaringan.
 
-Komponen ketiga adalah \textit{Cloud Server} yang terdiri dari beberapa layanan terintegrasi. IoT Portal menyediakan autentikasi terpusat, manajemen tenant, dan role pengguna. Frontend POME dikembangkan menggunakan Next.js sebagai dashboard visualisasi. POME Backend dikembangkan menggunakan bahasa Go dengan \textit{framework} Gin, menggunakan arsitektur \textit{hybrid database} (PostgreSQL untuk data relasional dan InfluxDB untuk data \textit{time-series}) untuk menangani logika bisnis dan manajemen data sensor. Flow Service dikembangkan menggunakan Go untuk orkestrasi alur pemrosesan dan integrasi. ML Service dikembangkan menggunakan Python dengan gRPC untuk menyediakan layanan inferensi model.
+Komponen ketiga adalah \textit{Cloud Server} yang terdiri dari beberapa layanan terintegrasi. IoT Portal menyediakan autentikasi terpusat, manajemen tenant, dan role pengguna. Frontend POME dikembangkan menggunakan Next.js sebagai dashboard visualisasi. POME Backend dikembangkan menggunakan bahasa Go dengan \textit{framework} Gin, menggunakan arsitektur \textit{hybrid database} (PostgreSQL untuk data relasional dan InfluxDB untuk data \textit{time-series}) untuk menangani logika bisnis dan manajemen data sensor. Flow Service dikembangkan menggunakan Go untuk orkestrasi alur pemrosesan, sedangkan ML Service dikembangkan menggunakan Python dengan gRPC untuk menyediakan layanan inferensi model. Komunikasi antarlayanan dilakukan melalui REST API untuk kontrol dan gRPC untuk inferensi model.
 
 Komponen keempat adalah \textit{Dashboard} yang menyediakan antarmuka pengguna berbasis web untuk visualisasi data, monitoring \textit{real-time}, dan manajemen sistem. Pengguna mengakses \textit{dashboard} melalui \textit{browser} dengan mekanisme otentikasi SSO yang terpusat. Komunikasi manajemen sistem tetap dilakukan melalui HTTP/REST API yang terstandar, sedangkan komunikasi akuisisi sensor didukung oleh lapisan multi-protokol pada \textit{backend}.
 
@@ -33,7 +33,7 @@ Komponen keempat adalah \textit{Dashboard} yang menyediakan antarmuka pengguna b
 
 Rancangan akuisisi data sensor pada sistem POME menggunakan pola \textit{protocol registry}. Setiap jenis protokol direpresentasikan sebagai \textit{fetcher} yang memiliki kontrak seragam untuk inisialisasi koneksi, validasi konfigurasi, pengambilan data, pemeriksaan kesehatan, dan penutupan koneksi. Dengan kontrak tersebut, \textit{service layer} dapat memilih protokol berdasarkan konfigurasi \textit{hardware node} tanpa mengubah logika penyimpanan data sensor.
 
-Berdasarkan hasil request aktual ke \textit{backend}, endpoint \texttt{/api/v1/protocols/registered} dan \texttt{/api/v1/protocols/definitions} mengembalikan definisi protokol yang aktif dan telah terdaftar pada sistem. Lima kelompok protokol yang menjadi fokus akses sensor dalam penelitian ini adalah HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP. Ringkasan rancangan penggunaannya ditunjukkan pada Tabel \ref{tab:multi-protocol-design}.
+Berdasarkan hasil request aktual ke \textit{backend}, endpoint \texttt{/api/v1/protocols/registered} dan \texttt{/api/v1/protocols/definitions} mengembalikan definisi protokol yang aktif dan telah terdaftar pada sistem. Backend menyediakan kemampuan protokol HTTP, MQTT, Modbus, Serial, WebSocket, CoAP, FCP, dan protokol kustom melalui mekanisme registri. Lima kelompok protokol yang menjadi fokus pengujian akuisisi data sensor dalam penelitian ini adalah HTTP/Webserver, WebSocket, MQTT, FCP, dan CoAP. Ringkasan rancangan penggunaannya ditunjukkan pada Tabel \ref{tab:multi-protocol-design}.
 
 \begin{table}[H]
 \centering
@@ -84,37 +84,45 @@ Sementara itu, InfluxDB digunakan untuk menyimpan data deret waktu dari sensor d
 
 \subsubsection{Skema Basis Data PostgreSQL}
 
-Tabel \ref{tab:postgresql-schema} menunjukkan struktur tabel utama yang diimplementasikan dalam PostgreSQL untuk menyimpan data relasional sistem.
+Tabel \ref{tab:postgresql-schema} menunjukkan struktur tabel utama yang diimplementasikan dalam PostgreSQL untuk menyimpan data relasional sistem. Tabel yang dicantumkan berfokus pada skema yang relevan dengan pengelolaan tenant, perangkat, protokol, RBAC, monitoring, dan integrasi layanan.
 
 \begin{table}[H]
 \centering
-\caption{Skema Tabel PostgreSQL}
+\caption{Skema Tabel PostgreSQL Utama}
 \label{tab:postgresql-schema}
-\small
-\begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{5.4cm}|p{6.2cm}|}
 \hline
 \textbf{Tabel} & \textbf{Kolom Utama} & \textbf{Deskripsi} \\
 \hline
-tenants & id, name, code, settings, created\_at, updated\_at & Organisasi/perusahaan pemilik pabrik \\
+\texttt{tenants} & \texttt{tenant\_id}, \texttt{tenant\_code}, \texttt{tenant\_name}, \texttt{settings}, \texttt{is\_active} & Menyimpan organisasi atau unit tenant yang menggunakan sistem POME. \\
 \hline
-users & id, tenant\_id, email, name, role, status, last\_login & Pengguna sistem dengan peran RBAC \\
+\texttt{ponds} & \texttt{id}, \texttt{tenant\_id}, \texttt{pond\_code}, \texttt{name}, \texttt{status}, \texttt{treatment\_type} & Menyimpan metadata kolam atau unit pengolahan limbah yang dimonitor. \\
 \hline
-devices & id, tenant\_id, name, type, location, status, api\_key\_hash & Perangkat sensor terdaftar \\
+\texttt{hardware\_nodes} & \texttt{id}, \texttt{tenant\_id}, \texttt{node\_code}, \texttt{node\_type}, \texttt{connection\_url}, \texttt{is\_active}, \texttt{parent\_node\_id} & Menyimpan perangkat komputasi fisik seperti Raspberry Pi, ESP32, atau gateway sensor. \\
 \hline
-device\_configs & id, device\_id, parameter, threshold\_min, threshold\_max, unit & Konfigurasi per-parameter sensor \\
+\texttt{sensors} & \texttt{id}, \texttt{hardware\_node\_id}, \texttt{sensor\_code}, \texttt{sensor\_type}, \texttt{unit}, \texttt{is\_active} & Menyimpan metadata sensor yang terhubung ke \textit{hardware node}. \\
 \hline
-alarms & id, tenant\_id, device\_id, parameter, condition, threshold, is\_active & Aturan alarm \textit{threshold} \\
+\texttt{sensor\_attribute\_assignments} dan \texttt{sensor\_units} & \texttt{sensor\_id}, \texttt{attribute\_id}, \texttt{unit}, \texttt{measurement\_key} & Mengelola atribut pengukuran dan satuan data sensor. \\
 \hline
-alarm\_histories & id, alarm\_id, triggered\_at, value, acknowledged\_by, resolved\_at & Log \textit{trigger} alarm \\
+\texttt{permissions}, \texttt{roles}, \texttt{role\_permissions}, \texttt{user\_roles} & \texttt{code}, \texttt{role\_id}, \texttt{permission\_id}, \texttt{tenant\_id}, \texttt{user\_id} & Menyimpan konfigurasi RBAC lokal POME berdasarkan role yang berasal dari Portal. \\
 \hline
-user\_sessions & id, user\_id, token\_hash, expires\_at, ip\_address & Sesi aktif pengguna \\
+\texttt{protocol\_definitions} & \texttt{protocol\_code}, \texttt{protocol\_type}, \texttt{default\_config}, \texttt{supports\_polling}, \texttt{supports\_push} & Menyimpan definisi protokol yang didukung backend. \\
 \hline
-audit\_logs & id, tenant\_id, user\_id, action, resource, details, timestamp & Log audit untuk \textit{compliance} \\
+\texttt{protocol\_configurations} & \texttt{tenant\_id}, \texttt{hardware\_node\_id}, \texttt{protocol\_id}, \texttt{connection\_config}, \texttt{priority}, \texttt{is\_default} & Menyimpan konfigurasi protokol per perangkat dan prioritas fallback. \\
 \hline
-\end{tabular}
+\texttt{hardware\_node\_monitoring\_jobs} dan \texttt{hardware\_node\_monitoring\_results} & \texttt{tenant\_id}, \texttt{hardware\_node\_id}, \texttt{protocol\_config\_id}, \texttt{status}, \texttt{result} & Menyimpan konfigurasi pekerjaan monitoring dan hasil eksekusi pengambilan data. \\
+\hline
+\texttt{protocol\_performance\_summary} & \texttt{tenant\_id}, \texttt{protocol\_config\_id}, \texttt{total\_fetches}, \texttt{success\_rate}, \texttt{avg\_latency\_ms}, \texttt{quality\_score} & Menyimpan ringkasan metrik performa protokol yang diagregasi dari InfluxDB. \\
+\hline
+\texttt{ml\_models}, \texttt{flow\_events}, dan tabel \texttt{flows} pada Flow Service & \texttt{tenant\_id}, \texttt{model\_id}, \texttt{flow\_id}, \texttt{event\_type}, \texttt{metadata} & Mendukung integrasi model ML, audit event flow, dan orkestrasi alur pemrosesan. \\
+\hline
+\end{tabular}%
+}
 \end{table}
 
-Setiap tabel yang berisi data spesifik \textit{tenant} memiliki kolom \texttt{tenant\_id} sebagai \textit{foreign key} untuk mendukung isolasi data \textit{multi-tenant}. Pada implementasi ini, isolasi dilakukan melalui kombinasi kolom \texttt{tenant\_id}, indeks, validasi middleware/service, serta filter eksplisit pada query repository.
+Setiap tabel yang berisi data spesifik \textit{tenant} memiliki kolom \texttt{tenant\_id} atau relasi ke entitas yang memiliki \texttt{tenant\_id}. Pada implementasi ini, isolasi dilakukan melalui kombinasi kolom \texttt{tenant\_id}, indeks, validasi middleware/service, fungsi validasi database, trigger, serta filter eksplisit pada query repository. Data pengguna tetap bersumber dari Portal, sedangkan POME menyimpan konfigurasi role dan permission yang diperlukan untuk otorisasi lokal.
 
 \subsubsection{Strategi Sinkronisasi dan Konsistensi}
 
@@ -123,7 +131,7 @@ PostgreSQL dan InfluxDB beroperasi secara independen sesuai jenis data yang disi
 \textbf{Konsistensi Data:}
 \begin{itemize}
     \item Metadata perangkat (PostgreSQL) harus ada sebelum data sensor (InfluxDB) dapat diterima
-    \item Validasi \texttt{device\_id} dan \texttt{tenant\_id} dilakukan terhadap PostgreSQL sebelum menulis ke InfluxDB
+    \item Validasi \texttt{hardware\_node\_id}, \texttt{sensor\_id}, dan cakupan \texttt{tenant\_id} dilakukan terhadap PostgreSQL sebelum data sensor diproses atau disimpan ke InfluxDB
     \item Jika validasi gagal, data sensor ditolak dengan error yang jelas
 \end{itemize}
 
@@ -141,22 +149,15 @@ PostgreSQL dan InfluxDB beroperasi secara independen sesuai jenis data yang disi
     \item Log error digunakan sebagai dasar analisis dan perbaikan ketika terjadi gangguan.
 \end{itemize}
 
-\subsubsection{Isolasi Multi-Tenant di InfluxDB}
+\subsubsection{Isolasi Data Time-Series di InfluxDB}
 
-Isolasi data antar-\textit{tenant} di InfluxDB diimplementasikan menggunakan strategi \textbf{\textit{tag-based isolation}}. Pendekatan ini dipilih karena memberikan keseimbangan optimal antara skalabilitas dan efisiensi untuk sistem monitoring IoT dengan jumlah \textit{tenant} yang dapat berkembang.
+\begin{sloppypar}
+Data deret waktu pada InfluxDB disimpan dalam \textit{bucket} yang sama, tetapi konteks kepemilikan data tetap dikendalikan melalui metadata relasional di PostgreSQL dan konteks tenant pada aplikasi. Untuk pembacaan sensor, \textit{measurement} utama yang digunakan adalah \texttt{sensor\_readings}. Struktur data ini menggunakan tag seperti \texttt{pond\_id}, \texttt{sensor\_id}, \texttt{sensor\_type}, \texttt{sensor\_group}, \texttt{sensor\_category}, \texttt{data\_source}, dan \texttt{pond\_phase}. Field utama yang disimpan adalah \texttt{value}, \texttt{unit}, \texttt{quality}, serta field opsional seperti \texttt{battery\_level} dan \texttt{signal\_strength}.
 
-Dalam implementasi \textit{tag-based isolation}, semua data sensor disimpan dalam \textit{bucket} yang sama, namun setiap \textit{data point} yang ditulis ke InfluxDB harus menyertakan \textit{tag} \texttt{tenant\_id} yang mengidentifikasi kepemilikan data. Struktur \textit{measurement} untuk data sensor POME adalah sebagai berikut:
+Dengan struktur tersebut, kepemilikan tenant untuk data sensor tidak hanya ditentukan oleh tag di InfluxDB, tetapi diturunkan dari relasi PostgreSQL antara \textit{tenant}, \textit{pond}, \textit{hardware node}, dan sensor. Oleh karena itu, operasi yang melibatkan data sensor harus terlebih dahulu melewati middleware autentikasi, validasi tenant, dan service/repository yang memeriksa bahwa sensor atau perangkat yang diminta berada dalam cakupan tenant pengguna. Pendekatan ini menghindari klaim bahwa seluruh isolasi sensor time-series hanya dilakukan oleh tag \texttt{tenant\_id} pada InfluxDB.
 
-\begin{itemize}
-    \item \textbf{Measurement}: \texttt{water\_quality}
-    \item \textbf{Tags}: \texttt{tenant\_id}, \texttt{device\_id}, \texttt{location}, \texttt{parameter\_type}
-    \item \textbf{Fields}: \texttt{value}, \texttt{unit}, \texttt{quality\_flag}
-    \item \textbf{Timestamp}: Waktu pengukuran dalam format RFC3339
-\end{itemize}
-
-Lapisan aplikasi bertanggung jawab untuk memastikan bahwa setiap operasi penulisan data sensor menyertakan \texttt{tenant\_id} yang diekstrak dari konteks autentikasi pengguna. Untuk operasi pembacaan, semua \textit{query} Flux atau InfluxQL secara otomatis difilter berdasarkan \texttt{tenant\_id} melalui \textit{middleware} di \textit{service layer}, mencegah akses lintas-\textit{tenant}.
-
-Keunggulan pendekatan \textit{tag-based} meliputi: (1) Skalabilitas tinggi karena tidak memerlukan pembuatan \textit{bucket} atau \textit{organization} terpisah untuk setiap \textit{tenant}, (2) Efisiensi penyimpanan karena kompresi InfluxDB bekerja optimal pada \textit{bucket} yang lebih besar, (3) Kemudahan operasional dengan hanya satu \textit{bucket} yang perlu dikelola untuk \textit{retention policies} dan \textit{backup}, serta (4) Performa \textit{query} yang baik karena \textit{tag} diindeks secara otomatis oleh InfluxDB.
+Berbeda dengan data pembacaan sensor, metrik performa protokol pada \textit{measurement} \texttt{protocol\_fetch\_metrics} menyertakan tag \texttt{tenant\_id}, \texttt{hardware\_node\_id}, \texttt{protocol\_config\_id}, \texttt{protocol\_code}, \texttt{protocol\_type}, dan \texttt{data\_type}. Data ini kemudian diagregasi ke PostgreSQL pada tabel \texttt{protocol\_performance\_summary}. Dengan demikian, rancangan isolasi time-series dalam penelitian ini menggunakan kombinasi konteks tenant pada aplikasi, metadata relasional, dan tag InfluxDB sesuai jenis data yang disimpan.
+\end{sloppypar}
 
 
 \subsection{Rancangan Arsitektur Backend}
@@ -240,5 +241,13 @@ pome-be/
 \end{lstlisting}
 
 Pemisahan tersebut menempatkan \textit{entity} dan akses data pada \textit{data-layer}, aturan bisnis pada \textit{domain-layer}, serta route dan controller HTTP pada \textit{presentation-layer}. Dengan struktur ini, pengujian unit dapat difokuskan pada service, middleware, repository, dan controller tanpa selalu bergantung pada detail infrastruktur eksternal.
+
+\subsection{Rancangan Flow Service dan ML Inference}
+
+Selain POME Backend, sistem memiliki Flow Service sebagai layanan orkestrasi alur pemrosesan. Flow Service menyediakan endpoint REST untuk membuat, membaca, memperbarui, menjalankan, menghentikan, mengaktifkan, dan menonaktifkan flow. Setiap flow terdiri dari node dan edge yang disimpan dalam bentuk JSON sehingga struktur alur dapat dikonfigurasi secara dinamis melalui dashboard. Data utama Flow Service meliputi tabel \texttt{flows}, \texttt{flow\_triggers}, dan \texttt{flow\_executions}; seluruh tabel tersebut menyertakan \texttt{tenant\_id} agar eksekusi flow tetap berada pada cakupan tenant yang sesuai.
+
+Secara keamanan, Flow Service dirancang sebagai layanan internal yang menerima konteks tenant dari lapisan upstream, yaitu POME Backend atau gateway. POME Backend bertanggung jawab melakukan autentikasi JWT, validasi tenant, dan pemeriksaan RBAC sebelum meneruskan request ke Flow Service. Flow Service kemudian menggunakan header atau konteks tenant tersebut untuk membatasi query dan eksekusi flow. Dengan pembagian ini, autentikasi tidak diduplikasi pada setiap layanan, tetapi tanggung jawab batas kepercayaan antarlayanan harus dijaga melalui konfigurasi jaringan internal dan gateway.
+
+ML Inference Service dikembangkan sebagai layanan Python berbasis gRPC. Flow Service berkomunikasi dengan ML Inference Service melalui kontrak \textit{Protocol Buffers} untuk menjalankan inferensi model, inferensi berantai, inferensi seluruh sub-model, pengambilan metadata model, serta manajemen model. Pemisahan ini membuat logika orkestrasi tetap berada di Flow Service, sedangkan logika pemuatan model dan inferensi berada di ML Inference Service. Dengan demikian, sistem dapat mengembangkan alur pemrosesan dan model ML secara terpisah tanpa mencampur tanggung jawab kedua layanan.
 
 % ============================================================================
